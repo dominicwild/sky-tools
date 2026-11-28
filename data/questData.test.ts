@@ -1,4 +1,4 @@
-import {existsSync} from "node:fs";
+import {existsSync, readdirSync} from "node:fs";
 import {join} from "node:path";
 import {describe, expect, it} from "vitest";
 import {questImageFileNames} from "../lib/quest-image-names";
@@ -15,5 +15,12 @@ describe("questsData", () => {
         const missingImages = questImageFileNames(questsData).filter((fileName) => !existsSync(join(process.cwd(), "skyImages", fileName)));
 
         expect(missingImages).toEqual([]);
+    });
+
+    it("names every file in skyImages/", () => {
+        const namedImages = new Set(questImageFileNames(questsData));
+        const unusedImages = readdirSync(join(process.cwd(), "skyImages")).filter((fileName) => !namedImages.has(fileName));
+
+        expect(unusedImages).toEqual([]);
     });
 });
