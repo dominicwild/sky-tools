@@ -1,5 +1,5 @@
 import fs from "fs/promises";
-import type {QuestItem} from "./extractQuestData";
+import type {QuestItem} from "./questDataFile";
 
 const main = async () => {
     console.log("Starting writing IDs")

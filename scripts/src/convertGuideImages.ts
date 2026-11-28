@@ -1,7 +1,7 @@
 import {existsSync} from "fs";
 import fs from "fs/promises";
 import path from "path";
-import {encodeGuideImage, isConvertedGuideImage} from "./guideImages";
+import {encodeGuideImage, isConvertedGuideImage, listIdenticalGuideImages} from "./guideImages";
 
 function getInvocationDir(): string {
     // npm run switches to scripts/; INIT_CWD is the folder the command was typed in.
@@ -35,14 +35,21 @@ async function assertOutputPathIsFree(filePath: string, outputPath: string): Pro
 async function convertFile(filePath: string): Promise<void> {
     const input = await fs.readFile(filePath);
     if (await isConvertedGuideImage(filePath, input)) {
-        console.log(`Already converted: ${filePath}`);
+        console.log(`Already converted: ${filePath}. Use ${path.basename(filePath)}`);
+        return;
+    }
+
+    const webp = await encodeGuideImage(input, filePath);
+    const existingCopy = (await listIdenticalGuideImages(path.dirname(filePath), webp)).at(0);
+    if (existingCopy !== undefined) {
+        await fs.rm(filePath);
+        console.log(`Already have this picture: ${filePath} is identical to ${existingCopy}, so it was deleted. Use ${existingCopy}`);
         return;
     }
 
     const outputPath = path.join(path.dirname(filePath), `${path.parse(filePath).name}.webp`);
     await assertOutputPathIsFree(filePath, outputPath);
 
-    const webp = await encodeGuideImage(input, filePath);
     const tempPath = `${outputPath}.${process.pid}.tmp`;
     await fs.writeFile(tempPath, webp);
     await fs.rename(tempPath, outputPath);
@@ -50,7 +57,7 @@ async function convertFile(filePath: string): Promise<void> {
         await fs.rm(filePath);
     }
 
-    console.log(`Converted: ${filePath} -> ${path.basename(outputPath)} (${Math.round(webp.length / 1024)} KB)`);
+    console.log(`Converted: ${filePath} -> ${path.basename(outputPath)} (${Math.round(webp.length / 1024)} KB). Use ${path.basename(outputPath)}`);
 }
 
 async function main(): Promise<void> {

@@ -8,6 +8,7 @@
     "checkGameWording": "tsx src/checkGameWording.ts",
     "uploadQuestVideo": "tsx src/uploadQuestVideo.ts",
     "convertImages": "tsx src/convertGuideImages.ts",
+    "pruneImages": "tsx src/pruneGuideImages.ts",
     "addIds": "tsx src/giveUniqueIds.ts",
     "typecheck": "tsc --noEmit",
     "fallow:dupes": "fallow dupes"

@@ -1,3 +1,4 @@
+import fs from "fs/promises";
 import path from "path";
 import sharp from "sharp";
 
@@ -42,6 +43,16 @@ function countPngFrames(png: Buffer): number {
         offset += 12 + png.readUInt32BE(offset);
     }
     return 1;
+}
+
+export async function listIdenticalGuideImages(folder: string, webp: Buffer): Promise<string[]> {
+    const names = (await fs.readdir(folder)).filter((name) => path.extname(name) === ".webp");
+    const isIdentical = await Promise.all(names.map(async (name) => {
+        const filePath = path.join(folder, name);
+        const {size} = await fs.stat(filePath);
+        return size === webp.length && webp.equals(await fs.readFile(filePath));
+    }));
+    return names.filter((_, index) => isIdentical[index]);
 }
 
 export async function isConvertedGuideImage(filePath: string, input: Buffer): Promise<boolean> {
