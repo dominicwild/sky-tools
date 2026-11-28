@@ -5,32 +5,23 @@ import fs from "fs/promises";
 import path from "path";
 import type { AnyNode } from "domhandler";
 import { encodeGuideImage, GUIDE_IMAGE_DIR } from "./guideImages";
+import {
+    APP_LOCAL_DATA_PATH,
+    APP_QUEST_DATA_PATH,
+    type AppQuestItem,
+    isQuestItem,
+    type QuestItem,
+    type QuestType,
+    readAppQuestData,
+    readQuestArray,
+} from "./questDataFile";
 
 const WIKI_API_URL = "https://sky-children-of-the-light.fandom.com/api.php";
 const WIKI_PAGE = "Quests";
-const ROOT_DIR = path.resolve(__dirname, "../..");
 const SCRIPT_DIR = path.resolve(__dirname, "..");
 const RAW_DATA_PATH = path.join(SCRIPT_DIR, "skyData.json");
 const SCRIPT_LOCAL_DATA_PATH = path.join(SCRIPT_DIR, "skyDataLocal.json");
-const APP_LOCAL_DATA_PATH = path.join(ROOT_DIR, "data/skyDataLocal.json");
-const APP_QUEST_DATA_PATH = path.join(ROOT_DIR, "data/questData.ts");
 const FALLBACK_HTML_PATH = path.join(SCRIPT_DIR, "mainQuestPage.html");
-
-type QuestType = "Realm Quest" | "General Quest" | "Seasonal/Event Quest";
-
-export type QuestItem = {
-    type: QuestType;
-    realm: string;
-    questName: string;
-    gameQuestId?: string;
-    iconUrl: string | null;
-    visualGuideUrl: string | null;
-    videoGuideUrl: string | null;
-};
-
-type AppQuestItem = QuestItem & {
-    id: number;
-};
 
 type ParsedWikiResponse = {
     parse?: {
@@ -66,80 +57,12 @@ function parseArgs(): SyncOptions {
     };
 }
 
-function isQuestItem(value: unknown): value is QuestItem {
-    if (!value || typeof value !== "object") {
-        return false;
-    }
-
-    const item = value as Partial<Record<keyof QuestItem, unknown>>;
-
-    return typeof item.type === "string"
-        && typeof item.realm === "string"
-        && typeof item.questName === "string"
-        && (typeof item.iconUrl === "string" || item.iconUrl === null)
-        && (typeof item.visualGuideUrl === "string" || item.visualGuideUrl === null)
-        && (typeof item.videoGuideUrl === "string" || item.videoGuideUrl === null);
-}
-
-function isAppQuestItem(value: unknown): value is AppQuestItem {
-    return isQuestItem(value) && typeof (value as { id?: unknown }).id === "number";
-}
-
 function isRemoteUrl(value: string | null): value is string {
     return typeof value === "string" && /^https?:\/\//.test(value);
 }
 
 function isLocalAsset(value: string | null): value is string {
     return typeof value === "string" && value.length > 0 && !isRemoteUrl(value);
-}
-
-async function readQuestArray<T extends QuestItem>(
-    filePath: string,
-    guard: (value: unknown) => value is T,
-): Promise<T[]> {
-    try {
-        const rawJson = await fs.readFile(filePath, "utf-8");
-        const parsed: unknown = JSON.parse(rawJson);
-
-        if (!Array.isArray(parsed) || !parsed.every(guard)) {
-            throw new Error("Unexpected quest data shape");
-        }
-
-        return parsed;
-    } catch (error) {
-        if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-            return [];
-        }
-
-        throw error;
-    }
-}
-
-function parseQuestDataTs(source: string): AppQuestItem[] {
-    const match = source.match(/export const questsData = ([\s\S]*) satisfies Quest\[]/);
-    if (!match) {
-        throw new Error("Could not find questsData export in data/questData.ts");
-    }
-
-    const parsed: unknown = Function(`return ${match[1]}`)();
-    if (!Array.isArray(parsed) || !parsed.every(isAppQuestItem)) {
-        throw new Error("Unexpected questsData shape in data/questData.ts");
-    }
-
-    return parsed;
-}
-
-async function readAppQuestData(): Promise<AppQuestItem[]> {
-    try {
-        const source = await fs.readFile(APP_QUEST_DATA_PATH, "utf-8");
-        return parseQuestDataTs(source);
-    } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
-            throw error;
-        }
-
-        return readQuestArray(APP_LOCAL_DATA_PATH, isAppQuestItem);
-    }
 }
 
 async function fetchWikiHtml(options: SyncOptions): Promise<string> {

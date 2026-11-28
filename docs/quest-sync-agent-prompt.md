@@ -82,13 +82,21 @@ SkyHelper sync:
       are available. If upload is blocked, preserve any existing videoGuideUrl on matched quests, use null for new
       quests, and report the blocker
     - id: next available numeric id with no duplicate ids
-7. Download each new SkyHelper image attachment into skyImages, then run
-   `npm --prefix scripts run convertImages -- skyImages/<file>`. The script replaces the download with a `.webp`
-   file of the same base name, small enough for the web, and stops with an error if it cannot convert the file. Store only the
-   `.webp` filename in questData.ts. jsDelivr serves these files to the site, and `data/questData.test.ts` fails if
-   questData.ts names an image that is not in skyImages.
+7. Download each SkyHelper image attachment into skyImages, then run
+   `npm --prefix scripts run convertImages -- skyImages/<file>`. The script converts the download to a WebP small
+   enough for the web and stops with an error if it cannot convert the file. Then it does one of two things:
+    - If skyImages already has a file with exactly the same bytes, it deletes the download, adds no file and prints
+      `Already have this picture: ... Use <existing file>.webp`.
+    - Otherwise it saves `<file base name>.webp` and prints `Converted: ... Use <file base name>.webp`.
+
+   Store the filename after `Use` as the quest's visualGuideUrl. If the quest already has that filename, leave the
+   quest's image alone. jsDelivr serves these files to the site, and `data/questData.test.ts` fails if questData.ts
+   names an image that is not in skyImages.
 8. Mirror data/questData.ts changes into data/skyDataLocal.json and scripts/skyDataLocal.json. Do not add
-   SkyHelper-only rows to scripts/skyData.json because that file is the raw wiki source.
+   SkyHelper-only rows to scripts/skyData.json because that file is the raw wiki source. Then run
+   `npm --prefix scripts run pruneImages`. It deletes every file in skyImages that data/questData.ts does not name as
+   an iconUrl or visualGuideUrl, such as the picture a quest showed before you pointed it at a new one, and prints each
+   file it removed. Deleted images stay in git history. Commit the deletions with the rest of the sync.
 9. For video attachments:
     - Load `UPLOADTHING_TOKEN` from this repo's `.env` file before uploading. Do not rely on a globally inherited
       process environment token because it can be stale; the repo `.env` is the source of truth.
