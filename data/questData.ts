@@ -57,7 +57,7 @@ export const questsData = [
         "questName": "Meditate by the koi pond outside the Temple of the Prairie",
         "gameQuestId": "meditate_prairie_village_koi",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "skyhelper-1558378248336048278.webp",
+        "visualGuideUrl": "skyhelper-1576545089432453290.webp",
         "videoGuideUrl": "https://youtu.be/2oH89Ygc1Ao",
         "id": 5
     },
@@ -107,7 +107,7 @@ export const questsData = [
         "questName": "Find the candles at the end of the rainbow in Daylight Prairie",
         "gameQuestId": "visit_rainbow_prairie",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "skyhelper-1569267021839863840.webp",
+        "visualGuideUrl": "skyhelper-1576544826500055231.webp",
         "videoGuideUrl": "https://youtu.be/fCtpCZFJLmE",
         "id": 10
     },
@@ -1671,7 +1671,7 @@ export const questsData = [
         "realm": "General",
         "questName": "Relive a Spirit's memories in (a given Realm)",
         "iconUrl": "22d3b05c-31ac-46a8-8eb9-26cc94cbb489.webp",
-        "visualGuideUrl": "skyhelper-1572534554970030141.webp",
+        "visualGuideUrl": "skyhelper-1576544352476598272.webp",
         "videoGuideUrl": null,
         "id": 168
     },
