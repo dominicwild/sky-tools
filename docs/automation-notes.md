@@ -1,5 +1,12 @@
 # Automation notes
 
+## 2026-11-29 (10:20 re-check)
+
+- Game build 26935361 matches public Steam; all 225 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees were complete; restored locked dependencies because both lockfiles changed since this worktree's preceding checkout.
+- SkyHelper still supplies 28 November quests and candle guides. Chrome shows four current alternative guide titles; added the missing alias for “Relive a spirit's memories in the Daylight Prairie” to the existing game-named quest. The other three titles already match. The reader feed used by the app exposes only “Wave to a player”; the site shows that quest first and user-ticked quests filling free slots, with yesterday's candle guides omitted. No media changes or UploadThing uploads required. Request a 30-minute re-check for current SkyHelper data.
+- calendar verified current for officially announced content. Read upstream 2026 event sources at 3f81e53d666e30fff0abfb1cf96b27b3386edd4e, checked the absent 2027 index, Pearl's explicit exclusive end and seasonal spirit visit dates. Official October/November posts still confirm Pearl through 31 December and Style through 10 December. December news is not published; no official identity for 3–6 December or corroboration of the previously recorded Thoughtful Director, Dancing Performer and provisional Feast discrepancies. Calendar unchanged. Chrome research tab closure could not be confirmed after Chrome stopped responding.
+- Typecheck initially overlapped Next's generated-type refresh; retry passed. Required checks and all 121 tests passed before the alias addition; repeated after the change. Existing app/not-found.tsx lint warning remains. Local search and wave video dialog verified. Temporary server will be stopped after production verification.
+
 ## 2026-11-28 (10:48 re-check)
 
 - Game build 26935361 matches public Steam; all 225 linked quests use game wording. Wiki parsed 222 quests with no additions. Both installed dependency trees are complete and lockfiles unchanged.
