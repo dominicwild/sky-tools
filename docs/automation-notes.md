@@ -1,5 +1,12 @@
 # Automation notes
 
+## 2026-11-30
+
+- Game build 26935361 matches public Steam; all 225 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed since this worktree's preceding checkout.
+- SkyHelper supplies three current quests and both candle guides, plus one title-error row. Refreshed light bloom, forging a candle and Laidback Pioneer images in both JSON mirrors; pruned the three replaced images. Added SkyHelper and alternative-source Laidback Pioneer aliases and advanced the match cache version. All four current alternative guide titles now resolve locally; Forest Brook lights fills the fourth slot. Wording, IDs and videos preserved. No video attachments or UploadThing issues. Request a 30-minute re-check for SkyHelper's missing fourth quest.
+- calendar verified current for officially announced content. Read all referenced upstream 2026 event ranges, checked the absent 2027 index, Pearl's explicit exclusive season end and seasonal spirit visits. All seven official source posts have unchanged text; Chrome confirms no December monthly post or named spirit for 3–6 December. Pearl remains through 31 December and Style through 10 December. Previously recorded Thoughtful Director, Dancing Performer and provisional Feast discrepancies remain uncorroborated; calendar unchanged. Research tab closure verified.
+- Typecheck, lint, duplication and dead-code checks passed; all 121 tests passed. Existing app/not-found.tsx navigation warning remains. Verified 246 unique IDs, unique linked game IDs, exact JSON mirrors and image-only quest-row changes. Local agent-browser checks confirm source quest order, Laidback search/video dialog and a loaded Forest seasonal candle image. Pearl shows 31 days left. The temporary server is stopped after production verification.
+
 ## 2026-11-29 (10:20 re-check)
 
 - Game build 26935361 matches public Steam; all 225 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees were complete; restored locked dependencies because both lockfiles changed since this worktree's preceding checkout.

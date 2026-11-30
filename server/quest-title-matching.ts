@@ -5,6 +5,14 @@ import type {Quest} from "@/lib/quest-types";
 
 export const QUEST_TITLE_ALIASES = new Map([
     [
+        "relive the laidback pioneer",
+        "relive laidback pioneer s memory from hidden forest",
+    ],
+    [
+        "relive spirit quest season of lightseekers laidback pioneer",
+        "relive laidback pioneer s memory from hidden forest",
+    ],
+    [
         "relive a spirit s memories in the daylight prairie",
         "relive a spirit s memories in daylight prairie",
     ],
