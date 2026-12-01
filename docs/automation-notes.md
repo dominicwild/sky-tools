@@ -1,5 +1,13 @@
 # Automation notes
 
+## 2026-12-01
+
+- Game build 26935361 matches public Steam; all 225 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed since the preceding checkout.
+- SkyHelper supplies all four current quests and both candle guides. Refreshed Valley light, Frozen Lake meditation and generic spirit-memory images in both JSON mirrors; Blue Light conversion reused the identical existing file. Pruned three replaced images. Existing aliases resolve all titles; wording, IDs and videos preserved. No video attachments or UploadThing issues; no re-check required.
+- calendar verified current for officially announced content. Read upstream 2026 event ranges, checked the absent 2027 index, Pearl’s explicit exclusive season end and all seasonal spirit visits. Re-fetched all seven official calendar source pages; the browser confirms November remains the latest monthly post. Pearl remains through 31 December and Style through 10 December. No identity is announced for 3–6 December. Previously recorded Thoughtful Director, Dancing Performer and Feast discrepancies remain uncorroborated; calendar unchanged.
+
+- Typecheck, lint, duplication and dead-code checks passed; all 121 tests passed. Existing app/not-found.tsx navigation warning remains. Verified 246 unique quest IDs, unique game links, exact JSON mirrors and image-only row changes. Local agent-browser checks confirm source order, Valley light search/video dialog and a loaded seasonal candle guide. Pearl shows its emblem and 30 days left; no page errors. New image URLs need the push before jsDelivr serves them. The temporary server will be stopped after production verification.
+
 ## 2026-11-30
 
 - Game build 26935361 matches public Steam; all 225 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed since this worktree's preceding checkout.

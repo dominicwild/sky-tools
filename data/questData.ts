@@ -627,7 +627,7 @@ export const questsData = [
         "questName": "Meditate overlooking the Frozen Lake",
         "gameQuestId": "meditate_sunset_main",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "170a995f-7afc-428a-aca6-ae4fa20d2444.webp",
+        "visualGuideUrl": "skyhelper-1577239035913445396.webp",
         "videoGuideUrl": null,
         "id": 62
     },
@@ -667,7 +667,7 @@ export const questsData = [
         "questName": "Catch the light in Valley of Triumph",
         "gameQuestId": "lightseeker_valley",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "skyhelper-1562730268345761812.webp",
+        "visualGuideUrl": "skyhelper-1577238797786022040.webp",
         "videoGuideUrl": "https://youtu.be/tXf-oZ6F5CU",
         "id": 66
     },
@@ -1671,7 +1671,7 @@ export const questsData = [
         "realm": "General",
         "questName": "Relive a Spirit's memories in (a given Realm)",
         "iconUrl": "22d3b05c-31ac-46a8-8eb9-26cc94cbb489.webp",
-        "visualGuideUrl": "skyhelper-1576544352476598272.webp",
+        "visualGuideUrl": "skyhelper-1577239485757005944.webp",
         "videoGuideUrl": null,
         "id": 168
     },
