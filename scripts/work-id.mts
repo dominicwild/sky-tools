@@ -21,7 +21,7 @@ const HISTORY_REFS = ["--branches", "--remotes", "--tags"];
 const CLAIM_REF = new RegExp(`\\t${CLAIMS}(\\d+)$`);
 const CLAIMED_LINE = new RegExp(`^\\*\\t[^\\t]*:${CLAIMS}(\\d+)\\t`);
 const WORK_ITEM_FILE = /(?:^|\/)WORK-(\d+)[^/]*$/;
-const DECISION_FILE = /(?:^|\/)(?:decisions?|decision-records?|adrs?)\/(?:[^/]+\/)*(?!\d{4}-\d{2}-\d{2}(?:-|\.))(\d+)[-_.][^/]*\.md$/;
+const DECISION_FILE = /(?:^|\/)(?:decisions?|decision-records?|adrs?)\/(?:[^/]+\/)*(?!\d{4}-\d{2}-\d{2}(?:-|\.))(\d+)[a-z]*[-_.][^/]*\.md$/;
 
 type PushResult = { claimed: number[]; output: string };
 
