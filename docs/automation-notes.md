@@ -1,5 +1,12 @@
 # Automation notes
 
+## 2026-12-02
+
+- Game build 26935361 matches public Steam; all 225 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed since the preceding checkout.
+- SkyHelper supplies all four current quests and both candle guides. Refreshed the generic spirit-memory image in both JSON mirrors and pruned the replaced image; crab, Wasteland sapling and Wasteland rainbow conversions reused identical existing files. All titles resolve through existing matches. Wording, IDs and videos preserved. No video attachments or UploadThing issues; no re-check required.
+- calendar verified current for officially announced content. Read 224 upstream event, season and spirit files at 1288c681c9fde14a4cdec72bd50a14617f3197be; the 2027 event index is absent. Re-fetched every official calendar source post and checked the news index in agent-browser: November remains the latest monthly announcement. Pearl remains through 31 December and Style through 10 December. Upstream now names Doublefive Light Catcher for 3–6 December, but official news does not corroborate the identity, so the visit remains expected. Previously recorded Thoughtful Director, Dancing Performer and Feast discrepancies also remain uncorroborated; calendar unchanged.
+- Typecheck, lint, duplication and dead-code checks passed; all 121 tests passed. Existing app/not-found.tsx navigation warning remains. Verified 246 unique IDs, 225 unique game links, both JSON mirrors (the scripts mirror omits IDs) and all image files. Local agent-browser checks confirm current source order, crab search, the sapling video dialog and a loaded Wasteland seasonal candle image. Pearl shows its emblem and 29 days left. Used localhost after Next blocked development resources on 127.0.0.1; no app change required. New spirit-memory image requires the push before jsDelivr serves it. Temporary dev server is stopped after production verification.
+
 ## 2026-12-01
 
 - Game build 26935361 matches public Steam; all 225 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed since the preceding checkout.
