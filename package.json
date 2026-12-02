@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "decision-id": "node scripts/work-id.mts --decision 4",
     "dev": "next dev --turbopack",
     "build": "next build --webpack",
     "start": "next start",
