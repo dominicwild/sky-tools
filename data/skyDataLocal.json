@@ -1304,7 +1304,7 @@
     "questName": "Meditate at the Vault's entrance",
     "gameQuestId": "meditate_night_main2",
     "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-    "visualGuideUrl": "skyhelper-1554394336588734505.webp",
+    "visualGuideUrl": "skyhelper-1577961051272773682.webp",
     "videoGuideUrl": "https://youtu.be/B6XNxtCWca4",
     "id": 131
   },
@@ -1324,7 +1324,7 @@
     "questName": "Collect Purple Light",
     "gameQuestId": "fetchlight_mind",
     "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-    "visualGuideUrl": "skyhelper-1568909401106944120.webp",
+    "visualGuideUrl": "skyhelper-1577961699951247441.webp",
     "videoGuideUrl": "https://youtu.be/ZfaJrpCWctM",
     "id": 133
   },
@@ -2128,7 +2128,7 @@
     "questName": "Call to 5 different players",
     "gameQuestId": "honk_at_players",
     "iconUrl": "c916462a-d4a8-4242-84bb-c004735d5b6f.webp",
-    "visualGuideUrl": "skyhelper-1575793709667061830.webp",
+    "visualGuideUrl": "skyhelper-1577961356630429769.webp",
     "videoGuideUrl": "https://youtu.be/exk2Y2Cshys",
     "id": 231
   },

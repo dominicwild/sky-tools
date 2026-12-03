@@ -1,5 +1,12 @@
 # Automation notes
 
+## 2026-12-03
+
+- Game build 26935361 matches public Steam; all 225 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed since this checkout's preceding run.
+- SkyHelper supplies three current quests and both candle guides. Refreshed Vault entrance meditation, calling to five players and purple light images in both JSON mirrors; pruned three replaced images. Existing aliases resolve all titles. Chrome confirms the alternative daily guide's fourth quest is Collect 30 pieces of light, already matched locally. Wording, IDs and videos preserved. No video attachments or UploadThing issues. Request a 30-minute re-check for SkyHelper's missing fourth quest.
+- calendar verified current for officially announced content. Read all referenced 2026 event ranges, checked the absent 2027 index, Pearl's explicit exclusive season end and seasonal spirit visits. Re-fetched all seven official source pages; Chrome confirms November remains the latest monthly news. Pearl remains through 31 December and Style through 10 December. Upstream Doublefive Light Catcher for 3–6 December, Thoughtful Director, Dancing Performer and Feast ranges remain uncorroborated by official news; retained the published calendar.
+- Typecheck, lint, duplication and dead-code checks passed; all 121 tests passed. Existing app/not-found.tsx navigation warning remains. Verified 246 unique IDs, 225 unique game links, exact JSON mirrors and image-only quest-row changes. Local agent-browser checks confirm source order, purple light search/video dialog and loaded Vault seasonal candle images; Pearl shows its emblem and 28 days left. New quest images require the push before jsDelivr serves them. Temporary dev server will be stopped after production verification.
+
 ## 2026-12-02
 
 - Game build 26935361 matches public Steam; all 225 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed since the preceding checkout.
