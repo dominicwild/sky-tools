@@ -5,6 +5,14 @@ import type {Quest} from "@/lib/quest-types";
 
 export const QUEST_TITLE_ALIASES = new Map([
     [
+        "admire the sapling in the daylight prairie",
+        "admire the sapling in daylight prairie for a short while",
+    ],
+    [
+        "relive the confetti cousin",
+        "relive confetti cousin s memory from daylight prairie",
+    ],
+    [
         "relive the laidback pioneer",
         "relive laidback pioneer s memory from hidden forest",
     ],

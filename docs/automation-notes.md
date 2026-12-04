@@ -1,5 +1,13 @@
 # Automation notes
 
+## 2026-12-04
+
+- Game build 26935361 matches public Steam; all 225 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete; neither lockfile changed since this checkout's preceding commit.
+- SkyHelper supplies three current quests and both candle groups. Refreshed Prairie sapling, Confetti Cousin and acquaintance images in both JSON mirrors, pruning three replaced files. Added alternative-source sapling and Confetti Cousin aliases and advanced the match cache version. Chrome confirms Light 20 candles is the fourth alternative-source quest and already matches locally. Wording, IDs and videos preserved; no video attachments or UploadThing issues. Request a 30-minute re-check for SkyHelper's missing fourth quest.
+- calendar verified current for officially corroborated content. Read 224 upstream event, season, spirit and schedule files at 8fca63ff6451ad8c3a0f4c4100b68958e15241f8; the 2027 event index is absent. Re-fetched official calendar source posts; Chrome confirms November is still the latest monthly news. Pearl remains through 31 December and Style through 10 December. Upstream now lists Giving and double seasonal light for 4–17 December, and Doublefive Light Catcher for 3–6 December, without corroboration in official news. Retained the published calendar; previously recorded Thoughtful Director, Dancing Performer and Feast discrepancies remain uncorroborated.
+
+- Typecheck, lint, duplication and dead-code checks passed; all 121 tests passed. Existing app/not-found.tsx navigation warning remains. Verified 246 unique IDs, 225 unique game links, exact JSON mirrors and image-only quest-row changes. Local agent-browser checks confirm current source order, Confetti search/video dialog and the seasonal candle image dialog; Pearl shows its emblem and 27 days left. No browser runtime errors. Temporary dev server is stopped after production verification.
+
 ## 2026-12-03
 
 - Game build 26935361 matches public Steam; all 225 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed since this checkout's preceding run.
