@@ -367,7 +367,7 @@ export const questsData = [
         "questName": "Catch the light in Hidden Forest",
         "gameQuestId": "lightseeker_forest",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "6077d5bab18c5077.webp",
+        "visualGuideUrl": "skyhelper-1578696139358863430.webp",
         "videoGuideUrl": "https://youtu.be/uCUHCMRM1Oo",
         "id": 36
     },
@@ -2121,7 +2121,7 @@ export const questsData = [
         "gameQuestId": "emote_with_players",
         "iconUrl": "c916462a-d4a8-4242-84bb-c004735d5b6f.webp",
         "visualGuideUrl": null,
-        "videoGuideUrl": "https://pvdgn2f770.ufs.sh/f/1tBsGxWZALfxGvSe19J3gLeEq8S03iPWVxQUHkc1t2swJ59n",
+        "videoGuideUrl": "https://pvdgn2f770.ufs.sh/f/1tBsGxWZALfxWQRsk8gAbzXIkhjacnLyZ9qJ7Pp4ENdOWHCT",
         "id": 230
     },
     {
