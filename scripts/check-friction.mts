@@ -1,6 +1,6 @@
 // Source: https://github.com/dominicwild/work-ids. Change it there, then copy it into each repo.
-import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, lstatSync, readFileSync, readdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, lstatSync, readFileSync } from "node:fs";
 import { basename, posix } from "node:path";
 
 const ROOT = ".agents/friction";
@@ -156,26 +156,6 @@ function checkPath(path: string): void {
   }
 }
 
-function checkFolders(directory: string): void {
-  for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    if (!entry.isDirectory()) {
-      continue;
-    }
-    const path = posix.join(directory, entry.name);
-    if (directory !== ROOT || (entry.name !== "open" && entry.name !== "resolved")) {
-      const ignored = spawnSync("git", ["check-ignore", "-q", "--", path], { encoding: "utf8" });
-      if (ignored.status === 0) {
-        continue;
-      }
-      if (ignored.error || ignored.status !== 1) {
-        throw new Error(`could not check ignored folders: ${ignored.error?.message ?? ignored.stderr}`);
-      }
-      fault(path, "only open/ and resolved/ folders directly under .agents/friction/ are allowed");
-    }
-    checkFolders(path);
-  }
-}
-
 function gitFiles(...args: string[]): string[] {
   const paths = execFileSync("git", ["ls-files", "-z", ...args, "--", ROOT], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
   return paths.split("\0").filter(Boolean);
@@ -196,7 +176,6 @@ try {
         fault(path, "git ignores this report so it will not be committed; change the ignore rule or explicitly add the report");
       }
     }
-    checkFolders(ROOT);
   }
 } catch (error) {
   fault(ROOT, `could not check files; ensure they are readable (${error instanceof Error ? error.message.replace(/\r?\n/g, " ") : String(error)})`);

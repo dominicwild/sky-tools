@@ -11,8 +11,8 @@ Search `.agents/friction/open/` first, then `resolved/`, for the same problem. R
 If it is in `open/`, add one line to the end of its `## Also seen` section, creating the heading at the end of the file if missing, without restating the problem: `- WORK-<number> or none · branch · environment · harness and model · +1 or a few words of context`.
 For example: `- WORK-140 · work-140-other-branch · linux · Codex, GPT-6.1 Terra · +1`.
 If it is in `resolved/`, it has come back: move it to `open/` with `git mv`, delete the whole `## Resolution` section and add the sighting as above.
-For a new problem, get a number from `npm run friction-id`; never invent one. If it fails, including when offline or unable to push to `origin`, do not file: describe the problem in your final message instead.
-Write `.agents/friction/open/FRICTION-<number>-<short-slug>.md`; use lowercase letters, digits and hyphens in the slug. The header has exactly these five keys, one non-empty line each. `branch` is your current branch; `agent` is your harness and model.
+For a new problem, get a number from `npm run friction-id`; never invent one. If it fails, including when offline or unable to push to `origin`, or if your task does not allow writing files or pushing, do not file: describe the problem in your final message instead.
+Write `.agents/friction/open/FRICTION-<number>-<short-slug>.md`; use lowercase letters, digits and hyphens in the slug. The header has exactly these five keys, one non-empty line each. `branch` is your current branch, or the short commit id on a detached checkout; `agent` is your harness and model.
 
 ```markdown
 ---
