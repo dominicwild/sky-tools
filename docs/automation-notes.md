@@ -1,5 +1,12 @@
 # Automation notes
 
+## 2026-12-06
+
+- Game build 26935361 matches public Steam; all 225 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
+- SkyHelper supplies all four current quests and both candle groups. Refreshed wave, Citadel lights, Valley rainbow and forging-a-candle images in both JSON mirrors, pruning four replaced files. Existing aliases resolve all titles; wording, IDs and videos retained. No video attachments or UploadThing issues; no re-check required.
+- calendar verified current. Read all referenced 2026 event ranges, checked the absent 2027 index, Pearl's explicit exclusive end, travelling-spirit schedule and all seasonal spirit visits at upstream 4c63081ea3f2fce8152a1ccdd928915f65b6279b. Re-fetched all eight official source posts; the news index confirms December remains the latest monthly announcement. Pearl, Style, Giving and Radiance dates are unchanged. No official spirit identity is announced for the current or nearest expected visit, and no upcoming returning group is listed; previously recorded source discrepancies remain uncorroborated.
+- Typecheck, lint, duplication and dead-code checks passed; all 121 tests passed. Existing navigation lint warning remains. Verified 246 unique IDs, 225 unique game links, exact JSON mirrors and local image files. Local browser checks confirm source order, Citadel search, video guide dialog, seasonal candle image dialog, December calendar and Pearl's emblem/countdown at 25 days left. New quest images require the push before jsDelivr serves them.
+
 ## 2026-12-05 (10:19 re-check)
 
 - Game build 26935361 still matches public Steam; all 225 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed. Both SkyHelper image conversions reused identical stored files; the video attachment is unchanged from the earlier upload, so no further upload or credential issue.

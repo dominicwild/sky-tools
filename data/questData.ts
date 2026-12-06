@@ -697,7 +697,7 @@ export const questsData = [
         "questName": "Find the candles at the end of the rainbow in the Valley of Triumph",
         "gameQuestId": "visit_rainbow_sunset",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "skyhelper-1569995131803672636.webp",
+        "visualGuideUrl": "skyhelper-1206-69.webp",
         "videoGuideUrl": "https://youtu.be/nAQKhaiwhjc",
         "id": 69
     },
@@ -1505,7 +1505,7 @@ export const questsData = [
         "questName": "Wave to a friend",
         "gameQuestId": "wave_at_a_friend",
         "iconUrl": "c916462a-d4a8-4242-84bb-c004735d5b6f.webp",
-        "visualGuideUrl": "skyhelper-1572534873606852618.webp",
+        "visualGuideUrl": "skyhelper-1206-151.webp",
         "videoGuideUrl": "https://youtu.be/g-Ts_WZY4VM",
         "id": 151
     },
@@ -1583,7 +1583,7 @@ export const questsData = [
         "questName": "Forge a candle",
         "gameQuestId": "forge_a_candle",
         "iconUrl": "650aead0-29a2-49ce-89ce-f402ee3b9b87.webp",
-        "visualGuideUrl": "skyhelper-1576878742813278288.webp",
+        "visualGuideUrl": "skyhelper-1206-159.webp",
         "videoGuideUrl": "https://youtu.be/mLhjvx19zzA",
         "id": 159
     },
@@ -2060,7 +2060,7 @@ export const questsData = [
         "questName": "Catch the wandering lights in The Citadel",
         "gameQuestId": "lightseeker3_sunset_citadel",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "a1f409f15fc68092.webp",
+        "visualGuideUrl": "skyhelper-1206-224.webp",
         "videoGuideUrl": "https://youtu.be/2Z_YAF8SXsI",
         "id": 224
     },
