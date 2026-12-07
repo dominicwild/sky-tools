@@ -1,5 +1,12 @@
 # Automation notes
 
+## 2026-12-07
+
+- Game build 26935361 matches public Steam; all 225 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
+- SkyHelper supplies one current quest and the Golden Wasteland seasonal candle guide; its treasure-candle group and top-level last_updated still name 6 December. Refreshed the High-Five image in both JSON mirrors and pruned the replaced file. Added the alternative-source Treasure Reef rainbow alias and advanced the match cache version. The underwater wandering-lights title already matches. Left “Meet up with Bumbling Boatswain in Treasure Reef” unmatched because it hides the task; user-ticked quests can fill that slot. No video attachments or UploadThing issues. Request a 30-minute re-check for the three missing SkyHelper quests.
+- calendar verified current. Read all referenced 2026 event ranges, checked the absent 2027 index, Pearl's explicit exclusive end, travelling-spirit schedule and all seasonal spirit visits at upstream c8f999d1351497e0fdc57dc3cdd99c9c4220c4e1. Re-fetched official source posts and checked the news index in Chrome: December is still the latest monthly announcement. Pearl, Style, Giving and Radiance dates are unchanged. No official identity is announced for the nearest expected spirit visit and no upcoming returning group is listed; previously recorded source discrepancies remain uncorroborated.
+- Typecheck, lint, duplication and dead-code checks passed; all 121 tests passed. Existing navigation lint warning remains. Verified 246 unique quest IDs, 225 unique game links and exact JSON mirrors. Local browser checks confirm source order, High-Five search, the video dialog and loaded seasonal candle image; Pearl shows its emblem and 24 days left. New High-Five image requires the push before jsDelivr serves it.
+
 ## 2026-12-06
 
 - Game build 26935361 matches public Steam; all 225 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.

@@ -5,6 +5,10 @@ import type {Quest} from "@/lib/quest-types";
 
 export const QUEST_TITLE_ALIASES = new Map([
     [
+        "admire the rainbow in the treasure reef",
+        "admire the rainbow in treasure reef for a short while",
+    ],
+    [
         "catch the light in the hidden forest",
         "catch the light in hidden forest",
     ],
