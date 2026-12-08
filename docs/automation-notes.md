@@ -1,5 +1,12 @@
 # Automation notes
 
+## 2026-12-08
+
+- Game build 26935361 matches public Steam; all 225 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
+- SkyHelper supplies all four current quests and both candle groups. Refreshed Vault light, sitting with a stranger, Levitating Adept and Vault second-floor meditation images in both JSON mirrors, pruning four replaced files. Existing aliases resolve every title; wording, IDs and videos retained. No video attachments or UploadThing issues; no re-check required.
+- calendar verified current. Read all referenced 2026 event ranges, checked the absent 2027 index, Pearl's explicit exclusive end, travelling-spirit schedule and seasonal spirit visits at upstream b28a44d. Re-fetched all eight official source posts and checked the news index in the browser: December remains the latest monthly announcement. Pearl, Style, Giving and Radiance dates are unchanged. No official identity is announced for the nearest expected spirit visit and no upcoming returning group is listed; previously recorded source discrepancies remain uncorroborated.
+- Typecheck, lint, duplication and dead-code checks passed; all 121 tests passed. Existing navigation lint warning remains. Verified 246 unique quest IDs, 225 unique game links, exact JSON mirrors and image-only quest changes. Local browser checks confirm source order, Levitating search, its YouTube guide dialog and loaded Vault seasonal candle image. Pearl shows its emblem and 23 days left. New quest images require the push before jsDelivr serves them.
+
 ## 2026-12-07
 
 - Game build 26935361 matches public Steam; all 225 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
