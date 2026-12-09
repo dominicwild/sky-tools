@@ -37,7 +37,7 @@ export const questsData = [
         "questName": "Meditate in Sanctuary Islands",
         "gameQuestId": "meditate_prairie_island",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "be88cc61-4372-4fb9-90c3-7c17b778e7eb.webp",
+        "visualGuideUrl": "skyhelper-2026-12-09-2.webp",
         "videoGuideUrl": "https://youtu.be/xyR4vlI1FxU",
         "id": 3
     },
@@ -87,7 +87,7 @@ export const questsData = [
         "questName": "Visit the polluted geyser in Sanctuary Islands",
         "gameQuestId": "visit_island_pollution",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "skyhelper-1572895571113418864.webp",
+        "visualGuideUrl": "skyhelper-2026-12-09-3.webp",
         "videoGuideUrl": "https://youtu.be/jYhL0Cjxn-w",
         "id": 8
     },
@@ -2010,7 +2010,7 @@ export const questsData = [
         "questName": "Catch the wandering lights around the Bird Nest",
         "gameQuestId": "lightseeker3_day_birdnest",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "skyhelper-1563821616108933160.webp",
+        "visualGuideUrl": "skyhelper-2026-12-09-1.webp",
         "videoGuideUrl": "https://youtu.be/w1LQDfF0fBs",
         "id": 219
     },
@@ -2130,7 +2130,7 @@ export const questsData = [
         "questName": "Call to 5 different players",
         "gameQuestId": "honk_at_players",
         "iconUrl": "c916462a-d4a8-4242-84bb-c004735d5b6f.webp",
-        "visualGuideUrl": "skyhelper-1577961356630429769.webp",
+        "visualGuideUrl": "skyhelper-2026-12-09-0.webp",
         "videoGuideUrl": "https://youtu.be/exk2Y2Cshys",
         "id": 231
     },
