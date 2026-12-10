@@ -5,6 +5,10 @@ import type {Quest} from "@/lib/quest-types";
 
 export const QUEST_TITLE_ALIASES = new Map([
     [
+        "meet up with hide n seek pioneer in boneyard seek out apologetic lumberjack",
+        "seek out apologetic lumberjack",
+    ],
+    [
         "meditation quest guide daylight prairie sanctuary island",
         "meditate in sanctuary islands",
     ],

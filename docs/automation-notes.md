@@ -1,5 +1,12 @@
 # Automation notes
 
+## 2026-12-10
+
+- Game build 26935361 matches public Steam; all 226 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
+- SkyHelper supplies all four current quests and both candle groups. Added Seek out Apologetic Lumberjack as quest 267, linked to spirit_hidenseek1 in Hidden Forest, with its image and SkyHelper title alias. The image confirms a hiding-spirit task distinct from reliving the spirit's memory. Refreshed rainbow, sapling and acquaintance images in both JSON mirrors, pruning three replaced files. Advanced the match cache version. Existing wording, IDs and videos retained. No video attachments or UploadThing issues; no re-check required.
+- calendar verified current. Reviewed all 222 event, season and spirit files at unchanged upstream 7d14734f86b6228cc599d6d3d54f039ea8e065a3, the absent 2027 index, Pearl's explicit exclusive end and the travelling-spirit schedule. Re-fetched all eight official source posts and the news index: December remains the latest monthly announcement. Pearl, Style, Giving and Radiance dates are unchanged. No identity is announced for the nearest expected spirit visit and no upcoming returning group is listed; previously recorded source discrepancies remain uncorroborated.
+- Typecheck, lint, duplication and dead-code checks passed; all 121 tests passed. Existing navigation lint warning remains. Verified 247 unique quest IDs, 226 unique game links, exact JSON mirrors and local image files. Local browser confirms game-named source order, Lumberjack search, the rainbow YouTube guide dialog and the loaded Hidden Forest seasonal candle image. Pearl shows its emblem and 21 days left. New quest images require the push before jsDelivr serves them.
+
 ## 2026-12-09 (09:40 re-check)
 
 - Game build 26935361 matches public Steam; all 225 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
