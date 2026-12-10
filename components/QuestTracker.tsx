@@ -74,6 +74,10 @@ export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTracker
         }
     }
 
+    const getTodaysCopy = (quest: Quest): DailyQuest => (
+        questData.quests.find((todaysQuest) => isQuestSelected(quest, [todaysQuest])) ?? {...quest, meetUpLine: null}
+    )
+
     const addQuest = (quest: Quest) => {
         hasEditedSelectedQuests.current = true
         trackQuestSelection(quest);
@@ -83,7 +87,7 @@ export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTracker
                 return currentSelectedQuests
             }
 
-            return [...currentSelectedQuests, {...quest, meetUpLine: null}]
+            return [...currentSelectedQuests, getTodaysCopy(quest)]
         })
 
         setSearchQuery("")
