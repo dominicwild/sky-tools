@@ -33,6 +33,7 @@ const localQuests: Quest[] = [
     createLocalQuest(168, "Hold the hand of a friend", "General"),
     createLocalQuest(39, "Recharge your light from a light bloom", "Hidden Forest"),
     createLocalQuest(231, "Call to 5 different players", "General"),
+    createLocalQuest(267, "Seek out Apologetic Lumberjack", "Hidden Forest"),
 ];
 
 const questTitleAliases = new Map([
@@ -51,6 +52,10 @@ const questTitleAliases = new Map([
     [
         "catch the wandering lights in the treehouse",
         "catch the 3 lights in the big treehouse",
+    ],
+    [
+        "meet up with hide n seek pioneer in boneyard seek out apologetic lumberjack",
+        "seek out apologetic lumberjack",
     ],
 ]);
 
@@ -264,6 +269,7 @@ describe("daily quest source", () => {
             {
                 localQuestId: 159,
                 title: null,
+                meetUpLine: null,
                 visualGuideUrl: null,
                 videoGuideUrl: null,
             },
@@ -295,6 +301,31 @@ describe("daily quest source", () => {
         ]);
     });
 
+    it("keeps the day's meet-up line the game shows before the spirit hands over the quest", () => {
+        const parsedResponse = validateSkyHelperQuestResponse({
+            quests: [
+                {
+                    title: "Meet up with Hide'n'Seek Pioneer in Boneyard - Seek out Apologetic Lumberjack",
+                    date: "2026-12-10T00:00:00.000-08:00",
+                    images: [],
+                },
+                {
+                    title: "Forge a Candle",
+                    date: "2026-12-10T00:00:00.000-08:00",
+                    images: [],
+                },
+            ],
+        });
+
+        const quests = resolveDailyQuests(createQuestMatchResponse(parsedResponse), localQuests, new Map([[10, 1]]));
+
+        expect(quests.map((quest) => [quest.meetUpLine, quest.questName])).toEqual([
+            ["Meet up with Hide'n'Seek Pioneer in Boneyard", "Seek out Apologetic Lumberjack"],
+            [null, "Forge a candle"],
+            [null, "Fallback low"],
+        ]);
+    });
+
     it("matches social quest guide wording through aliases", () => {
         const parsedResponse = validateSkyHelperQuestResponse({
             quests: [
@@ -313,6 +344,7 @@ describe("daily quest source", () => {
             {
                 localQuestId: 168,
                 title: null,
+                meetUpLine: null,
                 visualGuideUrl: imageUrl,
                 videoGuideUrl: null,
             },
@@ -343,6 +375,7 @@ describe("daily quest source", () => {
                 {
                     localQuestId: 243,
                     title: null,
+                    meetUpLine: null,
                     visualGuideUrl: null,
                     videoGuideUrl: null,
                 },
@@ -381,7 +414,7 @@ describe("daily quest source", () => {
     it("keeps source quests first and fills free slots with distinct user-ticked quests", () => {
         const source: SkyHelperQuestMatchResponse = {
             quests: [159, 160, 132].map((localQuestId) => ({
-                localQuestId, title: null, visualGuideUrl: null, videoGuideUrl: null,
+                localQuestId, title: null, meetUpLine: null, visualGuideUrl: null, videoGuideUrl: null,
             })),
             candleGuides: [],
         };
@@ -393,7 +426,7 @@ describe("daily quest source", () => {
     it("never displaces a full source list with higher-count user ticks", () => {
         const source: SkyHelperQuestMatchResponse = {
             quests: [159, 160, 132, 222].map((localQuestId) => ({
-                localQuestId, title: null, visualGuideUrl: null, videoGuideUrl: null,
+                localQuestId, title: null, meetUpLine: null, visualGuideUrl: null, videoGuideUrl: null,
             })),
             candleGuides: [],
         };

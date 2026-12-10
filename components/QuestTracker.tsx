@@ -17,7 +17,7 @@ import {questsData} from "@/data/questData";
 import {incrementQuest} from "@/server/redis";
 import {getSkyDate} from "@/lib/utils";
 import type {DailyQuestDisplayData} from "@/lib/daily-quest-source";
-import type {GuideMedia, Quest} from "@/lib/quest-types";
+import type {DailyQuest, GuideMedia, Quest} from "@/lib/quest-types";
 import {isQuestSelected} from "@/lib/quest-selection";
 import {searchQuests} from "@/lib/quest-search";
 
@@ -28,7 +28,7 @@ interface QuestTrackerProps {
 export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTrackerProps>) {
     const [questData, setQuestData] = useState<DailyQuestDisplayData>({quests: [], candleGuides: []})
     const [isQuestDataLoading, setIsQuestDataLoading] = useState(true)
-    const [selectedQuests, setSelectedQuests] = useState<Quest[]>([])
+    const [selectedQuests, setSelectedQuests] = useState<DailyQuest[]>([])
     const [searchQuery, setSearchQuery] = useState("")
     const hasEditedSelectedQuests = useRef(false)
     const [visualGuideDialog, setVisualGuideDialog] = useState<{
@@ -74,6 +74,10 @@ export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTracker
         }
     }
 
+    const getTodaysCopy = (quest: Quest): DailyQuest => (
+        questData.quests.find((todaysQuest) => isQuestSelected(quest, [todaysQuest])) ?? {...quest, meetUpLine: null}
+    )
+
     const addQuest = (quest: Quest) => {
         hasEditedSelectedQuests.current = true
         trackQuestSelection(quest);
@@ -83,7 +87,7 @@ export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTracker
                 return currentSelectedQuests
             }
 
-            return [...currentSelectedQuests, quest]
+            return [...currentSelectedQuests, getTodaysCopy(quest)]
         })
 
         setSearchQuery("")
@@ -93,7 +97,7 @@ export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTracker
         }
     }
 
-    const removeQuest = (quest: Quest) => {
+    const removeQuest = (quest: DailyQuest) => {
         hasEditedSelectedQuests.current = true
         setSelectedQuests(selectedQuests.filter((q) => q !== quest))
     }
