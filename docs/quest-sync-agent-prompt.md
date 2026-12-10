@@ -40,6 +40,10 @@ Game wording:
    a linked game quest is no longer named by the game, report it and leave the quest unchanged.
 4. Each quest links to the game through `gameQuestId`. Never link two local quests to the same gameQuestId: they are
    the same quest, so merge them, keeping the Realm or General copy and any media the other copy had.
+5. A quest a spirit hands over shows "Meet up with <spirit> in <area>" in the game until the player meets the spirit,
+   then the quest's own name. The game's servers pick the area each day, so it is not in sky-game-data. The site
+   takes that line from the day's SkyHelper title ("Meet up with X in Y - <quest name>") and shows it above the
+   quest's game name. Keep questName as the game's quest name; never set it to the meet-up line.
 
 Wiki sync:
 

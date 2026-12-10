@@ -1,4 +1,4 @@
-import type {Quest} from "./quest-types";
+import type {DailyQuest, Quest} from "./quest-types";
 import {getSkyDateKeyFromIsoDate} from "./utils";
 
 const QUEST_LIMIT = 4;
@@ -45,6 +45,7 @@ type MergedSkyHelperQuest = {
 type MatchedSkyHelperQuest = {
     localQuestId: number
     title: null
+    meetUpLine: string | null
     visualGuideUrl: string | null
     videoGuideUrl: string | null
 }
@@ -79,7 +80,7 @@ export type CandleGuide = {
 }
 
 export type DailyQuestDisplayData = {
-    quests: Quest[]
+    quests: DailyQuest[]
     candleGuides: CandleGuide[]
 }
 
@@ -144,10 +145,18 @@ export function validateSkyHelperQuestMatchResponse(value: unknown): SkyHelperQu
             return null;
         }
 
-        if (typeof quest.localQuestId === "number" && Number.isInteger(quest.localQuestId) && quest.title === null) {
+        const meetUpLine = quest.meetUpLine;
+
+        if (
+            typeof quest.localQuestId === "number"
+            && Number.isInteger(quest.localQuestId)
+            && quest.title === null
+            && isStringOrNull(meetUpLine)
+        ) {
             quests.push({
                 localQuestId: quest.localQuestId,
                 title: null,
+                meetUpLine,
                 visualGuideUrl,
                 videoGuideUrl,
             });
@@ -243,6 +252,7 @@ export function createSkyHelperQuestMatchResponse(
             return {
                 localQuestId,
                 title: null,
+                meetUpLine: getMeetUpLine(quest.title),
                 visualGuideUrl: quest.visualGuideUrl,
                 videoGuideUrl: quest.videoGuideUrl,
             };
@@ -266,6 +276,7 @@ export function createThatSkyDailyGuidesQuestMatchResponse(
             return {
                 localQuestId,
                 title: null,
+                meetUpLine: null,
                 visualGuideUrl: null,
                 videoGuideUrl: null,
             };
@@ -321,7 +332,8 @@ export function resolveDailyQuests(
     const userQuests = [...userQuestCounts]
         .sort(([, countA], [, countB]) => countB - countA)
         .filter(([questId]) => !selectedQuestIds.has(questId))
-        .flatMap(([questId]) => localQuests.filter((quest) => quest.id === questId));
+        .flatMap(([questId]) => localQuests.filter((quest) => quest.id === questId))
+        .map((quest) => ({...quest, meetUpLine: null}));
 
     return [...sourceQuests, ...userQuests].slice(0, QUEST_LIMIT);
 }
@@ -337,7 +349,7 @@ export function resolveDailyQuestDisplayData(
     };
 }
 
-function getSkyHelperDisplayQuests(response: SkyHelperQuestMatchResponse, localQuests: Quest[]) {
+function getSkyHelperDisplayQuests(response: SkyHelperQuestMatchResponse, localQuests: Quest[]): DailyQuest[] {
     const localQuestsById = new Map(
         localQuests
             .filter((quest): quest is Quest & { id: number } => quest.id !== undefined)
@@ -345,7 +357,7 @@ function getSkyHelperDisplayQuests(response: SkyHelperQuestMatchResponse, localQ
     );
 
     const displayQuests = response.quests
-        .map((apiQuest) => {
+        .map((apiQuest): DailyQuest | null => {
             if (apiQuest.localQuestId === null) {
                 return createExternalQuest(apiQuest);
             }
@@ -358,11 +370,12 @@ function getSkyHelperDisplayQuests(response: SkyHelperQuestMatchResponse, localQ
 
             return {
                 ...matchedQuest,
+                meetUpLine: apiQuest.meetUpLine,
                 visualGuideUrl: matchedQuest.visualGuideUrl ?? apiQuest.visualGuideUrl,
                 videoGuideUrl: matchedQuest.videoGuideUrl ?? apiQuest.videoGuideUrl,
             };
         })
-        .filter((quest): quest is Quest => quest !== null);
+        .filter((quest): quest is DailyQuest => quest !== null);
 
     const inferredRealm = getSingleMatchedRealm(displayQuests);
 
@@ -481,11 +494,12 @@ function getFirstMediaUrls(mediaItems: SkyHelperMedia[]) {
     return urls;
 }
 
-function createExternalQuest(apiQuest: ExternalSkyHelperQuest): Quest {
+function createExternalQuest(apiQuest: ExternalSkyHelperQuest): DailyQuest {
     return {
         type: "SkyHelper Quest",
         realm: "Unknown (?)",
         questName: apiQuest.title,
+        meetUpLine: null,
         iconUrl: "",
         visualGuideUrl: apiQuest.visualGuideUrl,
         videoGuideUrl: apiQuest.videoGuideUrl,
@@ -504,6 +518,12 @@ function getSingleMatchedRealm(quests: Quest[]) {
     }
 
     return [...matchedRealms][0];
+}
+
+// The game shows "Meet up with <spirit> in <area>" until the player meets the spirit. Its servers pick the area each
+// day, so only the day's source title has it, written before the task: "Meet up with X in Y - <task>".
+function getMeetUpLine(title: string) {
+    return title.match(/^(Meet up with .+? in .+?)\s+-\s+\S/i)?.[1] ?? null;
 }
 
 function removeVideoGuideSuffix(title: string) {

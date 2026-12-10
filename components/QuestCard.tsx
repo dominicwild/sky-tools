@@ -5,11 +5,11 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {Badge} from "@/components/ui/badge";
 import {getImageUrl} from "@/util/helper";
-import type {Quest} from "@/lib/quest-types";
+import type {DailyQuest, Quest} from "@/lib/quest-types";
 
 interface QuestCardProps {
-    quest: Quest
-    onRemove: (quest: Quest) => void
+    quest: DailyQuest
+    onRemove: (quest: DailyQuest) => void
     onOpenVisualGuide: (quest: Quest) => void
     onOpenVideoGuide: (quest: Quest) => void
 }
@@ -32,7 +32,14 @@ export default function QuestCard({ quest, onRemove, onOpenVisualGuide, onOpenVi
                                 />
                             )}
                             <div className="flex-1">
-                                <p className="font-medium text-white text-base">{quest.questName}</p>
+                                {quest.meetUpLine === null ? (
+                                    <p className="font-medium text-white text-base">{quest.questName}</p>
+                                ) : (
+                                    <>
+                                        <p className="font-medium text-white text-base">{quest.meetUpLine}</p>
+                                        <p className="text-sm text-white/80">{quest.questName}</p>
+                                    </>
+                                )}
                                 <div className="flex flex-wrap gap-2 mt-1.5 items-center">
                                     <Badge className="text-xs py-1 bg-sky-500/80 text-white hover:bg-sky-500/90 border-none">
                                         {quest.realm}

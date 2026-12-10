@@ -9,4 +9,8 @@ export type Quest = {
     videoGuideUrl: string | null
 }
 
+export type DailyQuest = Quest & {
+    meetUpLine: string | null
+}
+
 export type GuideMedia = Pick<Quest, "questName" | "visualGuideUrl" | "videoGuideUrl">
