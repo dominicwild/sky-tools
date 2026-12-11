@@ -1,5 +1,12 @@
 # Automation notes
 
+## 2026-12-11 (11:58 re-check)
+
+- Game build 26935361 matches public Steam; all 226 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
+- SkyHelper now supplies three current quests and both candle groups. Refreshed Confident Sightseer and Lower Valley Track lights images in both JSON mirrors and pruned their replaced files. Bowing reused its identical stored image. Added the SkyHelper Confident Sightseer alias and advanced the match cache version. All four alternative daily-guide titles resolve locally; Collect 30 pieces of light remains absent from SkyHelper. No video attachments or UploadThing issues. The run reached noon UK time, so no further re-check is requested.
+- calendar verified current. Read 225 upstream event, season, spirit, model and schedule files at unchanged commit 6df5ede0fb91d774676c76a78a4825cd42d2fc33, checked the absent 2027 index and confirmed Pearl's exclusive end. Re-fetched all eight official source posts and the news index. Giving and Radiance remain live through 17 December, Pearl through 31 December and Feast from 18 December through 7 January. No official identity is announced for the nearest expected spirit visit and no upcoming returning group is listed. Previously recorded discrepancies remain uncorroborated.
+- Typecheck, lint, duplication and dead-code checks passed; all 122 tests passed. Typecheck needed a retry after overlapping Next's generated-type refresh; existing navigation lint warning remains. Verified 247 unique quest IDs, 226 unique game links, exact JSON mirrors and all source-title matches. Local browser confirms source order, Sightseer search, its YouTube dialog and the loaded current Golden Wasteland candle image. New quest images require the push before jsDelivr serves them. Pearl shows its emblem and 20 days left. No browser runtime errors.
+
 ## 2026-12-11 (11:23 re-check)
 
 - Game build 26935361 matches public Steam; all 226 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.

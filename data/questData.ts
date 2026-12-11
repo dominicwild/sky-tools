@@ -857,7 +857,7 @@ export const questsData = [
         "questName": "Relive Confident Sightseer's memory from Valley of Triumph",
         "gameQuestId": "world_quest_sunset_strong",
         "iconUrl": "994c3182-8fb6-45ab-b6e2-f6f258f38e38.webp",
-        "visualGuideUrl": "1466842b-aadb-46b0-b485-ecac9f7abfa0.webp",
+        "visualGuideUrl": "skyhelper-1580907933040906240.webp",
         "videoGuideUrl": "https://youtu.be/DwhjSpV-BAw",
         "id": 86
     },
@@ -1990,7 +1990,7 @@ export const questsData = [
         "questName": "Catch the wandering lights along the Lower Valley Track",
         "gameQuestId": "lightseeker3_sunset_race",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "skyhelper-1573625150551625841.webp",
+        "visualGuideUrl": "skyhelper-1580908155997650954.webp",
         "videoGuideUrl": "https://youtu.be/QwsLH-XB2k8",
         "id": 215
     },
