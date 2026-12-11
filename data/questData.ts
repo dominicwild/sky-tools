@@ -1475,7 +1475,7 @@ export const questsData = [
         "questName": "Bow at a player",
         "gameQuestId": "bow_at_a_player",
         "iconUrl": "c916462a-d4a8-4242-84bb-c004735d5b6f.webp",
-        "visualGuideUrl": "skyhelper-1576183024826192034.webp",
+        "visualGuideUrl": "skyhelper-1580907745551454308.webp",
         "videoGuideUrl": "https://youtu.be/tUWABu3t5Ic",
         "id": 148
     },

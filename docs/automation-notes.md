@@ -1,5 +1,12 @@
 # Automation notes
 
+## 2026-12-11 (11:23 re-check)
+
+- Game build 26935361 matches public Steam; all 226 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
+- SkyHelper initially supplied yesterday's data, then published today's bowing quest and Valley seasonal candle guide during verification. Refreshed the bowing image in both JSON mirrors and pruned its replaced image. All four alternative daily-guide titles already resolve locally. Three SkyHelper quests and today's treasure-candle guide remain missing; yesterday's treasure guide is excluded. No video attachments or UploadThing issues. Request a 30-minute re-check.
+- calendar verified current. Read 224 upstream event, season, spirit and schedule files at 6df5ede0fb91d774676c76a78a4825cd42d2fc33; the 2027 event index is absent. Confirmed Pearl's exclusive end convention and upstream's relocated returning-visit aggregation. Re-fetched all eight official source posts and the news index: Giving and Radiance remain live through 17 December, Pearl through 31 December and Feast from 18 December through 7 January. No official identity is announced for the nearest expected spirit visit and no upcoming returning group is listed. Previously recorded discrepancies remain uncorroborated.
+- Typecheck, lint, duplication and dead-code checks passed after the image update; all 122 tests passed. Existing navigation lint warning remains. Local browser verified Sightseer search, its YouTube dialog and loaded visual guide. Production shows today's bowing quest first, user-ticked quests filling the remaining slots and the current Valley seasonal candle guide, with yesterday's treasure guide omitted. Pearl shows 20 days left and the December calendar renders correctly. No browser runtime errors. The temporary dev server is stopped after verification.
+
 ## 2026-12-11 (09:10 first run)
 
 - Game build 26935361 matches public Steam; all 226 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
