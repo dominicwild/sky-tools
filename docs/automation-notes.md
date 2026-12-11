@@ -1,5 +1,13 @@
 # Automation notes
 
+## 2026-12-11 (09:10 first run)
+
+- Game build 26935361 matches public Steam; all 226 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
+- SkyHelper still supplies 10 December quests and candle guides. Kept yesterday's data out of today's source list. Its old Discord image attachment returns HTTP 403; retained existing media. No video attachments or UploadThing issues. Chrome confirms today's alternative titles: Bow at a player, Relive the Confident Sightseer, Collect 30 pieces of light and Catch the wandering lights along the Lower Valley Track. Added the missing Confident Sightseer alias and advanced the match cache version; the other titles already resolve. The app's alternative-source text reader currently omits the quest section, so user-ticked quests fill the list as intended. Request a 30-minute re-check for today's SkyHelper quests and candle guides.
+- calendar verified current. Read 222 upstream event, season and spirit files, the absent 2027 index, Pearl's exclusive end and the travelling-spirit schedule. Chrome verified all eight official source posts and the latest news index. Giving and Radiance remain live through 17 December, Pearl through 31 December and Feast from 18 December through 7 January. No announcement names the nearest expected travelling spirit; no upcoming returning group is listed. Previously recorded source discrepancies remain uncorroborated.
+
+- Typecheck, lint, duplication and dead-code checks passed; all 122 tests passed. Existing navigation lint warning remains. Local browser verified quest search, the Sightseer YouTube dialog, its loaded visual guide and the December calendar. Pearl shows its emblem and 20 days left.
+
 ## 2026-12-10
 
 - Game build 26935361 matches public Steam; all 226 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.

@@ -5,6 +5,10 @@ import type {Quest} from "@/lib/quest-types";
 
 export const QUEST_TITLE_ALIASES = new Map([
     [
+        "relive the confident sightseer",
+        "relive confident sightseer s memory from valley of triumph",
+    ],
+    [
         "meet up with hide n seek pioneer in boneyard seek out apologetic lumberjack",
         "seek out apologetic lumberjack",
     ],
