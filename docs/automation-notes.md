@@ -1,5 +1,12 @@
 # Automation notes
 
+## 2026-12-12
+
+- Game build 26935361 matches public Steam; all 226 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
+- SkyHelper supplies all four current quests and both candle groups. Refreshed forging a candle, Golden Wasteland light, generic spirit-memory and Broken Temple meditation images in both JSON mirrors, pruning four replaced files. Existing aliases resolve every title; wording, IDs and videos retained. No video attachments or UploadThing issues; no re-check required.
+- calendar verified current. Read 225 upstream event, season, spirit, model and schedule files at f703a7ddd735e0f7fc6bd6b5d1eeb34329de1a55, checked the absent 2027 index and confirmed exclusive season ends. Re-fetched all eight official source posts and the news index. Giving and Radiance remain live through 17 December, Pearl through 31 December and Feast from 18 December through 7 January. Upstream now names Timid Bookworm for 17–20 December, but official news confirms only the window, so its identity remains unpublished. No upcoming returning group is listed; previously recorded discrepancies remain uncorroborated.
+- Typecheck, lint, duplication and dead-code checks passed; all 122 tests passed. Existing navigation lint warning remains. Verified 247 unique quest IDs, 226 unique game links, exact JSON mirrors and all current source-title matches. Local browser confirms source order, Broken Temple search and its YouTube dialog, plus the loaded current Golden Wasteland seasonal candle image. Pearl shows its emblem and 19 days left. No browser runtime errors. New quest images require the push before jsDelivr serves them. The temporary dev server is stopped after production verification.
+
 ## 2026-12-11 (11:58 re-check)
 
 - Game build 26935361 matches public Steam; all 226 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.

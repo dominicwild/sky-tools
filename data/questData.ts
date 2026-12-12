@@ -1007,7 +1007,7 @@ export const questsData = [
         "questName": "Meditate in the Broken Temple",
         "gameQuestId": "meditate_dusk_main",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "6083987f-ed5b-40e9-8b6f-4447fc405324.webp",
+        "visualGuideUrl": "skyhelper-2026-12-12-4.webp",
         "videoGuideUrl": "https://youtu.be/XsjosT33GBA",
         "id": 101
     },
@@ -1057,7 +1057,7 @@ export const questsData = [
         "questName": "Catch the light in Golden Wasteland",
         "gameQuestId": "lightseeker_wasteland",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "skyhelper-1573974093718355968.webp",
+        "visualGuideUrl": "skyhelper-2026-12-12-2.webp",
         "videoGuideUrl": "https://youtu.be/Bj6YBPoGFQE",
         "id": 106
     },
@@ -1583,7 +1583,7 @@ export const questsData = [
         "questName": "Forge a candle",
         "gameQuestId": "forge_a_candle",
         "iconUrl": "650aead0-29a2-49ce-89ce-f402ee3b9b87.webp",
-        "visualGuideUrl": "skyhelper-1206-159.webp",
+        "visualGuideUrl": "skyhelper-2026-12-12-1.webp",
         "videoGuideUrl": "https://youtu.be/mLhjvx19zzA",
         "id": 159
     },
@@ -1671,7 +1671,7 @@ export const questsData = [
         "realm": "General",
         "questName": "Relive a Spirit's memories in (a given Realm)",
         "iconUrl": "22d3b05c-31ac-46a8-8eb9-26cc94cbb489.webp",
-        "visualGuideUrl": "skyhelper-1577599923204136980.webp",
+        "visualGuideUrl": "skyhelper-2026-12-12-3.webp",
         "videoGuideUrl": null,
         "id": 168
     },
