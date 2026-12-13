@@ -1,5 +1,13 @@
 # Automation notes
 
+## 2026-12-13
+
+- Game build 26935361 matches public Steam; all 226 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
+- SkyHelper supplies three current quests and both candle groups. Refreshed Greeting Shaman, Vault rainbow and Vault Temple meditation images and thumbnails in both JSON mirrors, pruning their six replaced files. Added the alternative-source Greeting Shaman alias and advanced the match cache version. All four alternative daily-guide titles resolve locally; Light 20 candles remains absent from SkyHelper. Wording, IDs and videos retained. No video attachments or UploadThing issues. Request a 30-minute re-check for SkyHelper's missing fourth quest.
+- calendar verified current. Read upstream event, season, spirit, model and schedule sources at a4ae622f23ffe1bf22d459a979ec684b7b6b691d, checked the absent 2027 index and confirmed exclusive season ends. Re-fetched all eight official source posts and the news index. Giving and Radiance remain live through 17 December, Pearl through 31 December and Feast from 18 December through 7 January. Upstream names Timid Bookworm for 17–20 December, but official news confirms only the window, so its identity remains unpublished. No upcoming returning group is listed; previously recorded discrepancies remain uncorroborated.
+- The read-only Chrome worker could not find its Browser plugin, and no desktop browser is attached to this run. The reader feed supplied today's four alternative quest titles and official news instead; recorded the recurring tooling issue in FRICTION-2.
+- Typecheck, lint, duplication and dead-code checks passed; all 134 tests passed. Existing navigation lint warning remains. Verified 247 unique quest IDs, 226 unique game links, exact JSON mirrors and all source-title matches. Local browser confirms Greeting Shaman search and its YouTube dialog, the loaded current Vault seasonal candle image and December calendar. Pearl shows its loaded emblem, 18 days left and the correct hover text. No browser runtime errors. New quest images require the push before jsDelivr serves them. The temporary dev server is stopped after production verification.
+
 ## 2026-12-12
 
 - Game build 26935361 matches public Steam; all 226 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.

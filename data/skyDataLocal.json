@@ -1284,7 +1284,7 @@
     "questName": "Meditate at the Temple of the Vault",
     "gameQuestId": "meditate_night_night2",
     "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-    "visualGuideUrl": "skyhelper-1565271811090944010.webp",
+    "visualGuideUrl": "skyhelper-2026-12-13-2.webp",
     "videoGuideUrl": "https://youtu.be/3cw9-gsh_EI",
     "id": 129
   },
@@ -1344,7 +1344,7 @@
     "questName": "Find the candles at the end of the rainbow in the Vault of Knowledge",
     "gameQuestId": "visit_rainbow_night",
     "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-    "visualGuideUrl": "skyhelper-1574343101391175840.webp",
+    "visualGuideUrl": "skyhelper-2026-12-13-1.webp",
     "videoGuideUrl": "https://youtu.be/oiUQPs3E7GE",
     "id": 135
   },
@@ -1414,7 +1414,7 @@
     "questName": "Relive Greeting Shaman's memory from Vault of Knowledge",
     "gameQuestId": "world_quest_night_kungfu",
     "iconUrl": "7bdecc73-5961-41c8-ba8a-5d88662fe4c2.webp",
-    "visualGuideUrl": "skyhelper-1565271584522895400.webp",
+    "visualGuideUrl": "skyhelper-2026-12-13-0.webp",
     "videoGuideUrl": "https://www.youtube.com/watch?v=do0FvgzMOPI",
     "id": 142
   },
