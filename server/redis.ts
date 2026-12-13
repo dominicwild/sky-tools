@@ -20,7 +20,17 @@ import {
 } from "@/lib/daily-quest-source";
 import {createLocalQuestTitleIndex, getMatchingLocalQuestId} from "@/server/quest-title-matching";
 
-const client = new Redis(`rediss://default:${process.env.REDIS_TOKEN}@${process.env.REDIS_URL}:6379`);
+let redisClient: Redis | null = null;
+
+function getRedisClient(): Redis {
+    if (redisClient === null) {
+        redisClient = new Redis(`rediss://default:${process.env.REDIS_TOKEN}@${process.env.REDIS_URL}:6379`);
+    }
+
+    return redisClient;
+}
+
+const EXTERNAL_FETCH_TIMEOUT_MS = 4000;
 
 const SKY_HELPER_QUESTS_URL = "https://api.skyhelper.xyz/update/quests";
 const THAT_SKY_DAILY_GUIDES_URL = "https://r.jina.ai/http://https://thatskyapplication.com/daily-guides";
@@ -36,6 +46,7 @@ export async function getSkyHelperQuestDisplayData(): Promise<DailyQuestDisplayD
     noStore();
 
     const skyDateKey = getSkyDate();
+    const client = getRedisClient();
     const [skyHelperResponse, rawCounts] = await Promise.all([
         getSkyHelperQuestMatchResponse(),
         client.hgetall(skyDateKey),
@@ -48,6 +59,7 @@ export async function getSkyHelperQuestDisplayData(): Promise<DailyQuestDisplayD
 }
 
 async function getSkyHelperQuestMatchResponse() {
+    const client = getRedisClient();
     const currentSkyDate = getSkyDate();
     const key = `sky-daily-api-matches:${SKY_HELPER_MATCH_CACHE_VERSION}:${currentSkyDate}`;
     const cachedResponse = await client.get(key);
@@ -61,7 +73,10 @@ async function getSkyHelperQuestMatchResponse() {
     }
 
     try {
-        const response = await fetch(SKY_HELPER_QUESTS_URL, {cache: "no-store"});
+        const response = await fetch(SKY_HELPER_QUESTS_URL, {
+            cache: "no-store",
+            signal: AbortSignal.timeout(EXTERNAL_FETCH_TIMEOUT_MS),
+        });
 
         if (!response.ok) {
             return null;
@@ -123,7 +138,10 @@ function parseSkyHelperQuestMatchResponse(responseText: string): SkyHelperQuestM
 
 async function getThatSkyDailyGuidesQuestMatchResponse(currentSkyDate: string) {
     try {
-        const response = await fetch(THAT_SKY_DAILY_GUIDES_URL, {cache: "no-store"});
+        const response = await fetch(THAT_SKY_DAILY_GUIDES_URL, {
+            cache: "no-store",
+            signal: AbortSignal.timeout(EXTERNAL_FETCH_TIMEOUT_MS),
+        });
 
         if (!response.ok) {
             return null;
@@ -152,6 +170,7 @@ export async function incrementQuest(id: number) {
         return;
     }
 
+    const client = getRedisClient();
     const key = getSkyDate();
     const field = String(id);
     const isNewField = (await client.hexists(key, field)) === 0;

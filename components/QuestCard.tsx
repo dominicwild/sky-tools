@@ -4,7 +4,7 @@ import { X, Video, Maximize } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {Badge} from "@/components/ui/badge";
-import {getImageUrl} from "@/util/helper";
+import {getGuideThumbnailUrl, getImageUrl} from "@/util/helper";
 import type {DailyQuest, Quest} from "@/lib/quest-types";
 
 interface QuestCardProps {
@@ -79,9 +79,10 @@ export default function QuestCard({ quest, onRemove, onOpenVisualGuide, onOpenVi
                                 onClick={() => onOpenVisualGuide(quest)}
                             >
                                 <img
-                                    src={getImageUrl(quest.visualGuideUrl)}
+                                    src={getGuideThumbnailUrl(quest.visualGuideUrl)}
                                     alt={`Visual guide for ${quest.questName}`}
                                     className="h-48 object-contain rounded-md"
+                                    decoding="async"
                                     onError={(e) => {
                                         ;(e.target as HTMLImageElement).src = "/oh-no.png"
                                     }}

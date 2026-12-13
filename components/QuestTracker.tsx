@@ -1,35 +1,59 @@
 "use client"
 
-import {Suspense, use, useCallback, useEffect, useMemo, useRef, useState} from "react"
-import {AnimatePresence, motion} from "motion/react"
+import {type ReactNode, Suspense, use, useCallback, useEffect, useMemo, useRef, useState} from "react"
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {CalendarDays} from "lucide-react";
 import QuestSearch from "@/components/QuestSearch";
-import SeasonCountdown from "@/components/SeasonCountdown";
-import VisualGuideDialog from "./VisualGuideDialog";
-import VideoGuideDialog from "@/components/VideoGuideDialog";
 import {Button} from "@/components/ui/button";
 import QuestCard from "@/components/QuestCard";
 import EmptyQuestSlot from "@/components/EmptyQuestSlot";
 import QuestLoadingSlot from "@/components/QuestLoadingSlot";
 import CandleGuideSection from "@/components/CandleGuideSection";
-import {questsData} from "@/data/questData";
 import {incrementQuest} from "@/server/redis";
 import {getSkyDate} from "@/lib/utils";
 import type {DailyQuestDisplayData} from "@/lib/daily-quest-source";
 import type {DailyQuest, GuideMedia, Quest} from "@/lib/quest-types";
 import {isQuestSelected} from "@/lib/quest-selection";
-import {searchQuests} from "@/lib/quest-search";
+import type {HighlightPart} from "@/lib/quest-search";
+
+const VisualGuideDialog = dynamic(() => import("./VisualGuideDialog"), {ssr: false});
+const VideoGuideDialog = dynamic(() => import("@/components/VideoGuideDialog"), {ssr: false});
+
+type SearchCatalog = {
+    quests: Quest[];
+    searchQuests: (quests: Quest[], query: string) => Quest[];
+    getHighlightParts: (text: string, query: string) => HighlightPart[];
+};
+
+let searchCatalogPromise: Promise<SearchCatalog> | null = null;
+
+function importSearchCatalog(): Promise<SearchCatalog> {
+    if (searchCatalogPromise === null) {
+        searchCatalogPromise = Promise.all([
+            import("@/data/questData"),
+            import("@/lib/quest-search"),
+        ]).then(([questDataModule, questSearchModule]) => ({
+            quests: questDataModule.questsData,
+            searchQuests: questSearchModule.searchQuests,
+            getHighlightParts: questSearchModule.getHighlightParts,
+        }));
+    }
+
+    return searchCatalogPromise;
+}
 
 interface QuestTrackerProps {
     skyHelperQuestData: Promise<DailyQuestDisplayData>
+    seasonCountdown: ReactNode
 }
 
-export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTrackerProps>) {
+export default function QuestTracker({skyHelperQuestData, seasonCountdown}: Readonly<QuestTrackerProps>) {
     const [questData, setQuestData] = useState<DailyQuestDisplayData>({quests: [], candleGuides: []})
     const [isQuestDataLoading, setIsQuestDataLoading] = useState(true)
     const [selectedQuests, setSelectedQuests] = useState<DailyQuest[]>([])
     const [searchQuery, setSearchQuery] = useState("")
+    const [searchCatalog, setSearchCatalog] = useState<SearchCatalog | null>(null)
     const hasEditedSelectedQuests = useRef(false)
     const [visualGuideDialog, setVisualGuideDialog] = useState<{
         isOpen: boolean
@@ -40,7 +64,25 @@ export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTracker
         quest: GuideMedia | null
     }>({isOpen: false, quest: null})
 
-    const filteredQuests = useMemo(() => searchQuests(questsData, searchQuery), [searchQuery])
+    const ensureSearchCatalog = useCallback(() => {
+        if (searchCatalog !== null) {
+            return;
+        }
+
+        void importSearchCatalog().then((catalog) => {
+            setSearchCatalog(catalog);
+        });
+    }, [searchCatalog]);
+
+    const filteredQuests = useMemo(
+        () => (searchCatalog === null ? [] : searchCatalog.searchQuests(searchCatalog.quests, searchQuery)),
+        [searchCatalog, searchQuery],
+    )
+
+    const defaultSearchQuests = useMemo(
+        () => (searchCatalog === null ? [] : searchCatalog.quests.slice(0, 8)),
+        [searchCatalog],
+    )
 
     const applySkyHelperQuestData = useCallback((nextQuestData: DailyQuestDisplayData) => {
         setQuestData(nextQuestData)
@@ -133,20 +175,23 @@ export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTracker
             </Suspense>
 
             <div className="w-full max-w-3xl mx-auto flex flex-col items-center">
-                <motion.div
-                    className="mb-8 text-center"
-                    initial={{opacity: 0, y: -20}}
-                    animate={{opacity: 1, y: 0}}
-                    transition={{duration: 0.6, ease: "easeOut"}}
-                >
-                    <img className={"relative"} src={"/sky-logo.png"} alt="Sky Quest Tracker"/>
+                <div className="sky-animate-fade-down mb-8 text-center">
+                    <img
+                        className={"relative h-auto max-w-full"}
+                        src={"/sky-logo.webp"}
+                        alt="Sky Quest Tracker"
+                        width={800}
+                        height={420}
+                        fetchPriority="high"
+                    />
                     <div className="relative">
-                        <SeasonCountdown />
+                        {seasonCountdown}
                         <h1 className="text-2xl font-semibold text-white/90 drop-shadow-2xl">
                             <span className={"bg-black/1 rounded-full"}>Daily Quest Tracker</span>
                         </h1>
                         <Link
                             href="/calendar"
+                            prefetch={false}
                             aria-label="Calendar"
                             className="absolute right-0 top-1/2 inline-flex -translate-y-1/2 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-sky-950/60 px-2 py-1.5 text-sm font-medium text-white backdrop-blur-md transition-colors hover:bg-sky-950/80 sm:px-3"
                         >
@@ -154,97 +199,72 @@ export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTracker
                             <span className="hidden sm:inline">Calendar</span>
                         </Link>
                     </div>
-                </motion.div>
+                </div>
 
                 <QuestSearch
                     searchQuery={searchQuery}
                     setSearchQuery={setSearchQuery}
                     filteredQuests={filteredQuests}
+                    defaultQuests={defaultSearchQuests}
+                    isCatalogLoading={searchCatalog === null}
+                    getHighlightParts={searchCatalog?.getHighlightParts}
+                    onActivateSearch={ensureSearchCatalog}
                     addQuest={addQuest}
                     selectedQuests={selectedQuests}
                 />
 
-                <VisualGuideDialog
-                    isOpen={visualGuideDialog.isOpen}
-                    quest={visualGuideDialog.quest}
-                    onClose={closeVisualGuideDialog}
-                />
+                {visualGuideDialog.quest !== null && (
+                    <VisualGuideDialog
+                        isOpen={visualGuideDialog.isOpen}
+                        quest={visualGuideDialog.quest}
+                        onClose={closeVisualGuideDialog}
+                    />
+                )}
 
-                <VideoGuideDialog
-                    isOpen={videoGuideDialog.isOpen}
-                    quest={videoGuideDialog.quest}
-                    onClose={closeVideoGuideDialog}
-                />
+                {videoGuideDialog.quest !== null && (
+                    <VideoGuideDialog
+                        isOpen={videoGuideDialog.isOpen}
+                        quest={videoGuideDialog.quest}
+                        onClose={closeVideoGuideDialog}
+                    />
+                )}
 
                 <div className="w-full relative z-10">
-                    <AnimatePresence>
-                        {selectedQuests.length > 0 && (
-                            <motion.div
-                                initial={{opacity: 0}}
-                                animate={{opacity: 1}}
-                                exit={{opacity: 0}}
-                                className="mb-4 flex justify-between items-center"
+                    {selectedQuests.length > 0 && (
+                        <div className="sky-animate-fade-in mb-4 flex justify-between items-center">
+                            <h3 className="text-xl font-semibold text-white drop-shadow-sm">
+                                Daily Quests ({selectedQuests.length}/4)
+                            </h3>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="bg-sky-700/60 hover:bg-sky-700/80 text-white border-none"
+                                onClick={clearSelectedQuests}
                             >
-                                <h3 className="text-xl font-semibold text-white drop-shadow-sm">
-                                    Daily Quests ({selectedQuests.length}/4)
-                                </h3>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="bg-sky-700/60 hover:bg-sky-700/80 text-white border-none"
-                                    onClick={clearSelectedQuests}
-                                >
-                                    Clear All
-                                </Button>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
+                                Clear All
+                            </Button>
+                        </div>
+                    )}
 
-                    <div
-                        className="relative w-full"
-                    >
+                    <div className="relative w-full">
                         <div className="grid grid-cols-1 gap-4">
-                            <AnimatePresence mode="popLayout">
-                                {selectedQuests.map((quest) => (
-                                    <motion.div
-                                        key={quest.id ?? `${quest.questName}-${quest.type}`}
-                                        layout
-                                        initial={{opacity: 0, scale: 0.8}}
-                                        animate={{opacity: 1, scale: 1}}
-                                        exit={{opacity: 0, scale: 0.8, transition: {duration: 0.2}}}
-                                        transition={{
-                                            type: "spring",
-                                            stiffness: 500,
-                                            damping: 30,
-                                            layout: {duration: 0.3},
-                                        }}
-                                        className="w-full"
-                                    >
-                                        <QuestCard
-                                            quest={quest}
-                                            onRemove={removeQuest}
-                                            onOpenVisualGuide={openVisualGuideDialog}
-                                            onOpenVideoGuide={openVideoGuideDialog}
-                                        />
-                                    </motion.div>
-                                ))}
-
-                                <motion.div
-                                    layout
-                                    initial={{opacity: 0, scale: 0.8}}
-                                    animate={{opacity: 1, scale: 1}}
-                                    exit={{opacity: 0, scale: 0.8}}
-                                    transition={{
-                                        type: "spring",
-                                        stiffness: 500,
-                                        damping: 30,
-                                        layout: {duration: 0.3},
-                                    }}
-                                    className="w-full"
+                            {selectedQuests.map((quest) => (
+                                <div
+                                    key={quest.id ?? `${quest.questName}-${quest.type}`}
+                                    className="sky-animate-card-in w-full"
                                 >
-                                    {selectedQuests.length == 0 && (isQuestDataLoading ? <QuestLoadingSlot/> : <EmptyQuestSlot/>)}
-                                </motion.div>
-                            </AnimatePresence>
+                                    <QuestCard
+                                        quest={quest}
+                                        onRemove={removeQuest}
+                                        onOpenVisualGuide={openVisualGuideDialog}
+                                        onOpenVideoGuide={openVideoGuideDialog}
+                                    />
+                                </div>
+                            ))}
+
+                            <div className="sky-animate-card-in w-full">
+                                {selectedQuests.length == 0 && (isQuestDataLoading ? <QuestLoadingSlot/> : <EmptyQuestSlot/>)}
+                            </div>
                         </div>
                     </div>
 

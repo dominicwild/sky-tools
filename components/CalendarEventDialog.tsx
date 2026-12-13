@@ -128,22 +128,35 @@ function useCloseButtonScrim(imageUrl: string | null): boolean {
     return showScrim;
 }
 
+const closeScrimSampleSize = 32;
+
 function closeCornerNeedsScrim(image: HTMLImageElement): boolean {
     const canvas = document.createElement("canvas");
-    canvas.width = image.naturalWidth;
-    canvas.height = image.naturalHeight;
+    canvas.width = closeScrimSampleSize;
+    canvas.height = closeScrimSampleSize;
     const context = canvas.getContext("2d");
     if (context === null) {
         return true;
     }
 
-    context.drawImage(image, 0, 0);
     const regionWidth = Math.max(1, Math.round(image.naturalWidth * 0.3));
     const regionHeight = Math.max(1, Math.round(image.naturalHeight * 0.3));
     const regionX = image.naturalWidth - regionWidth;
 
+    context.drawImage(
+        image,
+        regionX,
+        0,
+        regionWidth,
+        regionHeight,
+        0,
+        0,
+        closeScrimSampleSize,
+        closeScrimSampleSize,
+    );
+
     try {
-        const {data} = context.getImageData(regionX, 0, regionWidth, regionHeight);
+        const {data} = context.getImageData(0, 0, closeScrimSampleSize, closeScrimSampleSize);
         return meanRelativeLuminance(data) >= closeScrimLuminanceThreshold;
     } catch {
         return true;

@@ -4,7 +4,7 @@ import crypto from "crypto";
 import fs from "fs/promises";
 import path from "path";
 import type { AnyNode } from "domhandler";
-import { encodeGuideImage, GUIDE_IMAGE_DIR } from "./guideImages";
+import { encodeGuideImage, GUIDE_IMAGE_DIR, writeGuideThumbnail } from "./guideImages";
 import {
     APP_LOCAL_DATA_PATH,
     APP_QUEST_DATA_PATH,
@@ -259,7 +259,7 @@ function buildRemoteAssetMap(rawQuests: QuestItem[], localQuests: QuestItem[]): 
     return map;
 }
 
-async function downloadImage(url: string, assetMap: Map<string, string>): Promise<string> {
+async function downloadImage(url: string, assetMap: Map<string, string>, createThumbnail: boolean): Promise<string> {
     const existingFilename = assetMap.get(url);
     if (existingFilename) {
         return existingFilename;
@@ -277,6 +277,9 @@ async function downloadImage(url: string, assetMap: Map<string, string>): Promis
 
     await fs.mkdir(GUIDE_IMAGE_DIR, { recursive: true });
     await fs.writeFile(path.join(GUIDE_IMAGE_DIR, filename), webp);
+    if (createThumbnail) {
+        await writeGuideThumbnail(filename, webp, url);
+    }
     assetMap.set(url, filename);
 
     return filename;
@@ -284,10 +287,10 @@ async function downloadImage(url: string, assetMap: Map<string, string>): Promis
 
 async function localizeNewQuestAssets(quest: QuestItem, assetMap: Map<string, string>): Promise<QuestItem> {
     const iconUrl = isRemoteUrl(quest.iconUrl)
-        ? await downloadImage(quest.iconUrl, assetMap)
+        ? await downloadImage(quest.iconUrl, assetMap, false)
         : quest.iconUrl;
     const visualGuideUrl = isRemoteUrl(quest.visualGuideUrl)
-        ? await downloadImage(quest.visualGuideUrl, assetMap)
+        ? await downloadImage(quest.visualGuideUrl, assetMap, true)
         : quest.visualGuideUrl;
 
     return {

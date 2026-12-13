@@ -11,7 +11,7 @@ type FootLinkProps = LinkProps & {
 const FooterLink = (props: FootLinkProps) => {
     const {href, children, target, rel, ...otherProps} = props;
     return (
-        <Link href={href} target={target} rel={rel} className={"cursor-pointer break-words hover:text-white transition-all"} {...otherProps}>
+        <Link href={href} prefetch={false} target={target} rel={rel} className={"cursor-pointer break-words hover:text-white transition-all"} {...otherProps}>
             {children}
         </Link>
     )

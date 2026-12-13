@@ -28,6 +28,42 @@ type RankedQuest = {
     index: number
 };
 
+type IndexedField = {
+    weight: number
+    words: string[]
+};
+
+type IndexedQuest = {
+    quest: Quest
+    index: number
+    normalizedQuestName: string
+    fieldWords: IndexedField[]
+};
+
+const indexedQuestCache = new WeakMap<Quest[], IndexedQuest[]>();
+let editRowPrev = new Int32Array(64);
+let editRowCurr = new Int32Array(64);
+
+function getIndexedQuests(quests: Quest[]): IndexedQuest[] {
+    const cached = indexedQuestCache.get(quests);
+    if (cached) {
+        return cached;
+    }
+
+    const indexed = quests.map((quest, index) => ({
+        quest,
+        index,
+        normalizedQuestName: normalizeQuestTitle(quest.questName),
+        fieldWords: SEARCHABLE_FIELDS.map(({field, weight}) => ({
+            weight,
+            words: getWords(quest[field]),
+        })),
+    }));
+
+    indexedQuestCache.set(quests, indexed);
+    return indexed;
+}
+
 export function searchQuests(quests: Quest[], query: string) {
     const queryWords = getQueryWords(query);
     if (queryWords.length === 0) {
@@ -36,10 +72,16 @@ export function searchQuests(quests: Quest[], query: string) {
 
     const requiredWordCount = queryWords.length - Math.floor(queryWords.length / 3);
     const normalizedQuery = normalizeQuestTitle(query);
+    const ranked: RankedQuest[] = [];
 
-    return quests
-        .map((quest, index) => rankQuest(quest, index, queryWords, normalizedQuery))
-        .filter((rankedQuest) => rankedQuest.matchedWordCount >= requiredWordCount)
+    for (const indexedQuest of getIndexedQuests(quests)) {
+        const rankedQuest = rankQuest(indexedQuest, queryWords, normalizedQuery);
+        if (rankedQuest.matchedWordCount >= requiredWordCount) {
+            ranked.push(rankedQuest);
+        }
+    }
+
+    return ranked
         .sort((left, right) => (
             right.matchedWordCount - left.matchedWordCount
             || right.score - left.score
@@ -72,21 +114,34 @@ function getWords(text: string) {
     return normalizeQuestTitle(text).split(" ").filter(Boolean);
 }
 
-function rankQuest(quest: Quest, index: number, queryWords: string[], normalizedQuery: string): RankedQuest {
-    const fieldWords = SEARCHABLE_FIELDS.map(({field, weight}) => ({
-        weight,
-        words: getWords(quest[field]),
-    }));
-    const wordScores = queryWords.map((queryWord) => Math.max(
-        ...fieldWords.flatMap(({weight, words}) => words.map((word) => getWordMatchScore(queryWord, word) * weight)),
-    ));
-    const phraseBonus = normalizeQuestTitle(quest.questName).includes(normalizedQuery) ? WHOLE_PHRASE_BONUS : 0;
+function rankQuest(indexedQuest: IndexedQuest, queryWords: string[], normalizedQuery: string): RankedQuest {
+    let matchedWordCount = 0;
+    let score = indexedQuest.normalizedQuestName.includes(normalizedQuery) ? WHOLE_PHRASE_BONUS : 0;
+
+    for (const queryWord of queryWords) {
+        let bestWordScore = -Infinity;
+
+        for (const {weight, words} of indexedQuest.fieldWords) {
+            for (const word of words) {
+                const candidateScore = getWordMatchScore(queryWord, word) * weight;
+                if (candidateScore > bestWordScore) {
+                    bestWordScore = candidateScore;
+                }
+            }
+        }
+
+        if (bestWordScore > 0) {
+            matchedWordCount++;
+        }
+
+        score += bestWordScore;
+    }
 
     return {
-        quest,
-        index,
-        matchedWordCount: wordScores.filter((score) => score > 0).length,
-        score: wordScores.reduce((total, score) => total + score, phraseBonus),
+        quest: indexedQuest.quest,
+        index: indexedQuest.index,
+        matchedWordCount,
+        score,
     };
 }
 
@@ -117,27 +172,63 @@ function isTypoOf(queryWord: string, word: string) {
 
     const allowedEdits = queryWord.length >= 8 ? 2 : 1;
 
-    return getEditDistance(queryWord, word) <= allowedEdits
-        || getEditDistance(queryWord, word.slice(0, queryWord.length)) <= allowedEdits;
-}
-
-function getEditDistance(left: string, right: string) {
-    let previousRow = Array.from({length: right.length + 1}, (_, index) => index);
-
-    for (let leftIndex = 1; leftIndex <= left.length; leftIndex++) {
-        const currentRow = [leftIndex];
-
-        for (let rightIndex = 1; rightIndex <= right.length; rightIndex++) {
-            const substitutionCost = left[leftIndex - 1] === right[rightIndex - 1] ? 0 : 1;
-            currentRow.push(Math.min(
-                previousRow[rightIndex] + 1,
-                currentRow[rightIndex - 1] + 1,
-                previousRow[rightIndex - 1] + substitutionCost,
-            ));
-        }
-
-        previousRow = currentRow;
+    if (isWithinEditDistance(queryWord, word, allowedEdits)) {
+        return true;
     }
 
-    return previousRow[right.length];
+    return word.length > queryWord.length
+        && isWithinEditDistance(queryWord, word.slice(0, queryWord.length), allowedEdits);
+}
+
+function isWithinEditDistance(left: string, right: string, maxEdits: number) {
+    const leftLen = left.length;
+    const rightLen = right.length;
+
+    if (Math.abs(leftLen - rightLen) > maxEdits) {
+        return false;
+    }
+
+    const needed = rightLen + 1;
+    if (editRowPrev.length < needed) {
+        editRowPrev = new Int32Array(needed);
+        editRowCurr = new Int32Array(needed);
+    }
+
+    let previousRow = editRowPrev;
+    let currentRow = editRowCurr;
+
+    for (let j = 0; j <= rightLen; j++) {
+        previousRow[j] = j;
+    }
+
+    for (let i = 1; i <= leftLen; i++) {
+        currentRow[0] = i;
+        let rowMin = i;
+        const leftCode = left.charCodeAt(i - 1);
+
+        for (let j = 1; j <= rightLen; j++) {
+            const substitutionCost = leftCode === right.charCodeAt(j - 1) ? 0 : 1;
+            const deletion = previousRow[j] + 1;
+            const insertion = currentRow[j - 1] + 1;
+            const substitution = previousRow[j - 1] + substitutionCost;
+            const cell = deletion < insertion
+                ? (deletion < substitution ? deletion : substitution)
+                : (insertion < substitution ? insertion : substitution);
+
+            currentRow[j] = cell;
+            if (cell < rowMin) {
+                rowMin = cell;
+            }
+        }
+
+        if (rowMin > maxEdits) {
+            return false;
+        }
+
+        const swap = previousRow;
+        previousRow = currentRow;
+        currentRow = swap;
+    }
+
+    return previousRow[rightLen] <= maxEdits;
 }

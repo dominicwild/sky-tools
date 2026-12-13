@@ -1,7 +1,15 @@
 import {existsSync} from "fs";
 import fs from "fs/promises";
 import path from "path";
-import {encodeGuideImage, isConvertedGuideImage, listIdenticalGuideImages} from "./guideImages";
+import {
+    encodeGuideImage,
+    GUIDE_IMAGE_DIR,
+    GUIDE_THUMB_DIR,
+    isConvertedGuideImage,
+    listIdenticalGuideImages,
+    shouldGenerateGuideThumbnail,
+    writeGuideThumbnail,
+} from "./guideImages";
 
 function getInvocationDir(): string {
     // npm run switches to scripts/; INIT_CWD is the folder the command was typed in.
@@ -32,9 +40,29 @@ async function assertOutputPathIsFree(filePath: string, outputPath: string): Pro
     }
 }
 
+async function ensureGuideThumbnail(outputPath: string, imageBuffer: Buffer): Promise<void> {
+    if (path.resolve(path.dirname(outputPath)) !== path.resolve(GUIDE_IMAGE_DIR)) {
+        return;
+    }
+
+    if (!await shouldGenerateGuideThumbnail(imageBuffer)) {
+        return;
+    }
+
+    const fileName = path.basename(outputPath);
+    const thumbPath = path.join(GUIDE_THUMB_DIR, fileName);
+    if (existsSync(thumbPath)) {
+        return;
+    }
+
+    const thumb = await writeGuideThumbnail(fileName, imageBuffer, outputPath);
+    console.log(`Generated thumbnail: skyImagesThumbs/${fileName} (${Math.round(thumb.length / 1024)} KB)`);
+}
+
 async function convertFile(filePath: string): Promise<void> {
     const input = await fs.readFile(filePath);
     if (await isConvertedGuideImage(filePath, input)) {
+        await ensureGuideThumbnail(filePath, input);
         console.log(`Already converted: ${filePath}. Use ${path.basename(filePath)}`);
         return;
     }
@@ -43,6 +71,7 @@ async function convertFile(filePath: string): Promise<void> {
     const existingCopy = (await listIdenticalGuideImages(path.dirname(filePath), webp)).at(0);
     if (existingCopy !== undefined) {
         await fs.rm(filePath);
+        await ensureGuideThumbnail(path.join(path.dirname(filePath), existingCopy), webp);
         console.log(`Already have this picture: ${filePath} is identical to ${existingCopy}, so it was deleted. Use ${existingCopy}`);
         return;
     }
@@ -57,6 +86,7 @@ async function convertFile(filePath: string): Promise<void> {
         await fs.rm(filePath);
     }
 
+    await ensureGuideThumbnail(outputPath, webp);
     console.log(`Converted: ${filePath} -> ${path.basename(outputPath)} (${Math.round(webp.length / 1024)} KB). Use ${path.basename(outputPath)}`);
 }
 
