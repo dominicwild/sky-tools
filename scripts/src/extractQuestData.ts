@@ -4,7 +4,7 @@ import crypto from "crypto";
 import fs from "fs/promises";
 import path from "path";
 import type { AnyNode } from "domhandler";
-import { encodeGuideImage, GUIDE_IMAGE_DIR } from "./guideImages";
+import { encodeGuideImage, GUIDE_IMAGE_DIR, writeGuideThumbnail } from "./guideImages";
 import {
     APP_LOCAL_DATA_PATH,
     APP_QUEST_DATA_PATH,
@@ -262,6 +262,8 @@ function buildRemoteAssetMap(rawQuests: QuestItem[], localQuests: QuestItem[]): 
 async function downloadImage(url: string, assetMap: Map<string, string>): Promise<string> {
     const existingFilename = assetMap.get(url);
     if (existingFilename) {
+        const image = await fs.readFile(path.join(GUIDE_IMAGE_DIR, existingFilename));
+        await writeGuideThumbnail(existingFilename, image, url);
         return existingFilename;
     }
 
@@ -277,6 +279,7 @@ async function downloadImage(url: string, assetMap: Map<string, string>): Promis
 
     await fs.mkdir(GUIDE_IMAGE_DIR, { recursive: true });
     await fs.writeFile(path.join(GUIDE_IMAGE_DIR, filename), webp);
+    await writeGuideThumbnail(filename, webp, url);
     assetMap.set(url, filename);
 
     return filename;

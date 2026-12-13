@@ -1,5 +1,4 @@
 import type {Metadata} from "next";
-import {Nunito} from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/Footer";
 import {ThemeToggle} from "@/components/ThemeToggle";
@@ -47,11 +46,6 @@ export const metadata: Metadata = {
     },
 };
 
-const nunito = Nunito({
-    variable: "--font-nunito",
-    subsets: ["latin"]
-})
-
 export default function RootLayout({
                                        children,
                                    }: Readonly<{
@@ -80,7 +74,7 @@ export default function RootLayout({
     return (
         <html lang="en" suppressHydrationWarning>
         <body
-            className={`${nunito.variable} antialiased min-h-screen sky-backdrop`}
+            className="antialiased min-h-screen sky-backdrop"
         >
         <script dangerouslySetInnerHTML={{__html: themeScript}}/>
         <script

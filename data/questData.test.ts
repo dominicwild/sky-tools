@@ -23,4 +23,11 @@ describe("questsData", () => {
 
         expect(unusedImages).toEqual([]);
     });
+
+    it("has a paired thumbnail for every image and no unused thumbnails", () => {
+        const namedImages = new Set(questImageFileNames(questsData));
+        const thumbnails = readdirSync(join(process.cwd(), "skyImagesThumbs"));
+
+        expect(new Set(thumbnails)).toEqual(namedImages);
+    });
 });

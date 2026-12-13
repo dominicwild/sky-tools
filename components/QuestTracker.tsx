@@ -139,7 +139,7 @@ export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTracker
                     animate={{opacity: 1, y: 0}}
                     transition={{duration: 0.6, ease: "easeOut"}}
                 >
-                    <img className={"relative"} src={"/sky-logo.png"} alt="Sky Quest Tracker"/>
+                    <img className={"relative"} src={"/sky-logo.webp"} alt="Sky Quest Tracker"/>
                     <div className="relative">
                         <SeasonCountdown />
                         <h1 className="text-2xl font-semibold text-white/90 drop-shadow-2xl">

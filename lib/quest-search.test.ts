@@ -38,6 +38,17 @@ describe("quest search", () => {
         expect(getQuestNames("a")).toContain("Forge a candle");
     });
 
+    it("uses updated quest fields when searching the same array again", () => {
+        const quest = createQuest("Forge a candle", "General");
+        const editableQuests = [quest];
+        expect(searchQuests(editableQuests, "candle")).toEqual([quest]);
+
+        quest.questName = "Meditate in the forest";
+
+        expect(searchQuests(editableQuests, "meditate")).toEqual([quest]);
+        expect(searchQuests(editableQuests, "candle")).toEqual([]);
+    });
+
     it("returns nothing for an empty query", () => {
         expect(searchQuests(quests, "  ")).toEqual([]);
     });
