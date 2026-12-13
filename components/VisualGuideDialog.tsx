@@ -1,6 +1,8 @@
+import {useCallback, useState} from "react";
 import {Dialog, DialogContent, DialogDescription, DialogTitle} from "@/components/ui/dialog"
-import {getImageUrl} from "@/util/helper";
+import {getGuideThumbnailUrl, getImageUrl} from "@/util/helper";
 import type {GuideMedia} from "@/lib/quest-types";
+import {cn} from "@/lib/utils";
 
 interface VisualGuideDialogProps {
     isOpen: boolean
@@ -20,21 +22,68 @@ export default function VisualGuideDialog({isOpen, quest, onClose}: Readonly<Vis
                 </DialogDescription>
                 <div className="mt-4">
                     {quest?.visualGuideUrl ? (
-                        <div className="flex justify-center">
-                            <img
-                                src={getImageUrl(quest.visualGuideUrl)}
-                                alt={`Visual guide for ${quest.questName}`}
-                                className="max-h-[80vh] object-contain rounded-lg"
-                                onError={(e) => {
-                                    ;(e.target as HTMLImageElement).src = "/oh-no.png"
-                                }}
-                            />
-                        </div>
+                        <GuideImage
+                            key={quest.visualGuideUrl}
+                            imageFileName={quest.visualGuideUrl}
+                            alt={`Visual guide for ${quest.questName}`}
+                        />
                     ) : (
                         <div className="text-center py-12 text-gray-400">No visual guide available</div>
                     )}
                 </div>
             </DialogContent>
         </Dialog>
+    )
+}
+
+interface GuideImageProps {
+    imageFileName: string
+    alt: string
+}
+
+type FullImageState = "pending" | "sized" | "loaded"
+
+// The quest card has already downloaded the thumbnail, so it stands in for the full image until that loads.
+// Once the full image's dimensions arrive, the thumbnail covers its exact box so nothing moves on the swap.
+// The thumbnail is hidden, never unmounted: unmounting a node inside the dialog makes Radix move focus onto the dialog.
+const thumbnailClassNames: Record<FullImageState, string> = {
+    pending: "col-start-1 row-start-1 w-full max-h-[80vh] object-contain",
+    sized: "absolute inset-0 size-full object-contain",
+    loaded: "hidden",
+}
+
+function GuideImage({imageFileName, alt}: Readonly<GuideImageProps>) {
+    const [fullImageState, setFullImageState] = useState<FullImageState>("pending");
+
+    const watchFullImageSize = useCallback((fullImage: HTMLImageElement) => {
+        const observer = new ResizeObserver(() => {
+            if (fullImage.naturalWidth > 0) {
+                setFullImageState(state => state === "pending" ? "sized" : state);
+                observer.disconnect();
+            }
+        });
+        observer.observe(fullImage);
+        return () => observer.disconnect();
+    }, []);
+
+    return (
+        <div className="relative grid place-items-center">
+            <img
+                src={getGuideThumbnailUrl(imageFileName)}
+                alt=""
+                aria-hidden
+                className={thumbnailClassNames[fullImageState]}
+            />
+            <img
+                ref={watchFullImageSize}
+                src={getImageUrl(imageFileName)}
+                alt={alt}
+                className={cn("col-start-1 row-start-1 max-h-[80vh] object-contain rounded-lg", fullImageState !== "loaded" && "invisible")}
+                onLoad={() => setFullImageState("loaded")}
+                onError={(e) => {
+                    ;(e.target as HTMLImageElement).src = "/oh-no.png"
+                }}
+            />
+        </div>
     )
 }
