@@ -1,4 +1,5 @@
 import React from 'react';
+import {CloudEffect} from "@/components/CloudEffect";
 import Link from "next/link";
 import {Button} from "@/components/ui/button";
 import {ArrowLeft} from "lucide-react";
@@ -13,14 +14,15 @@ export const metadata = createPageMetadata(
 const Page = () => {
     return (
         <main className="relative">
+            <div className="fixed inset-0 pointer-events-none">
+                <CloudEffect/>
+            </div>
+
             <div className={"min-h-screen flex flex-col items-center relative pb-12"}>
                 <img
-                    className={"h-[30vh] w-auto mb-4 mt-20"}
+                    className={"h-[30vh] mb-4 mt-20"}
                     src={"/feast.webp"}
                     alt={"Sky kid sharing a feast"}
-                    width={640}
-                    height={640}
-                    fetchPriority={"high"}
                 />
                 <div
                     className={"relative z-10 w-[50%] bg-black/40 backdrop-blur-md rounded-2xl p-8 pt-4 items-center shadow-xl border border-white/30 text-white"}

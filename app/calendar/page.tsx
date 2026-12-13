@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {ArrowLeft, ChevronLeft, ChevronRight} from "lucide-react";
+import {CloudEffect} from "@/components/CloudEffect";
 import {Button} from "@/components/ui/button";
 import CalendarView from "@/components/CalendarView";
 import {createPageMetadata} from "@/lib/seo";
@@ -54,6 +55,10 @@ export default async function CalendarPage({
 
     return (
         <main className="relative">
+            <div className="fixed inset-0 pointer-events-none">
+                <CloudEffect />
+            </div>
+
             <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 pb-16 pt-8 text-white">
                 <Button
                     asChild

@@ -4,10 +4,8 @@ import path from "path";
 import {
     encodeGuideImage,
     GUIDE_IMAGE_DIR,
-    GUIDE_THUMB_DIR,
     isConvertedGuideImage,
     listIdenticalGuideImages,
-    shouldGenerateGuideThumbnail,
     writeGuideThumbnail,
 } from "./guideImages";
 
@@ -45,18 +43,7 @@ async function ensureGuideThumbnail(outputPath: string, imageBuffer: Buffer): Pr
         return;
     }
 
-    if (!await shouldGenerateGuideThumbnail(imageBuffer)) {
-        return;
-    }
-
-    const fileName = path.basename(outputPath);
-    const thumbPath = path.join(GUIDE_THUMB_DIR, fileName);
-    if (existsSync(thumbPath)) {
-        return;
-    }
-
-    const thumb = await writeGuideThumbnail(fileName, imageBuffer, outputPath);
-    console.log(`Generated thumbnail: skyImagesThumbs/${fileName} (${Math.round(thumb.length / 1024)} KB)`);
+    await writeGuideThumbnail(path.basename(outputPath), imageBuffer, outputPath);
 }
 
 async function convertFile(filePath: string): Promise<void> {

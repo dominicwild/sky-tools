@@ -1,7 +1,7 @@
 import {existsSync, readdirSync} from "node:fs";
 import {join} from "node:path";
 import {describe, expect, it} from "vitest";
-import {questImageFileNames, questVisualGuideFileNames} from "../lib/quest-image-names";
+import {questImageFileNames} from "../lib/quest-image-names";
 import {questsData} from "./questData";
 
 describe("questsData", () => {
@@ -24,16 +24,10 @@ describe("questsData", () => {
         expect(unusedImages).toEqual([]);
     });
 
-    it("has a paired thumbnail in skyImagesThumbs/ for every visual guide it names", () => {
-        const missingThumbs = questVisualGuideFileNames(questsData).filter((fileName) => !existsSync(join(process.cwd(), "skyImagesThumbs", fileName)));
+    it("has a paired thumbnail for every image and no unused thumbnails", () => {
+        const namedImages = new Set(questImageFileNames(questsData));
+        const thumbnails = readdirSync(join(process.cwd(), "skyImagesThumbs"));
 
-        expect(missingThumbs).toEqual([]);
-    });
-
-    it("names every file in skyImagesThumbs/", () => {
-        const namedGuides = new Set(questVisualGuideFileNames(questsData));
-        const unusedThumbs = readdirSync(join(process.cwd(), "skyImagesThumbs")).filter((fileName) => !namedGuides.has(fileName));
-
-        expect(unusedThumbs).toEqual([]);
+        expect(new Set(thumbnails)).toEqual(namedImages);
     });
 });

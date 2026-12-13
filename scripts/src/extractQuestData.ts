@@ -259,9 +259,11 @@ function buildRemoteAssetMap(rawQuests: QuestItem[], localQuests: QuestItem[]): 
     return map;
 }
 
-async function downloadImage(url: string, assetMap: Map<string, string>, createThumbnail: boolean): Promise<string> {
+async function downloadImage(url: string, assetMap: Map<string, string>): Promise<string> {
     const existingFilename = assetMap.get(url);
     if (existingFilename) {
+        const image = await fs.readFile(path.join(GUIDE_IMAGE_DIR, existingFilename));
+        await writeGuideThumbnail(existingFilename, image, url);
         return existingFilename;
     }
 
@@ -277,9 +279,7 @@ async function downloadImage(url: string, assetMap: Map<string, string>, createT
 
     await fs.mkdir(GUIDE_IMAGE_DIR, { recursive: true });
     await fs.writeFile(path.join(GUIDE_IMAGE_DIR, filename), webp);
-    if (createThumbnail) {
-        await writeGuideThumbnail(filename, webp, url);
-    }
+    await writeGuideThumbnail(filename, webp, url);
     assetMap.set(url, filename);
 
     return filename;
@@ -287,10 +287,10 @@ async function downloadImage(url: string, assetMap: Map<string, string>, createT
 
 async function localizeNewQuestAssets(quest: QuestItem, assetMap: Map<string, string>): Promise<QuestItem> {
     const iconUrl = isRemoteUrl(quest.iconUrl)
-        ? await downloadImage(quest.iconUrl, assetMap, false)
+        ? await downloadImage(quest.iconUrl, assetMap)
         : quest.iconUrl;
     const visualGuideUrl = isRemoteUrl(quest.visualGuideUrl)
-        ? await downloadImage(quest.visualGuideUrl, assetMap, true)
+        ? await downloadImage(quest.visualGuideUrl, assetMap)
         : quest.visualGuideUrl;
 
     return {

@@ -2,7 +2,6 @@
 
 import {useEffect, useRef, useState} from "react"
 import {useIsDark} from "@/lib/theme"
-import type {Constellation} from "@/components/cloud-constellations"
 
 interface Sprite {
     canvas: HTMLCanvasElement
@@ -15,8 +14,12 @@ interface CloudParticle {
     radius: number
     speed: number
     opacity: number
-    drawHalf: number
-    spriteIndex: number
+    blur: number
+}
+
+interface Cloud {
+    particle: CloudParticle
+    sprite: Sprite
 }
 
 interface Star {
@@ -26,6 +29,19 @@ interface Star {
     baseAlpha: number
     twinklePhase: number
     twinkleSpeed: number
+}
+
+interface ConstellationPoint {
+    x: number
+    y: number
+    joint: boolean
+}
+
+interface Constellation {
+    points: readonly ConstellationPoint[]
+    segments: readonly (readonly [number, number])[]
+    scaleMin: number
+    scaleMax: number
 }
 
 interface ActiveConstellation {
@@ -42,20 +58,8 @@ interface SceneControl {
     requestFrame: () => void
 }
 
-interface StarSprites {
-    round: readonly Sprite[]
-    sparkle: readonly Sprite[]
-    point: Sprite
-    joint: Sprite
-}
-
 const STAR_DRIFT = 0.06
 const THEME_FADE_MS = 1100
-const STEADY_FRAME_INTERVAL_MS = 50
-const BASE_FRAME_MS = 1000 / 60
-const DAY_CANVAS_SCALE = 0.5
-const CLOUD_SPRITE_SIZE = 128
-const CLOUD_BLUR_RATIOS = [0.08, 0.14, 0.2, 0.27, 0.35, 0.44] as const
 
 const CONSTELLATION_FIRST_DELAY_MS = 30_000
 const CONSTELLATION_NEXT_MIN_MS = 120_000
@@ -66,6 +70,12 @@ const CONSTELLATION_FADE_OUT_MS = 4_000
 const CONSTELLATION_TOTAL_MS = CONSTELLATION_FADE_IN_MS + CONSTELLATION_HOLD_MS + CONSTELLATION_FADE_OUT_MS
 const CONSTELLATION_PEAK_ALPHA = 0.5
 const CONSTELLATION_LINE_ALPHA = 0.7
+const CONSTELLATION_SCALE_MIN = 150
+const CONSTELLATION_SCALE_MAX = 240
+const CONSTELLATION_DETAIL_SCALE_MIN = 220
+const CONSTELLATION_DETAIL_SCALE_MAX = 300
+const CONSTELLATION_CRAB_PROPER_SCALE_MIN = 260
+const CONSTELLATION_CRAB_PROPER_SCALE_MAX = 340
 
 const CONSTELLATION_DEMO_FIRST_DELAY_MS = 800
 const CONSTELLATION_DEMO_GAP_MS = 4_000
@@ -87,47 +97,24 @@ function get2dContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
     return ctx
 }
 
-function createSoftDiscSprite(rgb: string, blurRatio: number): HTMLCanvasElement {
-    const size = CLOUD_SPRITE_SIZE
-    const half = size / 2
+function createCloudSprite(particle: CloudParticle, rgb: string): Sprite {
+    const padding = Math.ceil(3 * particle.blur) + 2
+    const half = Math.ceil(particle.radius) + padding
+    const size = 2 * half
     const canvas = document.createElement("canvas")
+
     canvas.width = size
     canvas.height = size
 
     const ctx = get2dContext(canvas)
-    const extentFactor = 1 + 2.5 * blurRatio
-    const coreRatio = Math.max(0, (1 - blurRatio) / extentFactor)
-    const edgeRatio = Math.min(0.95, 1 / extentFactor)
-    const midOuter = edgeRatio + (1 - edgeRatio) * 0.45
 
-    const gradient = ctx.createRadialGradient(half, half, 0, half, half, half)
-    gradient.addColorStop(0, `rgba(${rgb}, 1)`)
-    if (coreRatio > 0.02) {
-        gradient.addColorStop(coreRatio, `rgba(${rgb}, 0.98)`)
-    }
-    gradient.addColorStop(edgeRatio, `rgba(${rgb}, 0.5)`)
-    gradient.addColorStop(midOuter, `rgba(${rgb}, 0.14)`)
-    gradient.addColorStop(1, `rgba(${rgb}, 0)`)
+    ctx.filter = `blur(${particle.blur}px)`
+    ctx.fillStyle = `rgba(${rgb}, ${particle.opacity})`
+    ctx.beginPath()
+    ctx.arc(half, half, particle.radius, 0, Math.PI * 2)
+    ctx.fill()
 
-    ctx.fillStyle = gradient
-    ctx.fillRect(0, 0, size, size)
-
-    return canvas
-}
-
-function pickBlurBucket(blurRatio: number): number {
-    let bestIndex = 0
-    let bestDistance = Math.abs(CLOUD_BLUR_RATIOS[0] - blurRatio)
-
-    for (let i = 1; i < CLOUD_BLUR_RATIOS.length; i++) {
-        const distance = Math.abs(CLOUD_BLUR_RATIOS[i] - blurRatio)
-        if (distance < bestDistance) {
-            bestDistance = distance
-            bestIndex = i
-        }
-    }
-
-    return bestIndex
+    return {canvas, half}
 }
 
 function createRoundStarSprite(radius: number): Sprite {
@@ -202,6 +189,242 @@ function createSparkleStarSprite(radius: number): Sprite {
     return {canvas, half}
 }
 
+const crabConstellation: Constellation = {
+    points: [
+        {x: 0.02, y: 0.30, joint: true},
+        {x: 0.16, y: 0.34, joint: false},
+        {x: 0.30, y: 0.40, joint: false},
+        {x: 0.38, y: 0.50, joint: false},
+        {x: 0.50, y: 0.52, joint: true},
+        {x: 0.62, y: 0.50, joint: false},
+        {x: 0.70, y: 0.40, joint: false},
+        {x: 0.84, y: 0.34, joint: false},
+        {x: 0.98, y: 0.30, joint: true},
+        {x: 0.36, y: 0.63, joint: false},
+        {x: 0.28, y: 0.80, joint: true},
+        {x: 0.44, y: 0.65, joint: false},
+        {x: 0.40, y: 0.83, joint: true},
+        {x: 0.64, y: 0.63, joint: false},
+        {x: 0.72, y: 0.80, joint: true},
+        {x: 0.56, y: 0.65, joint: false},
+        {x: 0.60, y: 0.83, joint: true},
+    ],
+    segments: [
+        [0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8],
+        [3, 9], [9, 10], [4, 11], [11, 12], [5, 13], [13, 14], [4, 15], [15, 16],
+    ],
+    scaleMin: CONSTELLATION_SCALE_MIN,
+    scaleMax: CONSTELLATION_SCALE_MAX,
+}
+
+const mantaConstellation: Constellation = {
+    points: [
+        {x: 0.02, y: 0.42, joint: true},
+        {x: 0.24, y: 0.30, joint: false},
+        {x: 0.40, y: 0.22, joint: false},
+        {x: 0.50, y: 0.20, joint: true},
+        {x: 0.60, y: 0.22, joint: false},
+        {x: 0.76, y: 0.30, joint: false},
+        {x: 0.98, y: 0.42, joint: true},
+        {x: 0.50, y: 0.44, joint: true},
+        {x: 0.20, y: 0.52, joint: false},
+        {x: 0.80, y: 0.52, joint: false},
+        {x: 0.50, y: 0.62, joint: false},
+        {x: 0.50, y: 0.96, joint: true},
+    ],
+    segments: [
+        [0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6],
+        [0, 8], [8, 7], [7, 9], [9, 6], [3, 7], [7, 10], [10, 11],
+    ],
+    scaleMin: CONSTELLATION_SCALE_MIN,
+    scaleMax: CONSTELLATION_SCALE_MAX,
+}
+
+const crabDetailedConstellation: Constellation = {
+    points: [
+        {x: 0.22, y: 0.48, joint: true},
+        {x: 0.27, y: 0.36, joint: false},
+        {x: 0.37, y: 0.31, joint: false},
+        {x: 0.46, y: 0.33, joint: false},
+        {x: 0.56, y: 0.30, joint: false},
+        {x: 0.68, y: 0.34, joint: false},
+        {x: 0.78, y: 0.46, joint: true},
+        {x: 0.72, y: 0.60, joint: false},
+        {x: 0.60, y: 0.65, joint: false},
+        {x: 0.48, y: 0.66, joint: false},
+        {x: 0.36, y: 0.64, joint: false},
+        {x: 0.27, y: 0.58, joint: false},
+        {x: 0.43, y: 0.44, joint: true},
+        {x: 0.57, y: 0.44, joint: true},
+        {x: 0.19, y: 0.26, joint: false},
+        {x: 0.12, y: 0.17, joint: true},
+        {x: 0.04, y: 0.14, joint: true},
+        {x: 0.15, y: 0.09, joint: true},
+        {x: 0.81, y: 0.26, joint: false},
+        {x: 0.88, y: 0.17, joint: true},
+        {x: 0.96, y: 0.14, joint: true},
+        {x: 0.85, y: 0.09, joint: true},
+        {x: 0.20, y: 0.72, joint: false},
+        {x: 0.23, y: 0.83, joint: true},
+        {x: 0.32, y: 0.76, joint: false},
+        {x: 0.34, y: 0.87, joint: true},
+        {x: 0.45, y: 0.82, joint: true},
+        {x: 0.53, y: 0.82, joint: true},
+        {x: 0.66, y: 0.76, joint: false},
+        {x: 0.65, y: 0.87, joint: true},
+        {x: 0.80, y: 0.72, joint: false},
+        {x: 0.77, y: 0.83, joint: true},
+    ],
+    segments: [
+        [0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 0],
+        [1, 14], [14, 15], [15, 16], [15, 17],
+        [5, 18], [18, 19], [19, 20], [19, 21],
+        [11, 22], [22, 23], [10, 24], [24, 25], [9, 26], [9, 27],
+        [8, 28], [28, 29], [7, 30], [30, 31],
+    ],
+    scaleMin: CONSTELLATION_DETAIL_SCALE_MIN,
+    scaleMax: CONSTELLATION_DETAIL_SCALE_MAX,
+}
+
+const mantaDetailedConstellation: Constellation = {
+    points: [
+        {x: 0.465, y: 0.13, joint: false},
+        {x: 0.535, y: 0.13, joint: false},
+        {x: 0.45, y: 0.02, joint: true},
+        {x: 0.55, y: 0.02, joint: true},
+        {x: 0.34, y: 0.16, joint: false},
+        {x: 0.18, y: 0.23, joint: false},
+        {x: 0.02, y: 0.33, joint: true},
+        {x: 0.66, y: 0.16, joint: false},
+        {x: 0.82, y: 0.23, joint: false},
+        {x: 0.98, y: 0.33, joint: true},
+        {x: 0.16, y: 0.40, joint: false},
+        {x: 0.28, y: 0.37, joint: false},
+        {x: 0.40, y: 0.46, joint: false},
+        {x: 0.50, y: 0.50, joint: false},
+        {x: 0.84, y: 0.40, joint: false},
+        {x: 0.72, y: 0.37, joint: false},
+        {x: 0.60, y: 0.46, joint: false},
+        {x: 0.50, y: 0.64, joint: false},
+        {x: 0.50, y: 0.78, joint: false},
+        {x: 0.50, y: 0.88, joint: false},
+        {x: 0.46, y: 0.92, joint: false},
+        {x: 0.50, y: 0.975, joint: true},
+        {x: 0.54, y: 0.92, joint: false},
+    ],
+    segments: [
+        [2, 0], [3, 1], [0, 1],
+        [0, 4], [4, 5], [5, 6],
+        [1, 7], [7, 8], [8, 9],
+        [6, 10], [10, 11], [11, 12], [12, 13],
+        [9, 14], [14, 15], [15, 16], [16, 13],
+        [0, 13], [1, 13],
+        [13, 17], [17, 18], [18, 19],
+        [19, 20], [20, 21], [21, 22], [22, 19],
+    ],
+    scaleMin: CONSTELLATION_DETAIL_SCALE_MIN,
+    scaleMax: CONSTELLATION_DETAIL_SCALE_MAX,
+}
+
+const crabRockConstellation: Constellation = {
+    points: [
+        {x: 0.10, y: 0.34, joint: false},
+        {x: 0.24, y: 0.26, joint: false},
+        {x: 0.33, y: 0.08, joint: true},
+        {x: 0.47, y: 0.24, joint: false},
+        {x: 0.61, y: 0.08, joint: true},
+        {x: 0.70, y: 0.26, joint: false},
+        {x: 0.90, y: 0.34, joint: false},
+        {x: 0.96, y: 0.48, joint: false},
+        {x: 0.82, y: 0.60, joint: false},
+        {x: 0.60, y: 0.67, joint: false},
+        {x: 0.40, y: 0.67, joint: false},
+        {x: 0.18, y: 0.60, joint: false},
+        {x: 0.04, y: 0.48, joint: false},
+        {x: 0.40, y: 0.46, joint: true},
+        {x: 0.60, y: 0.46, joint: true},
+        {x: 0.90, y: 0.74, joint: false},
+        {x: 0.97, y: 0.85, joint: false},
+        {x: 0.68, y: 0.80, joint: false},
+        {x: 0.72, y: 0.90, joint: false},
+        {x: 0.32, y: 0.80, joint: false},
+        {x: 0.28, y: 0.90, joint: false},
+        {x: 0.10, y: 0.74, joint: false},
+        {x: 0.03, y: 0.85, joint: false},
+    ],
+    segments: [
+        [0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 0],
+        [8, 15], [15, 16],
+        [9, 17], [17, 18],
+        [10, 19], [19, 20],
+        [11, 21], [21, 22],
+    ],
+    scaleMin: CONSTELLATION_DETAIL_SCALE_MIN,
+    scaleMax: CONSTELLATION_DETAIL_SCALE_MAX,
+}
+
+const crabProperConstellation: Constellation = {
+    points: [
+        {x: 0.14, y: 0.50, joint: false},
+        {x: 0.10, y: 0.42, joint: false},
+        {x: 0.20, y: 0.35, joint: false},
+        {x: 0.28, y: 0.38, joint: false},
+        {x: 0.34, y: 0.33, joint: false},
+        {x: 0.45, y: 0.35, joint: false},
+        {x: 0.55, y: 0.32, joint: false},
+        {x: 0.68, y: 0.35, joint: false},
+        {x: 0.78, y: 0.33, joint: false},
+        {x: 0.86, y: 0.39, joint: false},
+        {x: 0.91, y: 0.47, joint: false},
+        {x: 0.86, y: 0.57, joint: false},
+        {x: 0.72, y: 0.63, joint: false},
+        {x: 0.57, y: 0.66, joint: false},
+        {x: 0.43, y: 0.66, joint: false},
+        {x: 0.28, y: 0.62, joint: false},
+        {x: 0.18, y: 0.57, joint: false},
+        {x: 0.46, y: 0.60, joint: true},
+        {x: 0.54, y: 0.60, joint: true},
+        {x: 0.48, y: 0.46, joint: false},
+        {x: 0.30, y: 0.50, joint: false},
+        {x: 0.70, y: 0.51, joint: false},
+        {x: 0.04, y: 0.56, joint: false},
+        {x: 0.02, y: 0.69, joint: true},
+        {x: 0.10, y: 0.70, joint: false},
+        {x: 0.12, y: 0.82, joint: true},
+        {x: 0.23, y: 0.74, joint: false},
+        {x: 0.27, y: 0.84, joint: true},
+        {x: 0.99, y: 0.54, joint: false},
+        {x: 0.97, y: 0.67, joint: true},
+        {x: 0.94, y: 0.70, joint: false},
+        {x: 0.91, y: 0.82, joint: true},
+        {x: 0.79, y: 0.74, joint: false},
+        {x: 0.75, y: 0.84, joint: true},
+        {x: 0.24, y: 0.33, joint: false},
+        {x: 0.73, y: 0.32, joint: false},
+        {x: 0.65, y: 0.65, joint: false},
+        {x: 0.23, y: 0.60, joint: false},
+    ],
+    segments: [
+        [0, 1], [1, 2], [2, 34], [34, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 35], [35, 8],
+        [8, 9], [9, 10], [10, 11], [11, 12], [12, 36], [36, 13], [13, 14], [14, 15], [15, 37], [37, 16], [16, 0],
+        [2, 20], [4, 20], [34, 20], [20, 19], [19, 21], [7, 21], [9, 21], [35, 21], [5, 19], [6, 19],
+        [20, 16], [21, 11],
+        [0, 22], [22, 23], [16, 24], [24, 25], [15, 26], [26, 27],
+        [10, 28], [28, 29], [11, 30], [30, 31], [12, 32], [32, 33],
+    ],
+    scaleMin: CONSTELLATION_CRAB_PROPER_SCALE_MIN,
+    scaleMax: CONSTELLATION_CRAB_PROPER_SCALE_MAX,
+}
+
+const constellationShapes: readonly Constellation[] = [
+    crabConstellation,
+    mantaConstellation,
+    crabDetailedConstellation,
+    mantaDetailedConstellation,
+    crabRockConstellation,
+    crabProperConstellation,
+]
+
 function constellationAlpha(elapsed: number): number {
     if (elapsed < CONSTELLATION_FADE_IN_MS) {
         return elapsed / CONSTELLATION_FADE_IN_MS
@@ -218,64 +441,64 @@ function constellationAlpha(elapsed: number): number {
     return 0
 }
 
-function readForcedConstellationName(): string | null {
+function readForcedConstellation(): Constellation | null {
     if (process.env.NODE_ENV === "production") {
         return null
     }
 
-    return new URLSearchParams(window.location.search).get("constellation")
+    const requested = new URLSearchParams(window.location.search).get("constellation")
+    if (requested === null) {
+        return null
+    }
+
+    const named: Record<string, Constellation> = {
+        crab: crabConstellation,
+        manta: mantaConstellation,
+        "crab-detailed": crabDetailedConstellation,
+        "manta-detailed": mantaDetailedConstellation,
+        "crab-rock": crabRockConstellation,
+        "crab-proper": crabProperConstellation,
+    }
+
+    const match = named[requested]
+    if (match !== undefined) {
+        return match
+    }
+
+    return constellationShapes[Math.floor(Math.random() * constellationShapes.length)] ?? crabConstellation
 }
 
-function buildDayClouds(width: number, height: number): CloudParticle[] {
-    const count = Math.floor(width / 20)
+function buildClouds(canvas: HTMLCanvasElement): Cloud[] {
+    const count = Math.floor(window.innerWidth / 20)
 
     return Array.from({length: count}, () => {
-        const radius = Math.random() * 60 + 40
-        const blur = Math.random() * 15 + 5
-        const blurRatio = blur / radius
-
-        return {
-            x: Math.random() * width,
-            y: Math.random() * height,
-            radius,
+        const particle: CloudParticle = {
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            radius: Math.random() * 60 + 40,
             speed: Math.random() * 0.2 + 0.05,
             opacity: Math.random() * 0.4 + 0.1,
-            drawHalf: radius + 2.5 * blur,
-            spriteIndex: pickBlurBucket(blurRatio),
+            blur: Math.random() * 15 + 5,
         }
+
+        return {particle, sprite: createCloudSprite(particle, "255, 255, 255")}
     })
 }
 
-function buildDepthClouds(width: number, height: number): CloudParticle[] {
-    const count = Math.min(Math.floor(width / 320), 5)
-
-    return Array.from({length: count}, () => {
-        const radius = Math.random() * 80 + 70
-        const blur = Math.random() * 12 + 14
-
-        return {
-            x: Math.random() * width,
-            y: Math.random() * height * 0.7,
-            radius,
-            speed: Math.random() * 0.05 + 0.02,
-            opacity: Math.random() * 0.12 + 0.08,
-            drawHalf: radius + 2.5 * blur,
-            spriteIndex: 0,
-        }
-    })
+interface StarSprites {
+    round: readonly Sprite[]
+    sparkle: readonly Sprite[]
 }
 
 function bakeStarSprites(): StarSprites {
     return {
         round: [1, 1.4, 1.9, 2.6].map(createRoundStarSprite),
         sparkle: [1.6, 2.3].map(createSparkleStarSprite),
-        point: createRoundStarSprite(1.5),
-        joint: createRoundStarSprite(2.3),
     }
 }
 
-function scatterStars(width: number, height: number, sprites: StarSprites): Star[] {
-    const count = Math.min(Math.floor(width / 12), 180)
+function scatterStars(canvas: HTMLCanvasElement, sprites: StarSprites): Star[] {
+    const count = Math.min(Math.floor(window.innerWidth / 12), 180)
 
     return Array.from({length: count}, () => {
         const sparkle = Math.random() < 0.12
@@ -283,8 +506,8 @@ function scatterStars(width: number, height: number, sprites: StarSprites): Star
         const sparkleSprite = sprites.sparkle[Math.floor(Math.random() * sprites.sparkle.length)] ?? sprites.sparkle[0]
 
         return {
-            x: Math.random() * width,
-            y: Math.random() * height,
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
             sprite: sparkle ? sparkleSprite : roundSprite,
             baseAlpha: sparkle ? randRange(0.7, 1) : randRange(0.35, 0.9),
             twinklePhase: Math.random() * Math.PI * 2,
@@ -293,11 +516,28 @@ function scatterStars(width: number, height: number, sprites: StarSprites): Star
     })
 }
 
-function rescatterClouds(list: CloudParticle[], width: number, ceiling: number): void {
-    for (const particle of list) {
+function rescatterClouds(list: Cloud[], width: number, ceiling: number): void {
+    for (const {particle} of list) {
         particle.x = Math.random() * width
         particle.y = Math.random() * ceiling
     }
+}
+
+function buildDepthClouds(canvas: HTMLCanvasElement): Cloud[] {
+    const count = Math.min(Math.floor(window.innerWidth / 320), 5)
+
+    return Array.from({length: count}, () => {
+        const particle: CloudParticle = {
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height * 0.7,
+            radius: Math.random() * 80 + 70,
+            speed: Math.random() * 0.05 + 0.02,
+            opacity: Math.random() * 0.12 + 0.08,
+            blur: Math.random() * 12 + 14,
+        }
+
+        return {particle, sprite: createCloudSprite(particle, "8, 14, 38")}
+    })
 }
 
 function readDark(): boolean {
@@ -350,74 +590,23 @@ export function CloudEffect() {
             return
         }
 
-        let viewportWidth = window.innerWidth
-        let viewportHeight = window.innerHeight
-        let canvasScale = 1
+        canvas.width = window.innerWidth
+        canvas.height = window.innerHeight
 
-        const syncCanvasResolution = (desiredScale: number) => {
-            const targetWidth = Math.max(1, Math.ceil(viewportWidth * desiredScale))
-            const targetHeight = Math.max(1, Math.ceil(viewportHeight * desiredScale))
-
-            if (canvasScale === desiredScale && canvas.width === targetWidth && canvas.height === targetHeight) {
-                return
-            }
-
-            canvasScale = desiredScale
-            canvas.width = targetWidth
-            canvas.height = targetHeight
-            ctx.setTransform(desiredScale, 0, 0, desiredScale, 0, 0)
-        }
-
-        let dayCloudSprites: HTMLCanvasElement[] | null = null
-        let clouds: CloudParticle[] | null = null
-        let depthCloudSprite: HTMLCanvasElement | null = null
-        let depthClouds: CloudParticle[] | null = null
-        let starSprites: StarSprites | null = null
-        let stars: Star[] | null = null
-
-        const ensureDayScene = () => {
-            if (dayCloudSprites === null) {
-                dayCloudSprites = CLOUD_BLUR_RATIOS.map((ratio) => createSoftDiscSprite("255, 255, 255", ratio))
-            }
-            if (clouds === null) {
-                clouds = buildDayClouds(viewportWidth, viewportHeight)
-            }
-        }
-
-        const ensureNightScene = () => {
-            if (depthCloudSprite === null) {
-                depthCloudSprite = createSoftDiscSprite("8, 14, 38", 0.2)
-            }
-            if (depthClouds === null) {
-                depthClouds = buildDepthClouds(viewportWidth, viewportHeight)
-            }
-            if (starSprites === null) {
-                starSprites = bakeStarSprites()
-            }
-            if (stars === null) {
-                stars = scatterStars(viewportWidth, viewportHeight, starSprites)
-            }
-        }
+        const starSprites = bakeStarSprites()
+        const clouds = buildClouds(canvas)
+        const depthClouds = buildDepthClouds(canvas)
+        let stars = scatterStars(canvas, starSprites)
+        const pointSprite = createRoundStarSprite(1.5)
+        const jointSprite = createRoundStarSprite(2.3)
 
         let active: ActiveConstellation | null = null
         let constellationTimer: number | undefined
-        let disposed = false
-        const forcedName = readForcedConstellationName()
-        const demo = forcedName !== null
+        const forcedShape = readForcedConstellation()
+        const demo = forcedShape !== null
 
-        const spawn = async () => {
-            const {constellationShapes, getNamedConstellation} = await import("@/components/cloud-constellations")
-            if (disposed || reducedRef.current) {
-                return
-            }
-
-            const shape = forcedName !== null
-                ? getNamedConstellation(forcedName)
-                : constellationShapes[Math.floor(Math.random() * constellationShapes.length)] ?? constellationShapes[0]
-            if (!shape) {
-                return
-            }
-
+        const spawn = () => {
+            const shape = forcedShape ?? constellationShapes[Math.floor(Math.random() * constellationShapes.length)] ?? crabConstellation
             const scale = randRange(shape.scaleMin, shape.scaleMax)
             const extentX = Math.max(...shape.points.map((point) => point.x)) * scale
             const extentY = Math.max(...shape.points.map((point) => point.y)) * scale
@@ -425,24 +614,20 @@ export function CloudEffect() {
             const xBand = onLeft ? randRange(0.04, 0.18) : randRange(0.62, 0.8)
             active = {
                 shape,
-                originX: Math.min(xBand * viewportWidth, viewportWidth - extentX),
-                originY: Math.min(randRange(0.07, 0.3) * viewportHeight, viewportHeight - extentY),
+                originX: Math.min(xBand * canvas.width, canvas.width - extentX),
+                originY: Math.min(randRange(0.07, 0.3) * canvas.height, canvas.height - extentY),
                 scale,
                 appearAt: performance.now(),
             }
         }
 
         const cycle = () => {
-            void spawn().then(() => {
-                if (disposed) {
-                    return
-                }
-                constellationTimer = window.setTimeout(() => {
-                    active = null
-                    const gap = demo ? CONSTELLATION_DEMO_GAP_MS : randRange(CONSTELLATION_NEXT_MIN_MS, CONSTELLATION_NEXT_MAX_MS)
-                    constellationTimer = window.setTimeout(cycle, gap)
-                }, CONSTELLATION_TOTAL_MS)
-            })
+            spawn()
+            constellationTimer = window.setTimeout(() => {
+                active = null
+                const gap = demo ? CONSTELLATION_DEMO_GAP_MS : randRange(CONSTELLATION_NEXT_MIN_MS, CONSTELLATION_NEXT_MAX_MS)
+                constellationTimer = window.setTimeout(cycle, gap)
+            }, CONSTELLATION_TOTAL_MS)
         }
 
         const startConstellation = () => {
@@ -462,27 +647,15 @@ export function CloudEffect() {
             active = null
         }
 
-        const drawClouds = (
-            list: CloudParticle[],
-            sprites: readonly HTMLCanvasElement[],
-            sceneAlpha: number,
-            step: number,
-            wrapCeiling: number,
-        ) => {
-            for (const particle of list) {
-                const sprite = sprites[particle.spriteIndex] ?? sprites[0]
-                if (!sprite) {
-                    continue
-                }
+        const drawClouds = (list: Cloud[], sceneAlpha: number, advance: boolean, wrapCeiling: number) => {
+            for (const {particle, sprite} of list) {
+                ctx.globalAlpha = sceneAlpha
+                ctx.drawImage(sprite.canvas, particle.x - sprite.half, particle.y - sprite.half)
 
-                const drawSize = particle.drawHalf * 2
-                ctx.globalAlpha = sceneAlpha * particle.opacity
-                ctx.drawImage(sprite, particle.x - particle.drawHalf, particle.y - particle.drawHalf, drawSize, drawSize)
+                if (advance) {
+                    particle.x += particle.speed
 
-                if (step > 0) {
-                    particle.x += particle.speed * step
-
-                    if (particle.x - particle.radius > viewportWidth) {
+                    if (particle.x - particle.radius > canvas.width) {
                         particle.x = -particle.radius
                         particle.y = Math.random() * wrapCeiling
                     }
@@ -492,17 +665,16 @@ export function CloudEffect() {
             ctx.globalAlpha = 1
         }
 
-        const drawStars = (starList: Star[], sceneAlpha: number, now: number, step: number) => {
-            const animate = step > 0
-            for (const star of starList) {
+        const drawStars = (sceneAlpha: number, now: number, animate: boolean) => {
+            for (const star of stars) {
                 const twinkle = animate ? 0.6 + 0.4 * Math.sin(now * star.twinkleSpeed + star.twinklePhase) : 1
                 ctx.globalAlpha = star.baseAlpha * twinkle * sceneAlpha
                 ctx.drawImage(star.sprite.canvas, star.x - star.sprite.half, star.y - star.sprite.half)
 
                 if (animate) {
-                    star.x += STAR_DRIFT * step
+                    star.x += STAR_DRIFT
 
-                    if (star.x - star.sprite.half > viewportWidth) {
+                    if (star.x - star.sprite.half > canvas.width) {
                         star.x = -star.sprite.half
                     }
                 }
@@ -511,13 +683,13 @@ export function CloudEffect() {
             ctx.globalAlpha = 1
         }
 
-        const drawConstellation = (sprites: StarSprites, now: number, sceneAlpha: number, step: number) => {
+        const drawConstellation = (now: number, sceneAlpha: number, animate: boolean) => {
             if (active === null) {
                 return
             }
 
-            if (step > 0) {
-                active.originX += STAR_DRIFT * step
+            if (animate) {
+                active.originX += STAR_DRIFT
             }
 
             const fade = constellationAlpha(now - active.appearAt) * CONSTELLATION_PEAK_ALPHA * sceneAlpha
@@ -546,7 +718,7 @@ export function CloudEffect() {
             ctx.stroke()
 
             for (const point of shape.points) {
-                const sprite = point.joint ? sprites.joint : sprites.point
+                const sprite = point.joint ? jointSprite : pointSprite
                 ctx.globalAlpha = fade * (point.joint ? 0.95 : 0.6)
                 ctx.drawImage(sprite.canvas, originX + point.x * scale - sprite.half, originY + point.y * scale - sprite.half)
             }
@@ -554,7 +726,7 @@ export function CloudEffect() {
             ctx.globalAlpha = 1
         }
 
-        const render = (now: number, step: number) => {
+        const render = (now: number) => {
             const fade = fadeRef.current
             if (fade !== null) {
                 const t = Math.min((now - fade.start) / THEME_FADE_MS, 1)
@@ -566,50 +738,27 @@ export function CloudEffect() {
                 }
             }
 
+            const animate = !reducedRef.current
             const night = nightAlphaRef.current
             const day = 1 - night
-            syncCanvasResolution(night > 0.001 ? 1 : DAY_CANVAS_SCALE)
 
-            ctx.clearRect(0, 0, viewportWidth, viewportHeight)
+            ctx.clearRect(0, 0, canvas.width, canvas.height)
 
             if (day > 0.001) {
-                ensureDayScene()
-                if (clouds && dayCloudSprites) {
-                    drawClouds(clouds, dayCloudSprites, day, step, viewportHeight)
-                }
+                drawClouds(clouds, day, animate, canvas.height)
             }
 
             if (night > 0.001) {
-                ensureNightScene()
-                if (depthClouds && depthCloudSprite) {
-                    drawClouds(depthClouds, [depthCloudSprite], night, step, viewportHeight * 0.7)
-                }
-                if (stars) {
-                    drawStars(stars, night, now, step)
-                }
-                if (starSprites) {
-                    drawConstellation(starSprites, now, night, step)
-                }
+                drawClouds(depthClouds, night, animate, canvas.height * 0.7)
+                drawStars(night, now, animate)
+                drawConstellation(now, night, animate)
             }
         }
 
         let frame: number | undefined
-        let lastRenderAt = performance.now()
 
         const loop = (now: number) => {
-            frame = undefined
-            if (document.hidden) {
-                return
-            }
-
-            const elapsed = now - lastRenderAt
-            const isFading = fadeRef.current !== null
-            if (isFading || elapsed >= STEADY_FRAME_INTERVAL_MS) {
-                const step = reducedRef.current ? 0 : Math.min(elapsed, 100) / BASE_FRAME_MS
-                lastRenderAt = now
-                render(now, step)
-            }
-
+            render(now)
             frame = requestAnimationFrame(loop)
         }
 
@@ -620,25 +769,8 @@ export function CloudEffect() {
 
             frame = requestAnimationFrame((now) => {
                 frame = undefined
-                lastRenderAt = now
-                render(now, 0)
+                render(now)
             })
-        }
-
-        const handleVisibilityChange = () => {
-            if (reducedRef.current) {
-                return
-            }
-
-            if (document.hidden) {
-                if (frame !== undefined) {
-                    cancelAnimationFrame(frame)
-                    frame = undefined
-                }
-            } else if (frame === undefined) {
-                lastRenderAt = performance.now()
-                frame = requestAnimationFrame(loop)
-            }
         }
 
         let resizeFrame: number | undefined
@@ -650,24 +782,16 @@ export function CloudEffect() {
 
             resizeFrame = requestAnimationFrame(() => {
                 resizeFrame = undefined
-                viewportWidth = window.innerWidth
-                viewportHeight = window.innerHeight
-                syncCanvasResolution(nightAlphaRef.current > 0.001 ? 1 : DAY_CANVAS_SCALE)
-                if (stars !== null && starSprites !== null) {
-                    stars = scatterStars(viewportWidth, viewportHeight, starSprites)
-                }
-                if (clouds !== null) {
-                    rescatterClouds(clouds, viewportWidth, viewportHeight)
-                }
-                if (depthClouds !== null) {
-                    rescatterClouds(depthClouds, viewportWidth, viewportHeight * 0.7)
-                }
+                canvas.width = window.innerWidth
+                canvas.height = window.innerHeight
+                stars = scatterStars(canvas, starSprites)
+                rescatterClouds(clouds, canvas.width, canvas.height)
+                rescatterClouds(depthClouds, canvas.width, canvas.height * 0.7)
                 requestFrame()
             })
         }
 
         window.addEventListener("resize", handleResize)
-        document.addEventListener("visibilitychange", handleVisibilityChange)
 
         controlRef.current = {startConstellation, stopConstellation, requestFrame}
 
@@ -675,9 +799,9 @@ export function CloudEffect() {
         nightAlphaRef.current = startDark ? 1 : 0
         fadeRef.current = null
 
-        render(lastRenderAt, 0)
-
-        if (!reducedMotion) {
+        if (reducedMotion) {
+            render(performance.now())
+        } else {
             frame = requestAnimationFrame(loop)
 
             if (startDark) {
@@ -686,9 +810,7 @@ export function CloudEffect() {
         }
 
         return () => {
-            disposed = true
             window.removeEventListener("resize", handleResize)
-            document.removeEventListener("visibilitychange", handleVisibilityChange)
             stopConstellation()
 
             if (frame !== undefined) {

@@ -1,7 +1,9 @@
 "use client"
 
-import {type CSSProperties, useEffect, useState} from "react"
+import {useState, useEffect} from "react"
+import Image from "next/image"
 import Link from "next/link"
+import {motion, AnimatePresence} from "motion/react"
 
 const seededValue = (index: number, salt: number) => ((index * 37 + salt * 17) % 100) / 100
 
@@ -69,10 +71,11 @@ export default function NotFoundPage() {
 
     return (
         <div
-            className="relative z-10 min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-b from-emerald-800 to-emerald-950 overflow-hidden">
+            className="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-b from-emerald-800/80 to-emerald-950 overflow-hidden">
             <div className="absolute inset-0 overflow-hidden">
+                {/* Distant trees */}
                 {trees.map((tree, i) => (
-                    <div
+                    <motion.div
                         key={`tree-${i}`}
                         className="absolute bottom-0 bg-emerald-900/60 rounded-t-full blur-sm"
                         style={{
@@ -80,14 +83,20 @@ export default function NotFoundPage() {
                             height: tree.height,
                             left: tree.left,
                             zIndex: 1,
-                            animation: `sky-tree-rise 1.2s ease-out ${0.1 * i}s both`,
+                        }}
+                        initial={{y: 100, opacity: 0}}
+                        animate={{y: 0, opacity: 0.6}}
+                        transition={{
+                            duration: 1.2,
+                            delay: 0.1 * i,
+                            ease: "easeOut",
                         }}
                     />
                 ))}
 
                 {showStars &&
                     stars.map((star, i) => (
-                        <div
+                        <motion.div
                             key={`star-${i}`}
                             className="absolute rounded-full bg-yellow-100"
                             style={{
@@ -95,34 +104,66 @@ export default function NotFoundPage() {
                                 height: star.size,
                                 left: star.left,
                                 top: star.top,
-                                animation: `sky-star-twinkle ${star.duration}s ease-in-out ${star.delay}s infinite`,
+                            }}
+                            initial={{opacity: 0}}
+                            animate={{
+                                opacity: [0, 0.8, 0.4, 0.8, 0],
+                                scale: [0.8, 1.2, 0.8],
+                            }}
+                            transition={{
+                                duration: star.duration,
+                                delay: star.delay,
+                                repeat: Number.POSITIVE_INFINITY,
+                                ease: "easeInOut",
                             }}
                         />
                     ))}
             </div>
 
-            <div
-                className="sky-animate-fade-up relative z-10 max-w-md w-full bg-emerald-950/30 backdrop-blur-md rounded-2xl p-8 flex flex-col items-center shadow-xl border border-emerald-700/30"
+            <motion.div
+                className="relative z-10 max-w-md w-full bg-emerald-950/30 backdrop-blur-md rounded-2xl p-8 flex flex-col items-center shadow-xl border border-emerald-700/30"
+                initial={{y: 20, opacity: 0}}
+                animate={{y: 0, opacity: 1}}
+                transition={{
+                    duration: 0.6,
+                    ease: "easeOut",
+                }}
             >
-                <div
-                    className="absolute top-[-100px] left-1/2 -translate-x-1/2 w-64 h-64 bg-gradient-to-b from-orange-300/0 via-orange-300/30 to-orange-400/50 blur-md"
-                    style={{
-                        clipPath: "polygon(50% 0%, 0% 100%, 100% 100%)",
-                        animation: "sky-beam-pulse 4s ease-in-out infinite",
+                {/* Light beam effect */}
+                <motion.div
+                    className="absolute top-[-100px] left-1/2 transform -translate-x-1/2 w-64 h-64 bg-gradient-to-b from-orange-300/0 via-orange-300/30 to-orange-400/50 blur-md"
+                    style={{clipPath: "polygon(50% 0%, 0% 100%, 100% 100%)"}}
+                    animate={{
+                        opacity: [0.5, 0.7, 0.5],
+                        scale: [0.95, 1.05, 0.95],
+                    }}
+                    transition={{
+                        duration: 4,
+                        repeat: Number.POSITIVE_INFINITY,
+                        ease: "easeInOut",
                     }}
                 />
 
-                <div className="sky-animate-fade-scale relative w-48 h-48 mb-6">
-                    <img
-                        src="/danger.webp"
+                <motion.div
+                    className="relative w-48 h-48 mb-6"
+                    initial={{scale: 0.8, opacity: 0}}
+                    animate={{scale: 1, opacity: 1}}
+                    transition={{
+                        duration: 0.8,
+                        ease: "easeOut",
+                    }}
+                >
+                    <Image
+                        src="/danger.png"
                         alt="Sky character looking at light"
                         width={200}
                         height={200}
-                        className="h-full w-full object-contain"
+                        className="object-contain"
                     />
 
+                    {/* Floating light particles around the character */}
                     {particles.map((particle, i) => (
-                        <div
+                        <motion.div
                             key={`particle-${i}`}
                             className="absolute rounded-full bg-red-600"
                             style={{
@@ -131,93 +172,194 @@ export default function NotFoundPage() {
                                 top: particle.top,
                                 left: particle.left,
                                 filter: "blur(1px)",
-                                ["--particle-x"]: `${particle.x}px`,
-                                animation: `sky-particle-drift ${particle.duration}s ease-in-out ${particle.delay}s infinite`,
-                            } as CSSProperties}
+                            }}
+                            animate={{
+                                y: [0, -10, 0],
+                                x: [0, particle.x, 0],
+                                opacity: [0.7, 0.8, 0.7],
+                            }}
+                            transition={{
+                                duration: particle.duration,
+                                repeat: Number.POSITIVE_INFINITY,
+                                ease: "easeInOut",
+                                delay: particle.delay,
+                            }}
                         />
                     ))}
-                </div>
+                </motion.div>
 
-                <h1
-                    className="sky-animate-fade-up text-3xl font-bold text-white text-center mb-2 text-shadow"
-                    style={{animationDelay: "200ms"}}
+                <motion.h1
+                    className="text-3xl font-bold text-white text-center mb-2 text-shadow"
+                    initial={{y: 20, opacity: 0}}
+                    animate={{y: 0, opacity: 1}}
+                    transition={{
+                        duration: 0.6,
+                        delay: 0.2,
+                        ease: "easeOut",
+                    }}
                 >
                     Path Not Found
-                </h1>
+                </motion.h1>
 
-                <h2
-                    className="sky-animate-fade-up text-xl text-orange-200 text-center mb-4"
-                    style={{animationDelay: "300ms"}}
+                <motion.h2
+                    className="text-xl text-orange-200 text-center mb-4"
+                    initial={{y: 20, opacity: 0}}
+                    animate={{y: 0, opacity: 1}}
+                    transition={{
+                        duration: 0.6,
+                        delay: 0.3,
+                        ease: "easeOut",
+                    }}
                 >
                     This realm doesn&apos;t exist, Sky child
-                </h2>
+                </motion.h2>
 
-                <p
-                    className="sky-animate-fade-up text-white/80 text-center mb-8"
-                    style={{animationDelay: "400ms"}}
+                <motion.p
+                    className="text-white/80 text-center mb-8"
+                    initial={{y: 20, opacity: 0}}
+                    animate={{y: 0, opacity: 1}}
+                    transition={{
+                        duration: 0.6,
+                        delay: 0.4,
+                        ease: "easeOut",
+                    }}
                 >
                     The light you seek is elsewhere. Let&apos;s find our way back home.
-                </p>
+                </motion.p>
 
-                {isSearching ? (
-                    <div key="searching-portal" className="sky-animate-fade-scale relative">
-                        <div
-                            className="w-48 h-14 flex items-center justify-center relative"
-                            style={{animation: "sky-spin-slow 8s linear infinite"}}
+                {/* Portal button */}
+                <AnimatePresence mode="wait">
+                    {isSearching ? (
+                        <motion.div
+                            key="searching-portal"
+                            className="relative"
+                            initial={{opacity: 0, scale: 0.9}}
+                            animate={{opacity: 1, scale: 1}}
+                            exit={{opacity: 0, scale: 0.9}}
+                            transition={{duration: 0.3}}
+                        >
+                            <motion.div
+                                className="w-48 h-14 flex items-center justify-center relative"
+                                animate={{
+                                    rotate: [0, 360],
+                                }}
+                                transition={{
+                                    duration: 8,
+                                    repeat: Number.POSITIVE_INFINITY,
+                                    ease: "linear",
+                                }}
+                            >
+                                {/* Portal shape */}
+                                <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full">
+                                    <motion.circle
+                                        cx="50"
+                                        cy="50"
+                                        r="30"
+                                        fill="url(#portalGradient)"
+                                        stroke="rgba(255, 255, 255, 0.5)"
+                                        strokeWidth="2"
+                                        strokeDasharray="10 5"
+                                        initial={{r: 20}}
+                                        animate={{
+                                            r: [30, 35, 30],
+                                        }}
+                                        transition={{
+                                            duration: 2,
+                                            repeat: Number.POSITIVE_INFINITY,
+                                            ease: "easeInOut",
+                                        }}
+                                    />
+                                    <PortalGradient/>
+                                </svg>
+
+                                {/* Searching text */}
+                                <motion.span
+                                    className="relative z-10 text-white font-medium text-sm"
+                                    animate={{
+                                        opacity: [1, 0.5, 1],
+                                    }}
+                                    transition={{
+                                        duration: 1.5,
+                                        repeat: Number.POSITIVE_INFINITY,
+                                        ease: "easeInOut",
+                                    }}
+                                >
+                                    Searching...
+                                </motion.span>
+
+                                {/* Orbiting particles */}
+                                {Array.from({length: 6}).map((_, i) => {
+                                    const angle = (i / 6) * Math.PI * 2
+                                    const radius = 30
+                                    return (
+                                        <motion.div
+                                            key={`orbit-${i}`}
+                                            className="absolute w-2 h-2 rounded-full bg-white"
+                                            style={{
+                                                left: "50%",
+                                                top: "50%",
+                                            }}
+                                            animate={{
+                                                x: [Math.cos(angle) * radius, Math.cos(angle + Math.PI * 2) * radius],
+                                                y: [Math.sin(angle) * radius, Math.sin(angle + Math.PI * 2) * radius],
+                                                opacity: [0.5, 1, 0.5],
+                                                scale: [0.8, 1.2, 0.8],
+                                            }}
+                                            transition={{
+                                                duration: 4,
+                                                repeat: Number.POSITIVE_INFINITY,
+                                                ease: "linear",
+                                                delay: i * 0.2,
+                                            }}
+                                        />
+                                    )
+                                })}
+                            </motion.div>
+                        </motion.div>
+                    ) : (
+                        <motion.button
+                            key="home-portal"
+                            onClick={handleSearch}
+                            className="relative w-48 h-14 flex items-center justify-center cursor-pointer"
+                            initial={{opacity: 0, scale: 0.9}}
+                            animate={{opacity: 1, scale: 1}}
+                            exit={{opacity: 0, scale: 0.9}}
+                            whileHover={{scale: 1.05}}
+                            whileTap={{scale: 0.95}}
+                            transition={{duration: 0.2}}
                         >
                             <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full">
-                                <circle
+                                <motion.circle
                                     cx="50"
                                     cy="50"
                                     r="30"
                                     fill="url(#portalGradient)"
                                     stroke="rgba(255, 255, 255, 0.5)"
                                     strokeWidth="2"
-                                    strokeDasharray="10 5"
+                                    initial={{r: 20}}
+                                    animate={{r: 30}}
+                                    transition={{duration: 0.8, ease: "easeOut"}}
                                 />
                                 <PortalGradient/>
                             </svg>
 
-                            <span
-                                className="relative z-10 text-white font-medium text-sm"
-                                style={{animation: "sky-pulse-text 1.5s ease-in-out infinite"}}
-                            >
-                                Searching...
-                            </span>
-                        </div>
-                    </div>
-                ) : (
-                    <button
-                        key="home-portal"
-                        type="button"
-                        onClick={handleSearch}
-                        className="sky-animate-fade-scale relative w-48 h-14 flex items-center justify-center cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95"
-                    >
-                        <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full">
-                            <circle
-                                cx="50"
-                                cy="50"
-                                r="30"
-                                fill="url(#portalGradient)"
-                                stroke="rgba(255, 255, 255, 0.5)"
-                                strokeWidth="2"
-                            />
-                            <PortalGradient/>
-                        </svg>
+                            {/* Button text */}
+                            <span className="relative z-10 text-white font-medium">Go Home</span>
+                        </motion.button>
+                    )}
+                </AnimatePresence>
 
-                        <span className="relative z-10 text-white font-medium">Go Home</span>
-                    </button>
-                )}
-
-                <div
-                    className="sky-animate-fade-in mt-8 text-white/60 text-sm"
-                    style={{animationDelay: "1000ms"}}
+                <motion.div
+                    className="mt-8 text-white/60 text-sm"
+                    initial={{opacity: 0}}
+                    animate={{opacity: 1}}
+                    transition={{delay: 1, duration: 1}}
                 >
                     <Link href="/" className="hover:text-white transition-colors">
                         Return to the light
                     </Link>
-                </div>
-            </div>
+                </motion.div>
+            </motion.div>
         </div>
     )
 }

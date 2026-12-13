@@ -1,5 +1,5 @@
 import QuestTracker from "@/components/QuestTracker";
-import SeasonCountdown from "@/components/SeasonCountdown";
+import {CloudEffect} from "@/components/CloudEffect";
 import {getSkyHelperQuestDisplayData} from "@/server/redis";
 import {createPageMetadata, siteDescription} from "@/lib/seo";
 
@@ -14,11 +14,12 @@ export default async function Home() {
 
     return (
         <main className="relative">
+            <div className="fixed inset-0 pointer-events-none">
+                <CloudEffect/>
+            </div>
+
             <div className={"min-h-screen"}>
-                <QuestTracker
-                    skyHelperQuestData={skyHelperQuestData}
-                    seasonCountdown={<SeasonCountdown />}
-                />
+                <QuestTracker skyHelperQuestData={skyHelperQuestData}/>
             </div>
         </main>
     )
