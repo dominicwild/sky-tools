@@ -1,6 +1,8 @@
+import {useState} from "react";
 import {Dialog, DialogContent, DialogDescription, DialogTitle} from "@/components/ui/dialog"
-import {getImageUrl} from "@/util/helper";
+import {getGuideThumbnailUrl, getImageUrl} from "@/util/helper";
 import type {GuideMedia} from "@/lib/quest-types";
+import {cn} from "@/lib/utils";
 
 interface VisualGuideDialogProps {
     isOpen: boolean
@@ -20,21 +22,47 @@ export default function VisualGuideDialog({isOpen, quest, onClose}: Readonly<Vis
                 </DialogDescription>
                 <div className="mt-4">
                     {quest?.visualGuideUrl ? (
-                        <div className="flex justify-center">
-                            <img
-                                src={getImageUrl(quest.visualGuideUrl)}
-                                alt={`Visual guide for ${quest.questName}`}
-                                className="max-h-[80vh] object-contain rounded-lg"
-                                onError={(e) => {
-                                    ;(e.target as HTMLImageElement).src = "/oh-no.png"
-                                }}
-                            />
-                        </div>
+                        <GuideImage
+                            key={quest.visualGuideUrl}
+                            imageFileName={quest.visualGuideUrl}
+                            alt={`Visual guide for ${quest.questName}`}
+                        />
                     ) : (
                         <div className="text-center py-12 text-gray-400">No visual guide available</div>
                     )}
                 </div>
             </DialogContent>
         </Dialog>
+    )
+}
+
+interface GuideImageProps {
+    imageFileName: string
+    alt: string
+}
+
+// The quest card has already downloaded the thumbnail, so it fills the full image's place until that loads.
+// It is hidden rather than removed: removing a node inside the dialog makes Radix move focus onto the dialog.
+function GuideImage({imageFileName, alt}: Readonly<GuideImageProps>) {
+    const [isFullImageLoaded, setIsFullImageLoaded] = useState(false);
+
+    return (
+        <div className="grid place-items-center">
+            <img
+                src={getGuideThumbnailUrl(imageFileName)}
+                alt=""
+                aria-hidden
+                className={cn("col-start-1 row-start-1 w-full max-h-[80vh] object-contain", isFullImageLoaded && "hidden")}
+            />
+            <img
+                src={getImageUrl(imageFileName)}
+                alt={alt}
+                className={cn("col-start-1 row-start-1 max-h-[80vh] object-contain rounded-lg", !isFullImageLoaded && "invisible")}
+                onLoad={() => setIsFullImageLoaded(true)}
+                onError={(e) => {
+                    ;(e.target as HTMLImageElement).src = "/oh-no.png"
+                }}
+            />
+        </div>
     )
 }
