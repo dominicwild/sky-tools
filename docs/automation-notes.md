@@ -1,5 +1,13 @@
 # Automation notes
 
+## 2026-12-14
+
+- Game build 26935361 matches public Steam; all 226 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
+- SkyHelper supplies three current quests and both candle groups. Refreshed Butterfly Fields butterflies, Prairie light and manta-riding images and thumbnails in both JSON mirrors, pruning their six replaced files. Added the alternative-source Prairie light alias and advanced the match cache version. All four alternative-guide titles resolve locally; Melt 10 darkness remains absent from SkyHelper. Wording, IDs and videos retained. No video attachments or UploadThing issues. Request a 30-minute re-check for the missing fourth quest.
+- calendar verified current. Read 225 upstream event, season, spirit, model and schedule files at 853308b4dac10d438dd088dcca6e7acab2f53b91, checked the absent 2027 event index and confirmed exclusive season ends. Re-fetched all eight official source posts and the news index through the public reader feed after direct requests were rejected. Giving and Radiance remain live through 17 December, Pearl through 31 December and Feast from 18 December through 7 January. Upstream names Timid Bookworm for 17–20 December, but official news confirms only the window, so its identity remains unpublished. No upcoming returning group is listed; previously recorded discrepancies remain uncorroborated.
+- Typecheck, lint, duplication and dead-code checks passed; all 134 tests passed. Existing navigation lint warning remains. Verified 247 unique quest IDs, 226 unique game links, exact JSON mirrors and all source-title matches. Recorded the development-origin smoke-test issue in FRICTION-5; using the localhost hostname resolves it without a configuration change.
+- Local browser confirms the three SkyHelper quests first, followed by Melt 10 darkness, Prairie light search and its YouTube dialog, the loaded current Prairie seasonal candle image and December calendar. Pearl shows its emblem, 17 days left and the correct hover text. No browser runtime errors. New quest images require the push before jsDelivr serves them. The temporary dev server is stopped after production verification.
+
 ## 2026-12-13
 
 - Game build 26935361 matches public Steam; all 226 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.

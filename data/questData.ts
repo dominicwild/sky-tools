@@ -67,7 +67,7 @@ export const questsData = [
         "questName": "Catch the light in Daylight Prairie",
         "gameQuestId": "lightseeker_prairie",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "skyhelper-1567455183481339974.webp",
+        "visualGuideUrl": "skyhelper-2026-12-14-1.webp",
         "videoGuideUrl": "https://youtu.be/ik6eeSghJ-w",
         "id": 6
     },
@@ -1653,7 +1653,7 @@ export const questsData = [
         "questName": "Ride with a Manta",
         "gameQuestId": "fly_with_a_manta",
         "iconUrl": "650aead0-29a2-49ce-89ce-f402ee3b9b87.webp",
-        "visualGuideUrl": "skyhelper-1571084827493539931.webp",
+        "visualGuideUrl": "skyhelper-2026-12-14-2.webp",
         "videoGuideUrl": null,
         "id": 166
     },
@@ -2020,7 +2020,7 @@ export const questsData = [
         "questName": "Fly with many butterflies in Butterfly Fields",
         "gameQuestId": "touch_butterflies_butterflyfields",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "skyhelper-1574700446679834634.webp",
+        "visualGuideUrl": "skyhelper-2026-12-14-0.webp",
         "videoGuideUrl": "https://youtu.be/uX8olVYuGU4",
         "id": 220
     },
