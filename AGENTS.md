@@ -1,6 +1,6 @@
 # Decision records
 
-Get decision record numbers from `pnpm decision-id` (`pnpm decision-id 3` for three). Never pick a number yourself. Keep four-digit numbers in filenames.
+`docs/decisions/` holds one file per decision. The decision records are binding; read the ones that touch your task before changing anything. Add or supersede a record when a decision is made or reversed, never per code change; superseding means a new record plus marking the old one superseded. Title each record with the rule it sets, so its file name alone shows what it governs. Get decision record numbers from `pnpm decision-id` (`pnpm decision-id 3` for three). Never pick a number yourself. Keep four-digit numbers in filenames.
 
 # Friction log
 
