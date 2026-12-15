@@ -93,6 +93,7 @@ function renderTracker(questDataPromise: Promise<DailyQuestDisplayData>) {
 
 describe("QuestTracker", () => {
     const pendingPromise = new Promise<DailyQuestDisplayData>(() => {});
+    const originalLocalStorageDescriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
 
     beforeEach(() => {
         harness.reset();
@@ -105,6 +106,11 @@ describe("QuestTracker", () => {
     afterEach(() => {
         harness.reset();
         vi.unstubAllGlobals();
+        if (originalLocalStorageDescriptor) {
+            Object.defineProperty(globalThis, "localStorage", originalLocalStorageDescriptor);
+        } else {
+            Reflect.deleteProperty(globalThis, "localStorage");
+        }
     });
 
     it("ignores addQuest when 4 quests are already tracked without recording a tick or clearing search", () => {
@@ -156,4 +162,73 @@ describe("QuestTracker", () => {
         expect(afterClick.searchProps.searchQuery).toBe("Hug");
         expect(afterClick.searchProps.selectedQuests).toHaveLength(1);
     });
+
+    it("adds a quest even when localStorage access throws SecurityError", () => {
+        Object.defineProperty(globalThis, "localStorage", {
+            configurable: true,
+            get() {
+                throw new DOMException("The operation is insecure.", "SecurityError");
+            },
+        });
+
+        const candidate = createDailyQuest(152, "Hug a friend");
+        const initial = renderTracker(pendingPromise);
+        (initial.searchProps.setSearchQuery as (q: string) => void)("Hug");
+
+        const withQuery = renderTracker(pendingPromise);
+        expect(() => (withQuery.searchProps.addQuest as (q: Quest) => void)(candidate)).not.toThrow();
+
+        const afterAdd = renderTracker(pendingPromise);
+        expect(afterAdd.searchProps.selectedQuests).toHaveLength(1);
+        expect(afterAdd.searchProps.searchQuery).toBe("");
+    });
+
+    it("adds a quest and avoids repeated ticks when localStorage.setItem throws QuotaExceededError", () => {
+        const storage = {
+            getItem: vi.fn(() => null),
+            setItem: vi.fn(() => {
+                throw new DOMException("Quota exceeded", "QuotaExceededError");
+            }),
+        };
+        vi.stubGlobal("localStorage", storage);
+
+        const candidate = createDailyQuest(152, "Hug a friend");
+        const initial = renderTracker(pendingPromise);
+        expect(() => (initial.searchProps.addQuest as (q: Quest) => void)(candidate)).not.toThrow();
+
+        const afterFirstAdd = renderTracker(pendingPromise);
+        expect(afterFirstAdd.searchProps.selectedQuests).toHaveLength(1);
+        expect(incrementQuestMock).toHaveBeenCalledTimes(1);
+
+        // Removing and re-adding in the same session should not increment Redis a second time.
+        const clearButton = findElements(afterFirstAdd.tree, (el) => el.type === "ui-button")[0];
+        (clearButton?.props.onClick as () => void)();
+
+        const afterClear = renderTracker(pendingPromise);
+        (afterClear.searchProps.addQuest as (q: Quest) => void)(candidate);
+
+        const afterSecondAdd = renderTracker(pendingPromise);
+        expect(afterSecondAdd.searchProps.selectedQuests).toHaveLength(1);
+        expect(incrementQuestMock).toHaveBeenCalledTimes(1);
+    });
+
+    it.each(["{corrupted-json", "123", "{}"])(
+        "adds a quest cleanly when localStorage contains malformed value %s",
+        (storedValue) => {
+            const storage = {
+                getItem: vi.fn(() => storedValue),
+                setItem: vi.fn(),
+            };
+            vi.stubGlobal("localStorage", storage);
+
+            const candidate = createDailyQuest(152, "Hug a friend");
+            const initial = renderTracker(pendingPromise);
+            expect(() => (initial.searchProps.addQuest as (q: Quest) => void)(candidate)).not.toThrow();
+
+            const afterAdd = renderTracker(pendingPromise);
+            expect(afterAdd.searchProps.selectedQuests).toHaveLength(1);
+            expect(storage.setItem).toHaveBeenCalledWith(expect.any(String), JSON.stringify([152]));
+            expect(incrementQuestMock).toHaveBeenCalledWith(152);
+        },
+    );
 });

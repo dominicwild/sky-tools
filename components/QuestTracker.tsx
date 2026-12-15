@@ -25,12 +25,46 @@ interface QuestTrackerProps {
     skyHelperQuestData: Promise<DailyQuestDisplayData>
 }
 
+function parseStoredQuestIds(rawValue: string | null): number[] {
+    if (!rawValue) {
+        return []
+    }
+
+    try {
+        const parsed: unknown = JSON.parse(rawValue)
+        if (!Array.isArray(parsed)) {
+            return []
+        }
+
+        return parsed.filter((id): id is number => typeof id === "number")
+    } catch {
+        return []
+    }
+}
+
+function readStoredQuestIds(dateKey: string): number[] {
+    try {
+        return parseStoredQuestIds(localStorage.getItem(dateKey))
+    } catch {
+        return []
+    }
+}
+
+function writeStoredQuestIds(dateKey: string, questIds: number[]): void {
+    try {
+        localStorage.setItem(dateKey, JSON.stringify(questIds))
+    } catch {
+        // Blocked or full storage must not stop the user from selecting quests.
+    }
+}
+
 export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTrackerProps>) {
     const [questData, setQuestData] = useState<DailyQuestDisplayData>({quests: [], candleGuides: []})
     const [isQuestDataLoading, setIsQuestDataLoading] = useState(true)
     const [selectedQuests, setSelectedQuests] = useState<DailyQuest[]>([])
     const [searchQuery, setSearchQuery] = useState("")
     const hasEditedSelectedQuests = useRef(false)
+    const trackedQuestsByDate = useRef<Map<string, Set<number>>>(new Map())
     const [visualGuideDialog, setVisualGuideDialog] = useState<{
         isOpen: boolean
         quest: GuideMedia | null
@@ -60,18 +94,25 @@ export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTracker
         }
 
         const todaysDate = getSkyDate();
-        const selectedQuestData = localStorage.getItem(todaysDate);
-
-        if (!selectedQuestData) {
-            incrementQuest(quest.id)
-            localStorage.setItem(todaysDate, JSON.stringify([quest.id]))
-        } else {
-            const selectedQuestsForToday = JSON.parse(selectedQuestData) as number[];
-            if (!selectedQuestsForToday.includes(quest.id)) {
-                incrementQuest(quest.id)
-                localStorage.setItem(todaysDate, JSON.stringify([...selectedQuestsForToday, quest.id]))
-            }
+        let trackedToday = trackedQuestsByDate.current.get(todaysDate);
+        if (!trackedToday) {
+            trackedToday = new Set<number>();
+            trackedQuestsByDate.current.set(todaysDate, trackedToday);
         }
+
+        if (trackedToday.has(quest.id)) {
+            return;
+        }
+
+        const storedQuestIds = readStoredQuestIds(todaysDate);
+        if (storedQuestIds.includes(quest.id)) {
+            trackedToday.add(quest.id);
+            return;
+        }
+
+        trackedToday.add(quest.id);
+        writeStoredQuestIds(todaysDate, [...storedQuestIds, quest.id]);
+        incrementQuest(quest.id);
     }
 
     const getTodaysCopy = (quest: Quest): DailyQuest => (
@@ -84,8 +125,6 @@ export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTracker
         }
 
         hasEditedSelectedQuests.current = true
-        trackQuestSelection(quest);
-
         setSelectedQuests((currentSelectedQuests) => {
             if (!canSelectQuest(quest, currentSelectedQuests)) {
                 return currentSelectedQuests
@@ -99,6 +138,8 @@ export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTracker
         if (searchInput) {
             searchInput.focus()
         }
+
+        trackQuestSelection(quest);
     }
 
     const removeQuest = (quest: DailyQuest) => {
