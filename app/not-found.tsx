@@ -62,11 +62,20 @@ export default function NotFoundPage() {
         return () => clearTimeout(timer)
     }, [])
 
-    const handleSearch = () => {
-        setIsSearching(true)
-        setTimeout(() => {
+    useEffect(() => {
+        if (!isSearching) {
+            return
+        }
+
+        const timer = setTimeout(() => {
             window.location.href = "/"
         }, 2000)
+
+        return () => clearTimeout(timer)
+    }, [isSearching])
+
+    const handleSearch = () => {
+        setIsSearching(true)
     }
 
     return (
