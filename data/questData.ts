@@ -427,7 +427,7 @@ export const questsData = [
         "questName": "Visit the Ancestor's table in the Elevated Clearing",
         "gameQuestId": "visit_rain_grandmatable",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "skyhelper-1573253204504748085.webp",
+        "visualGuideUrl": "skyhelper-2026-12-15-3.webp",
         "videoGuideUrl": null,
         "id": 42
     },
@@ -1505,7 +1505,7 @@ export const questsData = [
         "questName": "Wave to a friend",
         "gameQuestId": "wave_at_a_friend",
         "iconUrl": "c916462a-d4a8-4242-84bb-c004735d5b6f.webp",
-        "visualGuideUrl": "skyhelper-1206-151.webp",
+        "visualGuideUrl": "skyhelper-2026-12-15-2.webp",
         "videoGuideUrl": "https://youtu.be/g-Ts_WZY4VM",
         "id": 151
     },
@@ -1671,7 +1671,7 @@ export const questsData = [
         "realm": "General",
         "questName": "Relive a Spirit's memories in (a given Realm)",
         "iconUrl": "22d3b05c-31ac-46a8-8eb9-26cc94cbb489.webp",
-        "visualGuideUrl": "skyhelper-2026-12-12-3.webp",
+        "visualGuideUrl": "skyhelper-2026-12-15-0.webp",
         "videoGuideUrl": null,
         "id": 168
     },
@@ -2449,5 +2449,15 @@ export const questsData = [
         "visualGuideUrl": "skyhelper-1580501074429608039.webp",
         "videoGuideUrl": null,
         "id": 267
+    },
+    {
+        "type": "SkyHelper Quest",
+        "realm": "Hidden Forest",
+        "questName": "Seek out Tearful Light Miner",
+        "gameQuestId": "spirit_hidenseek2",
+        "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
+        "visualGuideUrl": null,
+        "videoGuideUrl": "https://pvdgn2f770.ufs.sh/f/1tBsGxWZALfxHVT5pxxaLuG6Z3bzioXWtq5HpgYVsBKdTEUD",
+        "id": 268
     }
 ] satisfies Quest[]

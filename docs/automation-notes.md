@@ -1,5 +1,14 @@
 # Automation notes
 
+## 2026-12-15
+
+- Game build 26935361 matches public Steam; all 227 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
+- SkyHelper supplies all four current quests and both candle groups. Added Seek out Tearful Light Miner as quest 268, linked to spirit_hidenseek2 in Hidden Forest, with its SkyHelper title alias. The game's separate hide-and-seek task is distinct from reliving that spirit's memory. Refreshed generic spirit-memory, waving and Ancestor's Table images and thumbnails in both JSON mirrors, pruning six replaced files. Advanced the match cache version; existing wording, IDs and videos retained.
+- Compressed and uploaded the new quest video successfully (2,765,258 bytes) using the checkout .env. Attribution: @sky; SkyHelper supplies no original source URL; original media attachment 1582314067912298658. No UploadThing credential or upload issue; no re-check required.
+- calendar verified current. Read 226 upstream event, season, spirit, model and schedule files at 7358ef0f48f59f345eb71e9d49f9634ca78fa9a0, checked the absent 2027 event index and confirmed exclusive season ends. Re-fetched all eight official source posts and the news index. Giving and Radiance remain live through 17 December, Pearl through 31 December and Feast from 18 December through 7 January. Upstream names Timid Bookworm for 17–20 December, but official news confirms only the window, so its identity remains unpublished. No upcoming returning group is listed; previously recorded discrepancies remain uncorroborated.
+- Typecheck, lint, duplication and dead-code checks passed; all 134 tests passed. Existing navigation lint warning remains. Verified 248 unique quest IDs, 227 unique game links, exact JSON mirrors and all source-title matches.
+- Local browser confirms all four source quests in order, Tearful search distinguishing the new task from the spirit-memory task, the loaded 18.31-second hosted video, the current Hidden Forest candle image and December calendar. Pearl shows its emblem, 16 days left and the correct hover text. No browser runtime errors. New quest images require the push before jsDelivr serves them. The temporary dev server is stopped after production verification.
+
 ## 2026-12-14
 
 - Game build 26935361 matches public Steam; all 226 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
