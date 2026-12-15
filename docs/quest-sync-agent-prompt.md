@@ -149,8 +149,12 @@ Validation:
 2. Start the app for a smoke test without leaving a visible terminal window open, unless a sky-tools dev server is
    already running:
    npm run dev
-3. Use agent-browser to open the local URL, take an interactive snapshot, search for a known quest, open image/video
-   guide dialogs when available, and confirm the page renders without obvious runtime errors.
+3. Use agent-browser to open the `Local` URL printed by Next.js (`http://localhost:<port>`; `127.0.0.1` and `[::1]`
+   are also allowed in `next.config.ts`). Do not open the `Network` LAN URL against `next dev`, because Next.js blocks
+   cross-origin development assets from unconfigured hosts and leaves the page stuck loading; if a smoke test needs a
+   network address, run a production build (`npm run build && npm run start`) or start `next dev --hostname <host>`.
+   Take an interactive snapshot, search for a known quest, open image/video guide dialogs when available, and confirm
+   the page renders without obvious runtime errors.
 4. Stop only the dev server you started before finishing. If you used an existing server, leave it running and report
    it.
 
