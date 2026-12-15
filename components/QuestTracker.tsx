@@ -18,7 +18,7 @@ import {incrementQuest} from "@/server/redis";
 import {getSkyDate} from "@/lib/utils";
 import type {DailyQuestDisplayData} from "@/lib/daily-quest-source";
 import type {DailyQuest, GuideMedia, Quest} from "@/lib/quest-types";
-import {isQuestSelected} from "@/lib/quest-selection";
+import {canSelectQuest, isQuestSelected} from "@/lib/quest-selection";
 import {searchQuests} from "@/lib/quest-search";
 
 interface QuestTrackerProps {
@@ -79,11 +79,15 @@ export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTracker
     )
 
     const addQuest = (quest: Quest) => {
+        if (!canSelectQuest(quest, selectedQuests)) {
+            return
+        }
+
         hasEditedSelectedQuests.current = true
         trackQuestSelection(quest);
 
         setSelectedQuests((currentSelectedQuests) => {
-            if (currentSelectedQuests.length >= 4 || isQuestSelected(quest, currentSelectedQuests)) {
+            if (!canSelectQuest(quest, currentSelectedQuests)) {
                 return currentSelectedQuests
             }
 
