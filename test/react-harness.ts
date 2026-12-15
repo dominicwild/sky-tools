@@ -15,6 +15,7 @@ export interface ReactHookHarness {
         startTransition: (callback: () => void) => void;
     };
     transitionCount: () => number;
+    isInTransition: () => boolean;
     render: <T>(renderFn: () => T) => T;
     unmount: () => void;
     reset: () => void;
@@ -37,6 +38,7 @@ export function createReactHookHarness(): ReactHookHarness {
     let refIndex = 0;
     let effectIndex = 0;
     let transitions = 0;
+    let inTransitionDepth = 0;
 
     return {
         hooks: {
@@ -70,11 +72,19 @@ export function createReactHookHarness(): ReactHookHarness {
             },
             startTransition(callback: () => void): void {
                 transitions += 1;
-                callback();
+                inTransitionDepth += 1;
+                try {
+                    callback();
+                } finally {
+                    inTransitionDepth -= 1;
+                }
             },
         },
         transitionCount(): number {
             return transitions;
+        },
+        isInTransition(): boolean {
+            return inTransitionDepth > 0;
         },
         render<T>(renderFn: () => T): T {
             stateIndex = 0;
@@ -113,6 +123,7 @@ export function createReactHookHarness(): ReactHookHarness {
             effects.length = 0;
             pendingEffects = [];
             transitions = 0;
+            inTransitionDepth = 0;
         },
     };
 }

@@ -5,11 +5,6 @@ const redisMocks = vi.hoisted(() => ({
     get: vi.fn(),
     set: vi.fn(),
     hgetall: vi.fn(),
-    hexists: vi.fn(),
-    hlen: vi.fn(),
-    hincrby: vi.fn(),
-    hset: vi.fn(),
-    expire: vi.fn(),
 }));
 
 // @ts-expect-error Vitest supports virtual module mocks at runtime.
@@ -20,11 +15,6 @@ vi.mock("ioredis", () => ({
         get = redisMocks.get;
         set = redisMocks.set;
         hgetall = redisMocks.hgetall;
-        hexists = redisMocks.hexists;
-        hlen = redisMocks.hlen;
-        hincrby = redisMocks.hincrby;
-        hset = redisMocks.hset;
-        expire = redisMocks.expire;
     },
 }));
 // @ts-expect-error Vitest supports virtual module mocks at runtime.
@@ -117,6 +107,7 @@ describe("getSkyHelperQuestDisplayData", () => {
         expect(result.quests).toHaveLength(4);
         expect(result.candleGuides).toHaveLength(1);
         expect(result.quests[0]?.meetUpLine).toContain("Hide'n'Seek Pioneer");
+        expect(console.error).toHaveBeenCalledTimes(2);
     });
 
     it("returns live SkyHelper quests and candle guides when Redis cache write fails", async () => {
@@ -136,6 +127,7 @@ describe("getSkyHelperQuestDisplayData", () => {
         expect(result.candleGuides).toHaveLength(1);
         expect(result.quests[0]?.meetUpLine).toContain("Hide'n'Seek Pioneer");
         expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(console.error).toHaveBeenCalledTimes(1);
     });
 
     it("falls back to thatskyapplication when SkyHelper returns a non-2xx HTTP status", async () => {

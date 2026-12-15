@@ -181,6 +181,18 @@ describe("QuestTracker", () => {
         const afterAdd = renderTracker(pendingPromise);
         expect(afterAdd.searchProps.selectedQuests).toHaveLength(1);
         expect(afterAdd.searchProps.searchQuery).toBe("");
+        expect(incrementQuestMock).toHaveBeenCalledTimes(1);
+        expect(incrementQuestMock).toHaveBeenCalledWith(152);
+
+        const clearButton = findElements(afterAdd.tree, (el) => el.type === "ui-button")[0];
+        (clearButton?.props.onClick as () => void)();
+
+        const afterClear = renderTracker(pendingPromise);
+        (afterClear.searchProps.addQuest as (q: Quest) => void)(candidate);
+
+        const afterReadd = renderTracker(pendingPromise);
+        expect(afterReadd.searchProps.selectedQuests).toHaveLength(1);
+        expect(incrementQuestMock).toHaveBeenCalledTimes(1);
     });
 
     it("adds a quest and avoids repeated ticks when localStorage.setItem throws QuotaExceededError", () => {

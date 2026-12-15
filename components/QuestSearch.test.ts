@@ -114,7 +114,28 @@ describe("QuestSearch", () => {
 
         expect(rows).toHaveLength(1);
         expect(rows[0]?.props.onPointerDown).toBeUndefined();
+        expect(String(rows[0]?.props.className)).not.toContain("cursor-pointer");
         expect(buttons[0]?.props.disabled).toBe(true);
+    });
+
+    it("disables row and button interactions for an already-selected quest", () => {
+        const addQuest = vi.fn();
+        const selected = createQuest(152, "Hug a friend");
+
+        const tree = renderFocusedSearch({
+            filteredQuests: [selected],
+            selectedQuests: [selected],
+            addQuest,
+        });
+
+        const rows = findElements(tree, (el) => el.type === "motion-div" && el.key === "152");
+        const buttons = findElements(tree, (el) => el.type === "ui-button");
+
+        expect(rows).toHaveLength(1);
+        expect(rows[0]?.props.onPointerDown).toBeUndefined();
+        expect(String(rows[0]?.props.className)).not.toContain("cursor-pointer");
+        expect(buttons[0]?.props.disabled).toBe(true);
+        expect(buttons[0]?.props.children).toBe("Added");
     });
 
     it("stops pointer event propagation when clicking an enabled Add button", () => {
@@ -127,6 +148,8 @@ describe("QuestSearch", () => {
             addQuest,
         });
 
+        const rows = findElements(tree, (el) => el.type === "motion-div" && el.key === "152");
+        expect(String(rows[0]?.props.className)).toContain("cursor-pointer");
         const button = findElements(tree, (el) => el.type === "ui-button")[0];
         const onPointerDown = button?.props.onPointerDown;
         expect(typeof onPointerDown).toBe("function");

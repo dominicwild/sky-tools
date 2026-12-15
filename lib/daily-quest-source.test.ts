@@ -645,6 +645,27 @@ describe("daily quest source", () => {
 
         expect(resolved.map((quest) => quest.id)).toEqual([230, 159, 160, 231]);
     });
+
+    it("deduplicates thatskyapplication rows that resolve to the same local quest", () => {
+        const thatSkyMatches = createThatSkyDailyGuidesQuestMatchResponse(
+            {
+                sourceDate: "2026-12-15T12:00:00.000-07:00",
+                quests: ["Forge a candle", "Forge a Candle", "Light 20 candles"],
+            },
+            (title) => {
+                const normalized = normalizeQuestTitle(title);
+                if (normalized === "forge a candle") {
+                    return 159;
+                }
+                if (normalized === "light 20 candles") {
+                    return 160;
+                }
+                return null;
+            },
+        );
+
+        expect(thatSkyMatches.quests.map((quest) => quest.localQuestId)).toEqual([159, 160]);
+    });
 });
 
 function createRepresentativeResponse() {

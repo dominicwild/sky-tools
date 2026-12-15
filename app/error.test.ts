@@ -55,10 +55,10 @@ describe("ErrorPage", () => {
     it("refreshes the server route and resets inside startTransition when Try Again is clicked", () => {
         const callOrder: string[] = [];
         routerRefreshMock.mockImplementation(() => {
-            callOrder.push("refresh");
+            callOrder.push(harness.isInTransition() ? "refresh:in-transition" : "refresh:outside-transition");
         });
         const reset = vi.fn(() => {
-            callOrder.push("reset");
+            callOrder.push(harness.isInTransition() ? "reset:in-transition" : "reset:outside-transition");
         });
 
         const tree = harness.render(() => ErrorPage({error: new Error("Server error"), reset}));
@@ -70,6 +70,6 @@ describe("ErrorPage", () => {
         }
 
         expect(harness.transitionCount()).toBe(1);
-        expect(callOrder).toEqual(["refresh", "reset"]);
+        expect(callOrder).toEqual(["refresh:in-transition", "reset:in-transition"]);
     });
 });

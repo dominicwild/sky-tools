@@ -51,7 +51,7 @@ async function convertFile(filePath: string): Promise<void> {
     const alreadyConverted = await isConvertedGuideImage(filePath, input);
     const webp = alreadyConverted ? input : await encodeGuideImage(input, filePath);
 
-    const existingCopy = (await listIdenticalGuideImages(path.dirname(filePath), webp, path.basename(filePath))).at(0);
+    const existingCopy = (await listIdenticalGuideImages(path.dirname(filePath), webp, filePath)).at(0);
     if (existingCopy !== undefined) {
         await fs.rm(filePath);
         await ensureGuideThumbnail(path.join(path.dirname(filePath), existingCopy), webp);
