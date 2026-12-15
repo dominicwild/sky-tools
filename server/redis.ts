@@ -63,30 +63,24 @@ async function getSkyHelperQuestMatchResponse() {
     try {
         const response = await fetch(SKY_HELPER_QUESTS_URL, {cache: "no-store"});
 
-        if (!response.ok) {
-            return null;
+        if (response.ok) {
+            const responseText = await response.text();
+            const parsedResponse = parseSkyHelperQuestApiResponse(responseText);
+
+            if (parsedResponse && getSkyDateKeyFromIsoDate(parsedResponse.sourceDate) === currentSkyDate) {
+                const questMatchResponse = createSkyHelperQuestMatchResponse(
+                    parsedResponse,
+                    (title) => getMatchingLocalQuestId(title, localQuestsByTitle),
+                );
+
+                const completeQuestMatchResponse = await addMissingQuestsFromThatSky(questMatchResponse, currentSkyDate);
+
+                await writeCachedQuestMatchResponse(key, completeQuestMatchResponse);
+                return completeQuestMatchResponse;
+            }
         }
-
-        const responseText = await response.text();
-        const parsedResponse = parseSkyHelperQuestApiResponse(responseText);
-
-        if (!parsedResponse) {
-            return null;
-        }
-
-        if (getSkyDateKeyFromIsoDate(parsedResponse.sourceDate) === currentSkyDate) {
-            const questMatchResponse = createSkyHelperQuestMatchResponse(
-                parsedResponse,
-                (title) => getMatchingLocalQuestId(title, localQuestsByTitle),
-            );
-
-            const completeQuestMatchResponse = await addMissingQuestsFromThatSky(questMatchResponse, currentSkyDate);
-
-            await writeCachedQuestMatchResponse(key, completeQuestMatchResponse);
-            return completeQuestMatchResponse;
-        }
-    } catch {
-        return getThatSkyDailyGuidesQuestMatchResponse(currentSkyDate);
+    } catch (error) {
+        console.error("Failed to fetch SkyHelper daily quests:", error);
     }
 
     return getThatSkyDailyGuidesQuestMatchResponse(currentSkyDate);

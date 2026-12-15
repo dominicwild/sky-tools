@@ -43,6 +43,29 @@ function getTodayIso(): string {
     return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}T12:00:00.000-07:00`;
 }
 
+function createThatSkyMarkdown(): string {
+    const [year, month, day] = getSkyDate().split("-").map(Number);
+    const utcDate = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
+    const weekday = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][utcDate.getUTCDay()];
+    const monthName = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December",
+    ][month - 1];
+
+    return `
+# ${weekday}, ${day} ${monthName} ${year}
+
+## Quests
+
+1. Forge a candle
+2. Light 20 candles
+3. Bow at a player
+4. Wave to a friend
+
+## Treasure candles
+`;
+}
+
 function createValidSkyHelperPayload() {
     const todayIso = getTodayIso();
     return {
@@ -113,5 +136,35 @@ describe("getSkyHelperQuestDisplayData", () => {
         expect(result.candleGuides).toHaveLength(1);
         expect(result.quests[0]?.meetUpLine).toContain("Hide'n'Seek Pioneer");
         expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("falls back to thatskyapplication when SkyHelper returns a non-2xx HTTP status", async () => {
+        const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+            if (String(input).includes("api.skyhelper.xyz")) {
+                return new Response("Service Unavailable", {status: 503});
+            }
+            return new Response(createThatSkyMarkdown(), {status: 200});
+        });
+        globalThis.fetch = fetchMock as typeof fetch;
+
+        const result = await getSkyHelperQuestDisplayData();
+
+        expect(result.quests).toHaveLength(4);
+        expect(fetchMock.mock.calls.some(([url]) => String(url).includes("thatskyapplication"))).toBe(true);
+    });
+
+    it("falls back to thatskyapplication when SkyHelper returns a malformed 200 body", async () => {
+        const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+            if (String(input).includes("api.skyhelper.xyz")) {
+                return new Response("<html><body>502 Bad Gateway</body></html>", {status: 200});
+            }
+            return new Response(createThatSkyMarkdown(), {status: 200});
+        });
+        globalThis.fetch = fetchMock as typeof fetch;
+
+        const result = await getSkyHelperQuestDisplayData();
+
+        expect(result.quests).toHaveLength(4);
+        expect(fetchMock.mock.calls.some(([url]) => String(url).includes("thatskyapplication"))).toBe(true);
     });
 });
