@@ -9,7 +9,7 @@ import {Input} from "@/components/ui/input";
 import {Card, CardContent} from "@/components/ui/card";
 import {getImageUrl} from "@/util/helper";
 import type {Quest} from "@/lib/quest-types";
-import {isQuestSelected} from "@/lib/quest-selection";
+import {canSelectQuest, isQuestSelected} from "@/lib/quest-selection";
 import {getHighlightParts} from "@/lib/quest-search";
 import {cn} from "@/lib/utils";
 
@@ -141,50 +141,61 @@ export default function QuestSearch({
                                         </div>
                                     )}
                                     <div className="space-y-1">
-                                        {displayQuests.map((quest, index) => (
-                                            <motion.div
-                                                key={quest.id ?? quest.questName}
-                                                initial={{ opacity: 0, y: 10 }}
-                                                animate={{
-                                                    opacity: 1,
-                                                    y: 0,
-                                                    transition: { delay: index * 0.05 },
-                                                }}
-                                                className="flex items-center justify-between p-3 rounded-xl hover:bg-sky-500/80 cursor-pointer transition-colors"
-                                                onPointerDown={() => addQuest(quest)}
-                                            >
-                                                <div className="flex items-center gap-3 flex-1">
-                                                    {quest.iconUrl && (
-                                                        <img
-                                                            src={getImageUrl(quest.iconUrl)}
-                                                            alt={`${quest.questName} quest icon`}
-                                                            className="w-5 h-5"
-                                                            onError={(e) => {
-                                                                ;(e.target as HTMLImageElement).src = "/oh-no.png"
-                                                            }}
-                                                        />
+                                        {displayQuests.map((quest, index) => {
+                                            const isAlreadySelected = isQuestSelected(quest, selectedQuests)
+                                            const isSelectable = canSelectQuest(quest, selectedQuests)
+
+                                            return (
+                                                <motion.div
+                                                    key={quest.id ?? quest.questName}
+                                                    initial={{ opacity: 0, y: 10 }}
+                                                    animate={{
+                                                        opacity: 1,
+                                                        y: 0,
+                                                        transition: { delay: index * 0.05 },
+                                                    }}
+                                                    className={cn(
+                                                        "flex items-center justify-between p-3 rounded-xl transition-colors",
+                                                        isSelectable && "hover:bg-sky-500/80 cursor-pointer",
                                                     )}
-                                                    <div className="flex-1">
-                                                        <p className="text-sm font-medium text-white">
-                                                            {highlightMatch(quest.questName, searchQuery)}
-                                                        </p>
-                                                        <p className="text-xs text-white/70">{highlightMatch(quest.realm, searchQuery)}</p>
+                                                    onPointerDown={isSelectable ? () => addQuest(quest) : undefined}
+                                                >
+                                                    <div className="flex items-center gap-3 flex-1">
+                                                        {quest.iconUrl && (
+                                                            <img
+                                                                src={getImageUrl(quest.iconUrl)}
+                                                                alt={`${quest.questName} quest icon`}
+                                                                className="w-5 h-5"
+                                                                onError={(e) => {
+                                                                    ;(e.target as HTMLImageElement).src = "/oh-no.png"
+                                                                }}
+                                                            />
+                                                        )}
+                                                        <div className="flex-1">
+                                                            <p className="text-sm font-medium text-white">
+                                                                {highlightMatch(quest.questName, searchQuery)}
+                                                            </p>
+                                                            <p className="text-xs text-white/70">{highlightMatch(quest.realm, searchQuery)}</p>
+                                                        </div>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            className="text-white/80 hover:text-white hover:bg-white/20 ml-2 cursor-pointer"
+                                                            onPointerDown={(event) => {
+                                                                event.preventDefault()
+                                                                event.stopPropagation()
+                                                                if (isSelectable) {
+                                                                    addQuest(quest)
+                                                                }
+                                                            }}
+                                                            disabled={!isSelectable}
+                                                        >
+                                                            {isAlreadySelected ? "Added" : "Add"}
+                                                        </Button>
                                                     </div>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="text-white/80 hover:text-white hover:bg-white/20 ml-2"
-                                                        onPointerDown={(event) => {
-                                                            event.preventDefault()
-                                                            addQuest(quest)
-                                                        }}
-                                                        disabled={isQuestSelected(quest, selectedQuests) || selectedQuests.length >= 4}
-                                                    >
-                                                        {isQuestSelected(quest, selectedQuests) ? "Added" : "Add"}
-                                                    </Button>
-                                                </div>
-                                            </motion.div>
-                                        ))}
+                                                </motion.div>
+                                            )
+                                        })}
                                     </div>
                                 </CardContent>
                             </Card>

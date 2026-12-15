@@ -578,6 +578,94 @@ describe("daily quest source", () => {
 
         expect(quests.map((quest) => quest.questName)).toEqual(["Light 20 candles"]);
     });
+
+    it("merges media and deduplicates SkyHelper rows that resolve to the same local quest", () => {
+        const skyHelperResponse = validateSkyHelperQuestResponse({
+            last_updated: "2026-12-15T08:00:00.000Z",
+            quests: [
+                {
+                    title: "Map of the Treasure Reef (Surface)",
+                    date: "2026-12-15T08:00:00.000Z",
+                    images: [{url: imageUrl}],
+                },
+                {
+                    title: "Meet up with Anxious Angler in Golden Wasteland - Catch a fish (video guide)",
+                    date: "2026-12-15T08:00:00.000Z",
+                    images: [{url: videoUrl}],
+                },
+                {
+                    title: "Forge a Candle",
+                    date: "2026-12-15T08:00:00.000Z",
+                    images: [],
+                },
+                {
+                    title: "Light 20 candles",
+                    date: "2026-12-15T08:00:00.000Z",
+                    images: [],
+                },
+            ],
+        });
+
+        if (!skyHelperResponse) {
+            throw new Error("Expected a valid SkyHelper response");
+        }
+        const questMatches = createSkyHelperQuestMatchResponse(skyHelperResponse, (title) => {
+            const normalized = normalizeQuestTitle(title);
+            if (
+                normalized === "map of the treasure reef surface"
+                || normalized === "meet up with anxious angler in golden wasteland catch a fish video guide"
+            ) {
+                return 230;
+            }
+            if (normalized === "forge a candle") {
+                return 159;
+            }
+            if (normalized === "light 20 candles") {
+                return 160;
+            }
+            return null;
+        });
+
+        expect(questMatches.quests).toHaveLength(3);
+        expect(questMatches.quests[0]).toEqual({
+            localQuestId: 230,
+            title: null,
+            meetUpLine: "Meet up with Anxious Angler in Golden Wasteland",
+            visualGuideUrl: imageUrl,
+            videoGuideUrl: videoUrl,
+        });
+        expect(isMissingDailyQuests(questMatches)).toBe(true);
+
+        const thatSkyMatches = requireQuestMatches(createThatSkyQuestMatchResponse({
+            sourceDate: "2026-12-15T12:00:00.000-07:00",
+            quests: ["Forge a candle", "Light 20 candles", "Call to 5 different players"],
+        }));
+        const completed = addMissingQuestMatches(questMatches, thatSkyMatches);
+        const resolved = resolveDailyQuests(completed, localQuests, new Map());
+
+        expect(resolved.map((quest) => quest.id)).toEqual([230, 159, 160, 231]);
+    });
+
+    it("deduplicates thatskyapplication rows that resolve to the same local quest", () => {
+        const thatSkyMatches = createThatSkyDailyGuidesQuestMatchResponse(
+            {
+                sourceDate: "2026-12-15T12:00:00.000-07:00",
+                quests: ["Forge a candle", "Forge a Candle", "Light 20 candles"],
+            },
+            (title) => {
+                const normalized = normalizeQuestTitle(title);
+                if (normalized === "forge a candle") {
+                    return 159;
+                }
+                if (normalized === "light 20 candles") {
+                    return 160;
+                }
+                return null;
+            },
+        );
+
+        expect(thatSkyMatches.quests.map((quest) => quest.localQuestId)).toEqual([159, 160]);
+    });
 });
 
 function createRepresentativeResponse() {

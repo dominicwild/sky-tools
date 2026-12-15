@@ -1,8 +1,10 @@
-import {readFile} from "node:fs/promises";
+import {execFileSync} from "node:child_process";
+import {copyFile, link, mkdtemp, readdir, readFile, rm} from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 import {describe, expect, it} from "vitest";
-import {encodeGuideThumbnail, GUIDE_IMAGE_DIR} from "./guideImages";
+import {encodeGuideThumbnail, GUIDE_IMAGE_DIR, listIdenticalGuideImages} from "./guideImages";
 
 describe("guide thumbnails", () => {
     it("preserves animation when frames need resizing", async () => {
@@ -45,5 +47,71 @@ describe("guide thumbnails", () => {
 
     it("rejects invalid images instead of writing a broken thumbnail", async () => {
         await expect(encodeGuideThumbnail(Buffer.from("not an image"), "broken guide")).rejects.toThrow();
+    });
+});
+
+function runConvertGuideImages(filePath: string): string {
+    const scriptsDir = path.resolve(__dirname, "..");
+    const tsxBin = path.join(scriptsDir, "node_modules/.bin/tsx");
+    const scriptPath = path.join(__dirname, "convertGuideImages.ts");
+
+    return execFileSync(tsxBin, [scriptPath, filePath], {encoding: "utf8"});
+}
+
+describe("convertGuideImages", () => {
+    it("deletes a duplicate already-converted .webp and reuses the existing copy", async () => {
+        const tmpDir = await mkdtemp(path.join(os.tmpdir(), "sky-tools-convert-test-"));
+        try {
+            const sampleWebp = path.join(GUIDE_IMAGE_DIR, "9857649b-3859-413b-941c-dee139045b1d.webp");
+            const existingPath = path.join(tmpDir, "existing.webp");
+            const duplicatePath = path.join(tmpDir, "new-duplicate.webp");
+            await copyFile(sampleWebp, existingPath);
+            await copyFile(sampleWebp, duplicatePath);
+
+            const stdout = runConvertGuideImages(duplicatePath);
+            const remainingFiles = (await readdir(tmpDir)).sort();
+
+            expect(remainingFiles).toEqual(["existing.webp"]);
+            expect(stdout).toContain("Use existing.webp");
+        } finally {
+            await rm(tmpDir, {recursive: true, force: true});
+        }
+    });
+
+    it("keeps a unique already-converted .webp without deleting itself", async () => {
+        const tmpDir = await mkdtemp(path.join(os.tmpdir(), "sky-tools-convert-unique-test-"));
+        try {
+            const sampleWebp = path.join(GUIDE_IMAGE_DIR, "9857649b-3859-413b-941c-dee139045b1d.webp");
+            const uniquePath = path.join(tmpDir, "unique.webp");
+            await copyFile(sampleWebp, uniquePath);
+
+            const stdout = runConvertGuideImages(uniquePath);
+            const remainingFiles = (await readdir(tmpDir)).sort();
+
+            expect(remainingFiles).toEqual(["unique.webp"]);
+            expect(stdout).toContain("Already converted:");
+        } finally {
+            await rm(tmpDir, {recursive: true, force: true});
+        }
+    });
+
+    it("excludes the same underlying file even when reached through a different filename", async () => {
+        const tmpDir = await mkdtemp(path.join(os.tmpdir(), "sky-tools-identical-inode-test-"));
+        try {
+            const sampleWebp = path.join(GUIDE_IMAGE_DIR, "9857649b-3859-413b-941c-dee139045b1d.webp");
+            const webpBuffer = await readFile(sampleWebp);
+            const originalPath = path.join(tmpDir, "existing.webp");
+            const aliasPath = path.join(tmpDir, "Existing.webp");
+            await copyFile(sampleWebp, originalPath);
+            await link(originalPath, aliasPath);
+
+            expect(await listIdenticalGuideImages(tmpDir, webpBuffer, aliasPath)).toEqual([]);
+
+            const separateCopyPath = path.join(tmpDir, "separate.webp");
+            await copyFile(sampleWebp, separateCopyPath);
+            expect(await listIdenticalGuideImages(tmpDir, webpBuffer, aliasPath)).toEqual(["separate.webp"]);
+        } finally {
+            await rm(tmpDir, {recursive: true, force: true});
+        }
     });
 });

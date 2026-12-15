@@ -1,12 +1,14 @@
 "use client"
 
-import {useEffect, useState} from "react"
+import {startTransition, useEffect, useState} from "react"
 import Image from "next/image"
+import {useRouter} from "next/navigation"
 import {motion, AnimatePresence, type Variants} from "motion/react"
 import {CloudEffect} from "@/components/CloudEffect";
 import LoadingDots from "@/components/LoadingDots";
 
 export default function ErrorPage({error, reset}: { error: Error & { digest?: string }; reset: () => void }) {
+    const router = useRouter()
     const [isRetrying, setIsRetrying] = useState(false)
 
     useEffect(() => {
@@ -15,7 +17,10 @@ export default function ErrorPage({error, reset}: { error: Error & { digest?: st
 
     const handleRetry = () => {
         setIsRetrying(true)
-        reset()
+        startTransition(() => {
+            router.refresh()
+            reset()
+        })
     }
 
     const characterVariants: Variants = {

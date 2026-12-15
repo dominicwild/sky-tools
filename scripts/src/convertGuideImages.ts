@@ -48,18 +48,20 @@ async function ensureGuideThumbnail(outputPath: string, imageBuffer: Buffer): Pr
 
 async function convertFile(filePath: string): Promise<void> {
     const input = await fs.readFile(filePath);
-    if (await isConvertedGuideImage(filePath, input)) {
-        await ensureGuideThumbnail(filePath, input);
-        console.log(`Already converted: ${filePath}. Use ${path.basename(filePath)}`);
-        return;
-    }
+    const alreadyConverted = await isConvertedGuideImage(filePath, input);
+    const webp = alreadyConverted ? input : await encodeGuideImage(input, filePath);
 
-    const webp = await encodeGuideImage(input, filePath);
-    const existingCopy = (await listIdenticalGuideImages(path.dirname(filePath), webp)).at(0);
+    const existingCopy = (await listIdenticalGuideImages(path.dirname(filePath), webp, filePath)).at(0);
     if (existingCopy !== undefined) {
         await fs.rm(filePath);
         await ensureGuideThumbnail(path.join(path.dirname(filePath), existingCopy), webp);
         console.log(`Already have this picture: ${filePath} is identical to ${existingCopy}, so it was deleted. Use ${existingCopy}`);
+        return;
+    }
+
+    if (alreadyConverted) {
+        await ensureGuideThumbnail(filePath, input);
+        console.log(`Already converted: ${filePath}. Use ${path.basename(filePath)}`);
         return;
     }
 

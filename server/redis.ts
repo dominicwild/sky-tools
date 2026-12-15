@@ -38,7 +38,7 @@ export async function getSkyHelperQuestDisplayData(): Promise<DailyQuestDisplayD
     const skyDateKey = getSkyDate();
     const [skyHelperResponse, rawCounts] = await Promise.all([
         getSkyHelperQuestMatchResponse(),
-        client.hgetall(skyDateKey),
+        readUserQuestCounts(skyDateKey),
     ]);
     const {counts, rejectedFields} = parseUserQuestCounts(rawCounts, validQuestIds);
     if (rejectedFields.length > 0) {
@@ -50,7 +50,7 @@ export async function getSkyHelperQuestDisplayData(): Promise<DailyQuestDisplayD
 async function getSkyHelperQuestMatchResponse() {
     const currentSkyDate = getSkyDate();
     const key = `sky-daily-api-matches:${SKY_HELPER_MATCH_CACHE_VERSION}:${currentSkyDate}`;
-    const cachedResponse = await client.get(key);
+    const cachedResponse = await readCachedQuestMatchResponse(key);
 
     if (cachedResponse) {
         const parsedCachedResponse = parseSkyHelperQuestMatchResponse(cachedResponse);
@@ -63,33 +63,53 @@ async function getSkyHelperQuestMatchResponse() {
     try {
         const response = await fetch(SKY_HELPER_QUESTS_URL, {cache: "no-store"});
 
-        if (!response.ok) {
-            return null;
+        if (response.ok) {
+            const responseText = await response.text();
+            const parsedResponse = parseSkyHelperQuestApiResponse(responseText);
+
+            if (parsedResponse && getSkyDateKeyFromIsoDate(parsedResponse.sourceDate) === currentSkyDate) {
+                const questMatchResponse = createSkyHelperQuestMatchResponse(
+                    parsedResponse,
+                    (title) => getMatchingLocalQuestId(title, localQuestsByTitle),
+                );
+
+                const completeQuestMatchResponse = await addMissingQuestsFromThatSky(questMatchResponse, currentSkyDate);
+
+                await writeCachedQuestMatchResponse(key, completeQuestMatchResponse);
+                return completeQuestMatchResponse;
+            }
         }
-
-        const responseText = await response.text();
-        const parsedResponse = parseSkyHelperQuestApiResponse(responseText);
-
-        if (!parsedResponse) {
-            return null;
-        }
-
-        if (getSkyDateKeyFromIsoDate(parsedResponse.sourceDate) === currentSkyDate) {
-            const questMatchResponse = createSkyHelperQuestMatchResponse(
-                parsedResponse,
-                (title) => getMatchingLocalQuestId(title, localQuestsByTitle),
-            );
-
-            const completeQuestMatchResponse = await addMissingQuestsFromThatSky(questMatchResponse, currentSkyDate);
-
-            await client.set(key, JSON.stringify(completeQuestMatchResponse), "EX", SKY_HELPER_CACHE_TTL_SECONDS);
-            return completeQuestMatchResponse;
-        }
-    } catch {
-        return getThatSkyDailyGuidesQuestMatchResponse(currentSkyDate);
+    } catch (error) {
+        console.error("Failed to fetch SkyHelper daily quests:", error);
     }
 
     return getThatSkyDailyGuidesQuestMatchResponse(currentSkyDate);
+}
+
+async function readCachedQuestMatchResponse(key: string): Promise<string | null> {
+    try {
+        return await client.get(key);
+    } catch (error) {
+        console.error(`Failed to read cached quests for ${key}:`, error);
+        return null;
+    }
+}
+
+async function readUserQuestCounts(skyDateKey: string): Promise<Record<string, string>> {
+    try {
+        return await client.hgetall(skyDateKey);
+    } catch (error) {
+        console.error(`Failed to read user quest counts for ${skyDateKey}:`, error);
+        return {};
+    }
+}
+
+async function writeCachedQuestMatchResponse(key: string, response: SkyHelperQuestMatchResponse): Promise<void> {
+    try {
+        await client.set(key, JSON.stringify(response), "EX", SKY_HELPER_CACHE_TTL_SECONDS);
+    } catch (error) {
+        console.error(`Failed to cache quests for ${key}:`, error);
+    }
 }
 
 async function addMissingQuestsFromThatSky(response: SkyHelperQuestMatchResponse, currentSkyDate: string) {
