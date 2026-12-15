@@ -238,25 +238,43 @@ export function createSkyHelperQuestMatchResponse(
     skyHelperResponse: SkyHelperQuestResponse,
     getLocalQuestId: (title: string) => number | null,
 ): SkyHelperQuestMatchResponse {
-    return {
-        quests: mergeSkyHelperQuestMedia(skyHelperResponse.quests).map((quest) => {
-            const localQuestId = getLocalQuestId(quest.title);
+    const quests: SkyHelperQuestMatch[] = [];
+    const matchedByLocalQuestId = new Map<number, MatchedSkyHelperQuest>();
 
-            if (localQuestId === null) {
-                return {
-                    ...quest,
-                    localQuestId,
-                };
-            }
+    for (const quest of mergeSkyHelperQuestMedia(skyHelperResponse.quests)) {
+        const localQuestId = getLocalQuestId(quest.title);
 
-            return {
+        if (localQuestId === null) {
+            quests.push({
+                ...quest,
                 localQuestId,
-                title: null,
-                meetUpLine: getMeetUpLine(quest.title),
-                visualGuideUrl: quest.visualGuideUrl,
-                videoGuideUrl: quest.videoGuideUrl,
-            };
-        }),
+            });
+            continue;
+        }
+
+        const meetUpLine = getMeetUpLine(quest.title);
+        const existingQuest = matchedByLocalQuestId.get(localQuestId);
+
+        if (existingQuest) {
+            existingQuest.meetUpLine = existingQuest.meetUpLine ?? meetUpLine;
+            existingQuest.visualGuideUrl = existingQuest.visualGuideUrl ?? quest.visualGuideUrl;
+            existingQuest.videoGuideUrl = existingQuest.videoGuideUrl ?? quest.videoGuideUrl;
+            continue;
+        }
+
+        const matchedQuest: MatchedSkyHelperQuest = {
+            localQuestId,
+            title: null,
+            meetUpLine,
+            visualGuideUrl: quest.visualGuideUrl,
+            videoGuideUrl: quest.videoGuideUrl,
+        };
+        matchedByLocalQuestId.set(localQuestId, matchedQuest);
+        quests.push(matchedQuest);
+    }
+
+    return {
+        quests,
         candleGuides: createCandleGuides(skyHelperResponse),
     };
 }
@@ -265,13 +283,17 @@ export function createThatSkyDailyGuidesQuestMatchResponse(
     response: ThatSkyDailyGuidesResponse,
     getLocalQuestId: (title: string) => number | null,
 ): SkyHelperQuestMatchResponse {
+    const seenLocalQuestIds = new Set<number>();
+
     return {
         quests: response.quests.flatMap((title) => {
             const localQuestId = getLocalQuestId(title);
 
-            if (localQuestId === null) {
+            if (localQuestId === null || seenLocalQuestIds.has(localQuestId)) {
                 return [];
             }
+
+            seenLocalQuestIds.add(localQuestId);
 
             return {
                 localQuestId,
