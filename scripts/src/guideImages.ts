@@ -72,8 +72,10 @@ function countPngFrames(png: Buffer): number {
     return 1;
 }
 
-export async function listIdenticalGuideImages(folder: string, webp: Buffer): Promise<string[]> {
-    const names = (await fs.readdir(folder)).filter((name) => path.extname(name) === ".webp");
+export async function listIdenticalGuideImages(folder: string, webp: Buffer, excludeFileName?: string): Promise<string[]> {
+    const names = (await fs.readdir(folder)).filter(
+        (name) => path.extname(name) === ".webp" && name !== excludeFileName,
+    );
     const isIdentical = await Promise.all(names.map(async (name) => {
         const filePath = path.join(folder, name);
         const {size} = await fs.stat(filePath);
