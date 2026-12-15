@@ -1,0 +1,117 @@
+import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import {getSkyDate} from "../lib/utils";
+
+const redisMocks = vi.hoisted(() => ({
+    get: vi.fn(),
+    set: vi.fn(),
+    hgetall: vi.fn(),
+    hexists: vi.fn(),
+    hlen: vi.fn(),
+    hincrby: vi.fn(),
+    hset: vi.fn(),
+    expire: vi.fn(),
+}));
+
+// @ts-expect-error Vitest supports virtual module mocks at runtime.
+vi.mock("server-only", () => ({}), {virtual: true});
+vi.mock("next/cache", () => ({unstable_noStore: vi.fn()}));
+vi.mock("ioredis", () => ({
+    default: class MockRedis {
+        get = redisMocks.get;
+        set = redisMocks.set;
+        hgetall = redisMocks.hgetall;
+        hexists = redisMocks.hexists;
+        hlen = redisMocks.hlen;
+        hincrby = redisMocks.hincrby;
+        hset = redisMocks.hset;
+        expire = redisMocks.expire;
+    },
+}));
+// @ts-expect-error Vitest supports virtual module mocks at runtime.
+vi.mock("@/lib/utils", async () => import("../lib/utils"), {virtual: true});
+// @ts-expect-error Vitest supports virtual module mocks at runtime.
+vi.mock("@/data/questData", async () => import("../data/questData"), {virtual: true});
+// @ts-expect-error Vitest supports virtual module mocks at runtime.
+vi.mock("@/lib/daily-quest-source", async () => import("../lib/daily-quest-source"), {virtual: true});
+// @ts-expect-error Vitest supports virtual module mocks at runtime.
+vi.mock("@/server/quest-title-matching", async () => import("./quest-title-matching"), {virtual: true});
+
+import {getSkyHelperQuestDisplayData} from "./redis";
+
+function getTodayIso(): string {
+    const [year, month, day] = getSkyDate().split("-").map(Number);
+    return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}T12:00:00.000-07:00`;
+}
+
+function createValidSkyHelperPayload() {
+    const todayIso = getTodayIso();
+    return {
+        last_updated: todayIso,
+        quests: [
+            {title: "Meet up with Hide'n'Seek Pioneer in Boneyard - Seek out Apologetic Lumberjack", date: todayIso, images: []},
+            {title: "Forge a Candle", date: todayIso, images: []},
+            {title: "Light 20 candles", date: todayIso, images: []},
+            {title: "Bow at a player", date: todayIso, images: []},
+        ],
+        seasonal_candles: {
+            title: "Seasonal Candle Location - Hidden Forest - Rotation 1",
+            date: todayIso,
+            images: [{url: "https://cdn.discordapp.com/attachments/1/2/sc.png"}],
+        },
+    };
+}
+
+describe("getSkyHelperQuestDisplayData", () => {
+    const originalFetch = globalThis.fetch;
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        redisMocks.get.mockResolvedValue(null);
+        redisMocks.hgetall.mockResolvedValue({});
+        redisMocks.set.mockResolvedValue("OK");
+    });
+
+    afterEach(() => {
+        globalThis.fetch = originalFetch;
+        vi.restoreAllMocks();
+    });
+
+    it("falls back to live SkyHelper data when Redis reads fail", async () => {
+        redisMocks.get.mockRejectedValueOnce(new Error("ECONNREFUSED"));
+        redisMocks.hgetall.mockRejectedValueOnce(new Error("ECONNREFUSED"));
+
+        const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+            if (String(input).includes("api.skyhelper.xyz")) {
+                return new Response(JSON.stringify(createValidSkyHelperPayload()), {status: 200});
+            }
+            return new Response("Not Found", {status: 404});
+        });
+        globalThis.fetch = fetchMock as typeof fetch;
+
+        const result = await getSkyHelperQuestDisplayData();
+
+        expect(result.quests).toHaveLength(4);
+        expect(result.candleGuides).toHaveLength(1);
+        expect(result.quests[0]?.meetUpLine).toContain("Hide'n'Seek Pioneer");
+    });
+
+    it("returns live SkyHelper quests and candle guides when Redis cache write fails", async () => {
+        redisMocks.set.mockRejectedValueOnce(new Error("READONLY You can't write against a read only replica."));
+
+        const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+            if (String(input).includes("api.skyhelper.xyz")) {
+                return new Response(JSON.stringify(createValidSkyHelperPayload()), {status: 200});
+            }
+            return new Response("Not Found", {status: 404});
+        });
+        globalThis.fetch = fetchMock as typeof fetch;
+
+        const result = await getSkyHelperQuestDisplayData();
+
+        expect(result.quests).toHaveLength(4);
+        expect(result.candleGuides).toHaveLength(1);
+        expect(result.quests[0]?.meetUpLine).toContain("Hide'n'Seek Pioneer");
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+});
