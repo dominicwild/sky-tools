@@ -1,5 +1,14 @@
 # Automation notes
 
+## 2026-12-16 (09:40 re-check)
+
+- Game build 26935361 matches public Steam; all 227 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
+- SkyHelper now supplies all four current quests and both candle groups. Updated Forest sapling, Peeking Postman and Village of Dreams hotspring images and both JSON mirrors, pruning six replaced files. The sapling conversion reused an identical existing image. Added the Peeking Postman source-title alias and advanced the match cache version; game wording and IDs are unchanged.
+- Compressed and uploaded the expressions video successfully (979,838 bytes) using the checkout .env. Attribution: @sky; source https://discord.com/channels/575762611111592007/575827924343848960/1445691997389197343; original media attachment 1582692504808067102. No UploadThing credential or upload issue. All quest and candle dates are current despite yesterday's top-level last_updated field, so no re-check is required.
+- calendar verified current. Reviewed upstream event, season, spirit, model and schedule sources at 9ed8c12a1b1f33593a922ace18871be20d96b04f, checked the absent 2027 event index and confirmed exclusive season ends. Re-fetched all eight official source posts and the news index. Giving and Radiance remain live through 17 December, Pearl through 31 December and Feast from 18 December through 7 January. Upstream names Timid Bookworm for 17–20 December, but official news confirms only the window, so its identity remains unpublished. No upcoming returning group is listed; previously recorded discrepancies remain uncorroborated.
+- Typecheck, lint, duplication and dead-code checks passed; all 143 tests passed. Existing navigation lint warning remains. Verified 248 unique quest IDs, 227 unique game links, exact JSON mirrors and all four source-title matches.
+- Local browser confirms source quest order, Peeking search, the loaded 12.26-second hosted video, the current Valley seasonal candle image and December calendar. Pearl shows its emblem, 15 days left and the correct hover text. No browser runtime errors. New quest images require the push before jsDelivr serves them.
+
 ## 2026-12-15
 
 - Game build 26935361 matches public Steam; all 227 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.

@@ -5,6 +5,10 @@ import type {Quest} from "@/lib/quest-types";
 
 export const QUEST_TITLE_ALIASES = new Map([
     [
+        "relive spirit quest season of dreams peeking postman",
+        "relive peeking postman s memory from valley of triumph",
+    ],
+    [
         "meet up with hide n seek pioneer in elevated clearing seek out tearful light miner video guide",
         "seek out tearful light miner",
     ],
