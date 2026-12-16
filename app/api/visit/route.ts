@@ -56,12 +56,15 @@ function parseEvent(raw: unknown): VisitEvent {
   }
   if (body.kind !== "view") throw new InvalidEvent("kind");
 
+  const referrer = clippedText(body, "referrer", 500);
+  if (referrer !== "" && !URL.canParse(referrer)) throw new InvalidEvent("referrer");
+
   return {
     kind: "view",
     view,
     path: text(body, "path", 500, /^\//),
     title: clippedText(body, "title", 300),
-    referrer: clippedText(body, "referrer", 500),
+    referrer,
     screen: text(body, "screen", 11, /^\d{1,5}x\d{1,5}$/),
     language: clippedText(body, "language", 35),
     utmSource: clippedText(body, "utmSource", 100),

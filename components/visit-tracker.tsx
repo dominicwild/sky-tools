@@ -42,14 +42,14 @@ function Tracker({ privatePaths }: TrackerProps) {
   useEffect(() => {
     const privatePaths = privatePathsAtMount.current;
 
-    function startView(): ActiveView {
+    function startView(referrer: string): ActiveView {
       const id = crypto.randomUUID();
       send({
         kind: "view",
         view: id,
         path: recordedPath(pathname, privatePaths),
         title: privatePrefix(pathname, privatePaths) === undefined ? document.title : "",
-        referrer: recordedReferrer(previousUrl.current ?? document.referrer, privatePaths),
+        referrer: recordedReferrer(referrer, privatePaths),
         screen: `${window.screen.width}x${window.screen.height}`,
         language: navigator.language,
         utmSource: utmParam("utm_source"),
@@ -60,7 +60,7 @@ function Tracker({ privatePaths }: TrackerProps) {
       return { id, startedAt: performance.now(), left: false };
     }
 
-    let active = startView();
+    let active = startView(previousUrl.current ?? document.referrer);
 
     function leave() {
       if (active.left) return;
@@ -71,7 +71,7 @@ function Tracker({ privatePaths }: TrackerProps) {
       if (document.visibilityState === "hidden") leave();
     }
     function restartWhenRestoredFromCache(event: PageTransitionEvent) {
-      if (event.persisted) active = startView();
+      if (event.persisted) active = startView("");
     }
 
     document.addEventListener("visibilitychange", leaveWhenHidden);
