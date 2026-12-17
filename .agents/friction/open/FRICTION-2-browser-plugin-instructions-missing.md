@@ -23,3 +23,4 @@ Keep the real-chrome-browsing skill aligned with the browser tools and plugin in
 
 ## Also seen
 - none · 76f65ab · linux · OpenCode, GPT-6.1 Sol · Chrome worker still lacks the Browser plugin; reader feed supplied the required public-page content.
+- none · d7009e3 · linux · OpenCode, GPT-6.1 Sol · Empty plugin skill directory persists; dated reader view exposed three quest titles and a blank fourth slot.

@@ -1,5 +1,14 @@
 # Automation notes
 
+## 2026-12-17 (09:44 re-check)
+
+- Game build 26935361 matches public Steam; all 227 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
+- SkyHelper now supplies three current quests and both candle groups. Refreshed calling to five players, Graveyard bonfire and Graveyard wandering-lights images and thumbnails in both JSON mirrors, pruning six replaced files. Existing aliases resolve all three titles; wording, IDs and videos are unchanged. No video attachments or UploadThing issues. The dated alternative guide names Collect 30 pieces of light, calling and Graveyard lights, which already resolve locally, but leaves its fourth slot blank. Its undated reader view omits quests. Request a 30-minute re-check for SkyHelper's missing fourth quest.
+- calendar verified current. Re-fetched 317 upstream event, season, spirit, model and schedule files at b3b3f87491c3922e29948b24d4a4d7d0edfc50f4, checked the absent 2027 event index and confirmed exclusive season ends. Re-fetched all eight official source posts and the news index, including the new retrospective Dear Van Gogh article. Giving and Radiance still end today, Pearl ends 31 December and Feast runs 18 December–7 January. Upstream names Timid Bookworm for 17–20 December, but official news names only the window; no upcoming returning group is listed. Calendar unchanged.
+- The read-only Chrome worker still lacks its Browser plugin instructions; recorded the recurrence in FRICTION-2. The dated public reader supplied the available alternative quest titles. The existing development server became unresponsive after initially loading: its earlier launcher had exited and left its output pipe without a reader, causing EPIPE errors. Left it untouched and used a separate production-build smoke-test server, recorded in FRICTION-7. A second development server is blocked by Next's existing-server lock.
+- Typecheck, lint, duplication and dead-code checks passed; all 143 tests passed. Existing navigation lint warning remains. Verified 248 unique quest IDs, 227 unique game links, exact JSON mirrors and all local image references.
+- Production build and local smoke test passed: source quests appear first, Graveyard search and its video dialog work, the current seasonal candle image loads and December calendar renders. Pearl shows its loaded emblem and 14 days left. No browser runtime errors. New quest images need the push before jsDelivr serves them. The temporary production server will be stopped after final live verification; the pre-existing unresponsive development server is left running.
+
 ## 2026-12-16 (09:40 re-check)
 
 - Game build 26935361 matches public Steam; all 227 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
