@@ -1,5 +1,13 @@
 # Automation notes
 
+## 2026-12-18
+
+- Game build 26935361 matches public Steam; all 227 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
+- SkyHelper supplies all four current quests and both candle groups. Refreshed generic spirit-memory, Vault sapling, Praying Acolyte and forging-a-candle images and thumbnails in both JSON mirrors. Existing aliases resolve all four titles; wording, IDs and videos are unchanged. No video attachments or UploadThing issues; no re-check required.
+- calendar verified current. Refreshed upstream event, season, spirit, model and schedule sources at unchanged commit b3b3f87491c3922e29948b24d4a4d7d0edfc50f4, checked the absent 2027 event index and confirmed exclusive season ends. Re-fetched all eight official source posts, the news index and its latest Dear Van Gogh retrospective. Feast starts today and ends 7 January; Pearl ends 31 December. Giving and Radiance ended yesterday without extensions. Upstream names Timid Bookworm for 17–20 December, but official news names only the window; no upcoming returning group is listed. Calendar unchanged.
+- Typecheck, lint, duplication and dead-code checks passed; all 143 tests passed. Existing navigation lint warning remains. Verified 248 unique quest IDs, 227 unique game links, exact JSON mirrors, all local image references and image-only quest-row changes. Pruned eight replaced images and thumbnails.
+- Local browser confirms all four source quests in order, Praying search and its YouTube dialog, the loaded Vault seasonal candle image and December calendar. Pearl shows 13 days left. No browser runtime errors. New quest images require the push before jsDelivr serves them. The temporary development server will be stopped after production verification; the pre-existing untracked friction report is excluded from this commit.
+
 ## 2026-12-17 (09:44 re-check)
 
 - Game build 26935361 matches public Steam; all 227 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
