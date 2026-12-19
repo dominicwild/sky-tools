@@ -1,5 +1,13 @@
 # Automation notes
 
+## 2026-12-19
+
+- Game build 26935361 matches public Steam; all 227 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
+- SkyHelper supplies all four current quests and both candle groups. Refreshed Butterfly Fields meditation, bowing, Stretching Guru and Prairie Caves hideout images and thumbnails in both JSON mirrors, pruning eight replaced files. Existing aliases resolve all four titles; wording, IDs and videos are unchanged. No video attachments or UploadThing issues; no re-check required.
+- calendar verified current. Refreshed all 317 upstream event, season, spirit, model and schedule sources at 8316b9718bd5f22a059938823e2538fac5adcf5e and checked the absent 2027 event index. Feast's updated source adds cosmetics without changing its 18 December–7 January window; Pearl still ends 31 December, with exclusive source ends confirmed. Re-fetched all eight official source posts, the news index and its latest Dear Van Gogh retrospective. No event extensions or upcoming returning groups are announced. Upstream names Timid Bookworm for 17–20 December, but official news still names only the window. Calendar unchanged.
+- Typecheck, lint, duplication and dead-code checks passed; all 143 tests passed. Existing navigation lint warning remains. Verified 248 unique quest IDs, 227 unique game links, exact JSON mirrors, all local image references and image-only quest-row changes.
+- Local browser confirms all four source quests in order, Stretching search and its YouTube dialog, the loaded Prairie seasonal candle image and December calendar. Pearl shows 12 days left. No browser runtime errors. New quest images require the push before jsDelivr serves them. The temporary development server will be stopped after production verification; the pre-existing untracked friction report is excluded from this commit.
+
 ## 2026-12-18
 
 - Game build 26935361 matches public Steam; all 227 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
