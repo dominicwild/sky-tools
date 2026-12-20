@@ -138,6 +138,11 @@
 }
 
 @layer components {
+  .sky-heading {
+    @apply text-white;
+    text-shadow: 0 1px 2px rgb(3 75 127 / .55), 0 0 1px rgb(0 62 110 / .4);
+  }
+
   .sky-backdrop,
   .sky-gradient-day {
     @apply bg-gradient-to-b from-sky-300 to-sky-400;
@@ -145,7 +150,30 @@
 }
 
 .sky-gradient-night {
+  overflow: hidden;
   background-image: var(--sky-night-gradient);
+}
+
+.sky-gradient-night::before {
+  content: "";
+  position: absolute;
+  inset: -5%;
+  background: url("/skies/stardust.webp") center / cover no-repeat;
+}
+
+@keyframes stardust-drift {
+  from { transform: translate(-4%, 1.5%); }
+  to { transform: translate(4%, -1.5%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky-gradient-night::before {
+    animation: stardust-drift 100s ease-in-out -50s infinite alternate paused;
+  }
+
+  .dark .sky-gradient-night::before {
+    animation-play-state: running;
+  }
 }
 
 .sky-gradient-night,

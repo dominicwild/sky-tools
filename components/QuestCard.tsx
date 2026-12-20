@@ -65,7 +65,8 @@ export default function QuestCard({ quest, onRemove, onOpenVisualGuide, onOpenVi
                         <Button
                             variant="ghost"
                             size="sm"
-                            className="text-white hover:text-white hover:bg-sky-600/80"
+                            className="cursor-pointer text-white hover:text-white hover:bg-sky-600/80"
+                            aria-label={`Remove ${quest.questName}`}
                             onClick={() => onRemove(quest)}
                         >
                             <X className="h-4 w-4" />

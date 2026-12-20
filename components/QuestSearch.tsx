@@ -94,30 +94,27 @@ export default function QuestSearch({
             isFocused && hasNoResults && "mb-[116px]",
         )}>
             <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="relative">
-                <div className="absolute inset-0 bg-white/20 rounded-full blur-xl"></div>
-                <div className="relative">
-                    <Search className="pointer-events-none absolute left-4 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-white/70" />
-                    <Input
-                        id="quest-search"
-                        type="text"
-                        placeholder="Search for quests..."
-                        className="theme-surface bg-blue-700/70 backdrop-blur-md !text-xl pl-12 pr-14 py-8 !ring-[#003C78] border-none shadow-lg rounded-full text-white placeholder:text-white/60"
-                        value={searchQuery}
-                        onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
-                        onFocus={() => setIsFocused(true)}
-                        autoComplete="off"
-                    />
-                    {searchQuery && (
-                        <button
-                            type="button"
-                            aria-label="Clear search"
-                            className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-white/70 hover:text-white cursor-pointer"
-                            onClick={() => setSearchQuery("")}
-                        >
-                            <X className="h-5 w-5" />
-                        </button>
-                    )}
-                </div>
+                <Search className="pointer-events-none absolute left-4 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-white/70" />
+                <Input
+                    id="quest-search"
+                    type="text"
+                    placeholder="Search for quests..."
+                    className="theme-surface bg-blue-700/80 dark:bg-white/14 backdrop-blur-md !text-xl pl-12 pr-14 py-8 focus-visible:ring-[#003C78] dark:focus-visible:ring-sky-200 border-none shadow-lg dark:shadow-none rounded-full text-white placeholder:text-white/90"
+                    value={searchQuery}
+                    onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
+                    onFocus={() => setIsFocused(true)}
+                    autoComplete="off"
+                />
+                {searchQuery && (
+                    <button
+                        type="button"
+                        aria-label="Clear search"
+                        className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-white/70 hover:text-white cursor-pointer"
+                        onClick={() => setSearchQuery("")}
+                    >
+                        <X className="h-5 w-5" />
+                    </button>
+                )}
 
                 <AnimatePresence>
                     {isFocused && (
