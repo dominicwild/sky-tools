@@ -1,5 +1,14 @@
 # Automation notes
 
+## 2026-12-20
+
+- Game build 26935361 matches public Steam; all 228 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
+- SkyHelper supplies three current quests and both candle groups. Added Seek out Dismayed Hunter as quest 269, linked to spirit_hidenseek3 in Hidden Forest, with its source-title alias and hosted video. This hiding-spirit task is distinct from reliving the spirit's memory. Refreshed High-Five and Forest Brook wandering-lights images and thumbnails in both JSON mirrors, pruning the two replaced files. Advanced the match cache version; existing wording, IDs and videos retained.
+- Compressed and uploaded the new video successfully (1,952,473 bytes) using the checkout .env. Attribution: @sky; SkyHelper supplies no original source URL; original media attachment 1584137577093398548. No UploadThing credential or upload issue. The dated alternative guide names Light 20 candles and Forest Brook lights, which already resolve locally; its first slot is blank. Left “Meet up with Hide'n'Seek Pioneer in Forest Courtyard” unmatched because it hides the task. It is past noon UK time, so no re-check is requested for the missing fourth SkyHelper quest.
+- calendar verified current. Refreshed all 317 upstream event, season, spirit, model and schedule sources at b62ad391f3abb4cefb53e19bc4acb0d54ee5445b and checked the absent 2027 event index. Feast still runs 18 December–7 January and Pearl ends 31 December, with exclusive source ends confirmed. Re-fetched all eight official source posts, the news index and its latest Dear Van Gogh retrospective. No extensions or upcoming returning groups are announced. Upstream names Timid Bookworm for 17–20 December, but official news still names only the window. Calendar unchanged.
+- Typecheck, lint, duplication and dead-code checks passed; all 154 tests passed. Existing navigation lint warning remains. Verified 249 unique quest IDs, 228 unique game links, exact JSON mirrors and all local image references.
+- Local browser confirms the three SkyHelper quests first, followed by Light 20 candles, Dismayed search distinguishing the new task from the spirit-memory task, the loaded 21.65-second hosted video, the current Hidden Forest seasonal candle image and December calendar. Pearl shows 11 days left. No browser runtime errors. Blocked new guide image requests before the push to avoid caching missing files on jsDelivr; their loading is checked after deployment. The temporary development server will be stopped after production verification. The pre-existing friction report and locally generated AGENTS.md changes are excluded from this commit.
+
 ## 2026-12-19
 
 - Game build 26935361 matches public Steam; all 227 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.

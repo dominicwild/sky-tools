@@ -1495,7 +1495,7 @@ export const questsData = [
         "questName": "High-Five a friend",
         "gameQuestId": "high_five_someone",
         "iconUrl": "c916462a-d4a8-4242-84bb-c004735d5b6f.webp",
-        "visualGuideUrl": "skyhelper-1579423849647317045.webp",
+        "visualGuideUrl": "skyhelper-2026-12-20-1.webp",
         "videoGuideUrl": "https://youtu.be/WfvksJzaNKo",
         "id": 150
     },
@@ -1980,7 +1980,7 @@ export const questsData = [
         "questName": "Catch the wandering lights in the Forest Brook",
         "gameQuestId": "lightseeker3_rain_rainforest",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": null,
+        "visualGuideUrl": "skyhelper-2026-12-20-3.webp",
         "videoGuideUrl": "https://youtu.be/9E_zrOSR8cg",
         "id": 214
     },
@@ -2459,5 +2459,15 @@ export const questsData = [
         "visualGuideUrl": null,
         "videoGuideUrl": "https://pvdgn2f770.ufs.sh/f/1tBsGxWZALfxHVT5pxxaLuG6Z3bzioXWtq5HpgYVsBKdTEUD",
         "id": 268
+    },
+    {
+        "type": "SkyHelper Quest",
+        "realm": "Hidden Forest",
+        "questName": "Seek out Dismayed Hunter",
+        "gameQuestId": "spirit_hidenseek3",
+        "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
+        "visualGuideUrl": null,
+        "videoGuideUrl": "https://pvdgn2f770.ufs.sh/f/1tBsGxWZALfxmEGg5JPPIqCk3FhpjnE2YJ7UXiQNywVMtlmA",
+        "id": 269
     }
 ] satisfies Quest[]
