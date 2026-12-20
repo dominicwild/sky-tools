@@ -34,11 +34,11 @@ export default function CandleGuideSection({
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/35 text-sky-900 ring-1 ring-sky-900/15 dark:bg-white/70">
                     <Flame className="h-4 w-4"/>
                 </div>
-                <div>
-                    <p className="text-xs font-semibold uppercase text-sky-950/70 dark:text-white/65">
+                <div className="sky-heading">
+                    <p className="text-xs font-semibold uppercase">
                         Today&apos;s Light
                     </p>
-                    <h3 className="text-xl font-semibold text-sky-950/85 drop-shadow-sm dark:text-white/90">
+                    <h3 className="text-xl font-semibold">
                         Candle Locations
                     </h3>
                 </div>
@@ -90,7 +90,7 @@ function CandleGuideCard({
                         <Button
                             size="sm"
                             variant="outline"
-                            className="h-8 shrink-0 border-none bg-sky-800/80 px-2 text-white hover:bg-sky-950 hover:text-white"
+                            className="h-8 shrink-0 cursor-pointer border-none bg-sky-800/80 px-2 text-white hover:bg-sky-950 hover:text-white"
                             onClick={() => onOpenVideoGuide(guideMedia)}
                         >
                             <Video className="h-3.5 w-3.5"/>

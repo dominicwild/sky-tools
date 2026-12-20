@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="-92 -92 184 184">
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#849dff" stop-opacity=".36"/>
+      <stop offset=".18" stop-color="#739cff" stop-opacity=".20"/>
+      <stop offset=".54" stop-color="#5987ff" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#4b9fff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="light">
+      <stop stop-color="#d5efff" stop-opacity=".90"/>
+      <stop offset=".16" stop-color="#bcdfff" stop-opacity=".63"/>
+      <stop offset=".39" stop-color="#a3d7ff" stop-opacity=".28"/>
+      <stop offset=".75" stop-color="#85b1ff" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#639eff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rays">
+      <stop stop-color="white"/>
+      <stop offset=".18" stop-color="#ebfaff" stop-opacity=".86"/>
+      <stop offset=".68" stop-color="#d9e6ff" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#aec8ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle r="91" fill="url(#halo)"/>
+  <circle r="27" fill="url(#light)"/>
+  <path fill="url(#rays)" d="M0-31 Q.6-4 3-2 Q5-.6 31 0 Q4 .6 2 3 Q.6 5 0 31 Q-.6 4-3 2 Q-5 .6-31 0 Q-4-.6-2-3 Q-.6-5 0-31Z"/>
+  <circle r="2.6" fill="#fffef3"/>
+</svg>

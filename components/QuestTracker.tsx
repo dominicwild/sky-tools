@@ -187,13 +187,13 @@ export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTracker
                     <img className={"relative"} src={"/sky-logo.webp"} alt="Sky Quest Tracker"/>
                     <div className="relative">
                         <SeasonCountdown />
-                        <h1 className="text-2xl font-semibold text-white/90 drop-shadow-2xl">
-                            <span className={"bg-black/1 rounded-full"}>Daily Quest Tracker</span>
+                        <h1 className="sky-heading text-[clamp(1.25rem,10vw_-_1rem,1.5rem)] leading-8 font-semibold">
+                            Daily Quest Tracker
                         </h1>
                         <Link
                             href="/calendar"
                             aria-label="Calendar"
-                            className="absolute right-0 top-1/2 inline-flex -translate-y-1/2 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-sky-950/60 px-2 py-1.5 text-sm font-medium text-white backdrop-blur-md transition-colors hover:bg-sky-950/80 sm:px-3"
+                            className="absolute right-0 top-1/2 inline-flex -translate-y-1/2 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-sky-950/70 px-2 py-1.5 text-sm font-medium text-white transition-colors hover:bg-sky-950/85 sm:px-3"
                         >
                             <CalendarDays className="h-4 w-4" />
                             <span className="hidden sm:inline">Calendar</span>
@@ -230,13 +230,13 @@ export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTracker
                                 exit={{opacity: 0}}
                                 className="mb-4 flex justify-between items-center"
                             >
-                                <h3 className="text-xl font-semibold text-white drop-shadow-sm">
+                                <h3 className="sky-heading text-xl font-semibold">
                                     Daily Quests ({selectedQuests.length}/4)
                                 </h3>
                                 <Button
                                     variant="outline"
                                     size="sm"
-                                    className="bg-sky-700/60 hover:bg-sky-700/80 text-white border-none"
+                                    className="cursor-pointer border-none bg-sky-800/85 text-white hover:bg-sky-900 hover:text-white dark:bg-white/8 dark:backdrop-blur-sm dark:hover:bg-white/15 dark:focus-visible:ring-sky-200"
                                     onClick={clearSelectedQuests}
                                 >
                                     Clear All
