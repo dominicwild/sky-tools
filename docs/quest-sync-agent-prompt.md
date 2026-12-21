@@ -161,7 +161,7 @@ Validation:
 
 Commit and push:
 
-1. If there is no data/media/alias diff after the sync checks, do not commit or push.
+1. If there is no quest data/media/alias diff, skip the quest commit. Still run Calendar Sync and Seasonal artwork.
 2. Before committing, run `git branch --show-current`. Production quest syncs must land on `master`; never push a
    production-bound quest sync to the branch that happened to be open when the automation started.
 3. If the current branch is not `master`, create a separate `master` worktree and make the production-bound sync there;
@@ -267,7 +267,10 @@ Calendar rules:
 3. Only events carry a `palette`. Season, travelling spirit, and returning-spirit group each use one fixed colour.
    Do not give those kinds a palette.
 4. Pick an event palette once and keep it unchanged. No two events appearing in the same displayed month may share a
-   palette token.
+   palette token. For each event set `category` to `festival` for a celebration with activities of its own,
+   or `bonus` for extra rewards such as double candles, Radiance or Days of Giving. End each festival and season
+   ID with its four-digit start year. Reuse the same ID stem when the celebration returns and preserve the full
+   ID when correcting dates.
 5. Every entry carries a plain-English `description` (two to four sentences a new player understands: what it is and
    what it means for them in game terms).
 6. `link` must be genuinely useful to a player and fetch-verified before it is written: official thatskygame.com pages
@@ -276,6 +279,24 @@ Calendar rules:
    `sourceUrl` is provenance only and is never shown to users.
 7. `image` is representative art (spirit portrait, event banner, season key art) with alt text, fetch-verified as a
    real image; `null` when nothing verifiable exists.
+
+## Seasonal artwork
+
+After verifying and publishing any quest and calendar changes, run `npm --prefix scripts run seasonalSkies`
+once, even if nothing changed. It checks for missing festival and season editions, including the next fortnight.
+If nothing is due, carry on. Otherwise let the two subscription-only Astra workers finish. The daily agent must
+never draw the artwork, substitute another model, use API credit for it or change account routing.
+
+1. If a worker, approval, screenshot or validation check fails, leave the artwork unpublished. Preserve that
+   attempt's changes in its review folder outside the checkout and clear only those changes from the checkout
+   so the next sync can start cleanly. Report failure and the reason. Keep the published quest and calendar changes.
+2. For reviewed editions, check the four named subjects and eight screenshots per edition. Run
+   `npm --prefix scripts run seasonalSkies -- --check` again in a new process. It must report no missing artwork.
+   Run the full validation above with at most four test workers. Keep browser work here on Linux.
+3. Review the diff. Stage only `data/seasonal-skies/index.ts` and the approved editions' `day.ts` and `night.ts`.
+   Commit them separately from data syncs. Publish through the same production push and deployment checks above.
+   Verify the live page in both themes. Report the edition IDs, verdicts and screenshot paths in the private run
+   summary. Never put local paths, logs or review screenshots in the public repository.
 
 ## SkyHelper Lag Handling
 

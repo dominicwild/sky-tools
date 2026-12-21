@@ -1,10 +1,13 @@
 "use client"
 
 import {useEffect, useRef, useState} from "react"
-import {type Constellation, constellationFamilies, createConstellationPicker} from "@/data/constellations"
+import {type Constellation, constellationFamilies} from "@/data/constellations"
+import {seasonalSkies} from "@/data/seasonal-skies"
+import {skyCalendarEntries} from "@/data/skyEvents"
 import {type DayFlight, type DayVisitor, dayVisitors, drawDayFlight, FLIGHT_SECONDS} from "@/lib/day-flight"
 import {createSkyMotion, starTravel} from "@/lib/sky-motion"
-import {createSkyRotation} from "@/lib/sky-rotation"
+import {createSkyPickers} from "@/lib/sky-rotation"
+import {getCurrentSkyDay} from "@/lib/sky-day"
 import {useIsDark} from "@/lib/theme"
 
 interface Sprite {
@@ -165,11 +168,13 @@ function readSkyPreview(nextConstellation: () => Constellation): {constellation?
 
     const params = new URLSearchParams(window.location.search)
     const requested = params.get("constellation")
-    const shapes = new Map(constellationFamilies.flatMap(family => Object.entries(family)))
+    const families = [...constellationFamilies, ...seasonalSkies.flatMap(sky => sky.night)]
+    const shapes = new Map(families.flatMap(family => Object.entries(family)))
+    const visitors = [...dayVisitors, ...seasonalSkies.flatMap(sky => sky.day)]
     const day = params.get("day")
     return {
         constellation: requested === null ? undefined : shapes.get(requested) ?? nextConstellation(),
-        flight: dayVisitors.find(visitor => visitor.name === day),
+        flight: visitors.find(visitor => visitor.name === day),
     }
 }
 
@@ -352,9 +357,10 @@ export function CloudEffect() {
         const startTime = performance.now()
         const motion = createSkyMotion(startTime, reducedMotion)
 
-        const nextConstellation = createConstellationPicker()
-        const nextVisitor = createSkyRotation(dayVisitors)
-        const preview = readSkyPreview(nextConstellation)
+        const pickers = createSkyPickers(skyCalendarEntries)
+        let skyDay = getCurrentSkyDay()
+        let checkedMinute = -1
+        const preview = readSkyPreview(() => pickers.constellation(skyDay))
         let nightSky = readDark()
         let visit: ActiveConstellation | DayFlight | undefined
         let visitAt: number | undefined
@@ -391,7 +397,7 @@ export function CloudEffect() {
         }
 
         const spawnConstellation = (): ActiveConstellation => {
-            const shape = preview.constellation ?? nextConstellation()
+            const shape = preview.constellation ?? pickers.constellation(skyDay)
             const {width, height} = canvas
             const span = Math.min(width, height)
             const narrow = width < 820
@@ -479,11 +485,23 @@ export function CloudEffect() {
                 return
             }
 
+            // Sky resets on a minute boundary, including when a paused tab returns on another day.
+            const minute = Math.floor(Date.now() / 60_000)
+            if (minute !== checkedMinute) {
+                checkedMinute = minute
+                const previousDay = skyDay
+                skyDay = getCurrentSkyDay()
+                if (visit && previousDay !== skyDay) {
+                    resetVisits()
+                    return
+                }
+            }
+
             if (!visit) {
                 if (nightSky) {
                     visit = spawnConstellation()
                 } else {
-                    visit = planFlight(preview.flight ?? nextVisitor(), clouds, visitAt, canvas.width, canvas.height)
+                    visit = planFlight(preview.flight ?? pickers.visitor(skyDay), clouds, visitAt, canvas.width, canvas.height)
                 }
             }
 
