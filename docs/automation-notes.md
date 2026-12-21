@@ -1,5 +1,12 @@
 # Automation notes
 
+## 2026-12-21 (09:44 re-check)
+
+- Game build 26935361 matches public Steam; all 228 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete; no locked installation was needed. Verified 249 unique quest IDs, 228 unique game links, exact JSON mirrors and all local image references.
+- SkyHelper now supplies all four current quests and both candle groups. Refreshed Bearhug Hermit, hugging, Hermit Valley wandering-lights and Hermit Valley rainbow images and thumbnails in both JSON mirrors, pruning eight replaced files. Existing aliases resolve all four titles; wording, IDs and videos are unchanged. No video attachments, uploads or UploadThing issues. All quest and candle dates are current despite yesterday's top-level last_updated field, so no re-check is required.
+- calendar verified current. Re-fetched all 317 upstream event, season, spirit, model and schedule sources at unchanged commit bc238bdefe07fb56f3509621c302ed2bb3c1a73f and checked the absent 2027 event index. Feast still runs 18 December–7 January and Pearl ends 31 December, with exclusive source ends confirmed. Re-fetched all eight official source posts, the news index and its latest Dear Van Gogh retrospective. No extensions, upcoming returning groups or identity for the 31 December–3 January travelling-spirit window are announced. Calendar unchanged.
+- Typecheck, lint, duplication and dead-code checks passed; all 164 tests passed with at most four workers. The existing navigation lint warning remains. Local browser confirms all four source quests in order, Bearhug search and its YouTube dialog, and the loaded current Valley seasonal candle image. Pearl shows its emblem and 10 days left; no browser runtime errors. Blocked requests for unpublished thumbnails before the push to avoid caching missing files. Seasonal artwork and production verification follow publication.
+
 ## 2026-12-21 (09:10 first run)
 
 - Game build 26935361 matches public Steam; all 228 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete; no locked installation was needed. Verified 249 unique quest IDs, 228 unique game links, exact JSON mirrors and all local image references. Image pruning found nothing to remove.

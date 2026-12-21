@@ -977,7 +977,7 @@ export const questsData = [
         "questName": "Relive Bearhug Hermit's memory from Valley of Triumph",
         "gameQuestId": "world_quest_sunset_village_bearhug",
         "iconUrl": "aac3e002-0f8a-46ed-84d2-4ac767559372.webp",
-        "visualGuideUrl": "skyhelper-1560918736108523591.webp",
+        "visualGuideUrl": "skyhelper-2026-12-21-1.webp",
         "videoGuideUrl": "https://youtu.be/98WLZSrH9fY",
         "id": 98
     },
@@ -1515,7 +1515,7 @@ export const questsData = [
         "questName": "Hug a friend",
         "gameQuestId": "hug_someone",
         "iconUrl": "c916462a-d4a8-4242-84bb-c004735d5b6f.webp",
-        "visualGuideUrl": "skyhelper-1574700215817076825.webp",
+        "visualGuideUrl": "skyhelper-2026-12-21-2.webp",
         "videoGuideUrl": null,
         "id": 152
     },
@@ -1801,7 +1801,7 @@ export const questsData = [
         "questName": "Admire the rainbow in Hermit Valley for a short while",
         "gameQuestId": "rainbow_rainbow_sunset_01",
         "iconUrl": "c916462a-d4a8-4242-84bb-c004735d5b6f.webp",
-        "visualGuideUrl": "skyhelper-1564538281591312585.webp",
+        "visualGuideUrl": "skyhelper-2026-12-21-4.webp",
         "videoGuideUrl": null,
         "id": 196
     },
@@ -2070,7 +2070,7 @@ export const questsData = [
         "questName": "Catch the wandering lights atop Hermit Valley",
         "gameQuestId": "lightseeker3_sunset_yetipark",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "skyhelper-1564538421731532830.webp",
+        "visualGuideUrl": "skyhelper-2026-12-21-3.webp",
         "videoGuideUrl": "https://youtu.be/IuVIz1F8RU8",
         "id": 225
     },
