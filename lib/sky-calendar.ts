@@ -1,4 +1,4 @@
-import {SkyCalendarEntry, SkyCalendarEntryKind} from "@/data/skyEvents";
+import type {SkyCalendarEntry, SkyCalendarEntryKind} from "../data/skyEvents";
 import {
     compareSkyDays,
     differenceInSkyDays,
@@ -63,8 +63,8 @@ const trackDefinitions: readonly SkyCalendarTrackDefinition[] = [
     {kind: "season", entryKinds: ["season"], upcomingLimit: 1},
 ];
 
-function getEntryDuration(entry: {startDay: SkyDay; endDay: SkyDay}): number {
-    return differenceInSkyDays(entry.startDay, entry.endDay);
+export function getEntryDuration(entry: {startDay: SkyDay; endDay: SkyDay}): number {
+    return differenceInSkyDays(entry.startDay, entry.endDay) + 1;
 }
 
 function compareWindowsByStart(
@@ -214,7 +214,7 @@ export function getWeekSegments(
 export function getEntryProgress(entry: SkyCalendarEntry, today: SkyDay): SkyCalendarEntryProgress {
     return {
         dayNumber: differenceInSkyDays(entry.startDay, today) + 1,
-        totalDays: differenceInSkyDays(entry.startDay, entry.endDay) + 1,
+        totalDays: getEntryDuration(entry),
         daysRemaining: differenceInSkyDays(today, entry.endDay),
     };
 }

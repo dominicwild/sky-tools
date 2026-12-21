@@ -38,7 +38,7 @@ function createEntry({id, kind, startDay, endDay}: EntryWindow): SkyCalendarEntr
     };
 
     if (kind === "event") {
-        return {...entry, kind, palette: "amber"};
+        return {...entry, kind, category: "festival", palette: "amber"};
     }
 
     if (kind === "season") {

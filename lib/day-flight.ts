@@ -1,4 +1,9 @@
-export const dayVisitors = [
+export interface DayVisitor {
+    name: string
+    draw: (ctx: CanvasRenderingContext2D, t: number, phase: number) => void
+}
+
+export const dayVisitors: readonly DayVisitor[] = [
     {name: "manta", draw: drawManta},
     {name: "butterflies", draw: drawButterflies},
     {name: "jellyfish", draw: drawJellyfish},
@@ -6,9 +11,7 @@ export const dayVisitors = [
     {name: "koi", draw: drawKoiPair},
     {name: "boat", draw: drawPaperBoat},
     {name: "crab", draw: drawCrab},
-] as const
-
-export type DayVisitor = (typeof dayVisitors)[number]
+]
 
 export interface DayFlight {
     visitor: DayVisitor

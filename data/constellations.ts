@@ -1,5 +1,3 @@
-import {createSkyRotation, pick} from "../lib/sky-rotation"
-
 export interface Constellation {
     points: readonly (readonly [x: number, y: number, bright?: true])[]
     paths: readonly (readonly [number, number, ...number[]])[]
@@ -284,9 +282,9 @@ const paw: Constellation = {
     scaleMax: 130,
 }
 
-type Family = Readonly<Record<string, Constellation>>
+export type ConstellationFamily = Readonly<Record<string, Constellation>>
 
-export const constellationFamilies: readonly Family[] = [
+export const constellationFamilies: readonly ConstellationFamily[] = [
     {crab, "crab-detailed": crabDetailed, "crab-rock": crabRock, "crab-proper": crabProper},
     {manta, "manta-detailed": mantaDetailed},
     {boat},
@@ -297,8 +295,3 @@ export const constellationFamilies: readonly Family[] = [
     {lantern},
     {paw},
 ]
-
-export function createConstellationPicker() {
-    const nextFamily = createSkyRotation(constellationFamilies)
-    return () => pick(Object.values(nextFamily()))
-}

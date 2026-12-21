@@ -1,4 +1,4 @@
-import {SkyDay} from "@/lib/sky-day";
+import type {SkyDay} from "../lib/sky-day";
 
 export type SkyCalendarEntryKind = "event" | "season" | "travelling-spirit" | "returning-spirits";
 
@@ -24,7 +24,7 @@ type SkyCalendarEntryCommon = {
 };
 
 export type SkyCalendarEntry =
-    | (SkyCalendarEntryCommon & {kind: "event"; palette: SkyEventPalette})
+    | (SkyCalendarEntryCommon & {kind: "event"; category: "festival" | "bonus"; palette: SkyEventPalette})
     | (SkyCalendarEntryCommon & {kind: "season"; icon: SkyCalendarImage})
     | (SkyCalendarEntryCommon & {kind: "travelling-spirit" | "returning-spirits"});
 
@@ -51,6 +51,7 @@ export const skyCalendarEntries: SkyCalendarEntry[] = [
     {
         id: "radiance-event-2026-06",
         kind: "event",
+        category: "bonus",
         title: "Radiance Event",
         description: "The Radiance Event is a short bonus event where plants that produce coloured dye do so more often and in every realm. It does not add cosmetics of its own, but makes it quicker to collect dye for recolouring outfits.",
         startDay: "2026-06-19",
@@ -65,6 +66,7 @@ export const skyCalendarEntries: SkyCalendarEntry[] = [
     {
         id: "double-seasonal-light-treasure-candles-2026-06",
         kind: "event",
+        category: "bonus",
         title: "2x Seasonal Light, Treasure Candles",
         description: "This is a temporary boost rather than a full event. The realms and the day’s featured realm contain twice the usual Treasure Candles and Seasonal Candle Bunches. Players can find eight of each instead of four, helping them catch up on light and seasonal currency.",
         startDay: "2026-06-19",
@@ -105,6 +107,7 @@ export const skyCalendarEntries: SkyCalendarEntry[] = [
     {
         id: "sky-anniversary-2026",
         kind: "event",
+        category: "festival",
         title: "Sky Anniversary",
         description: "Sky Anniversary marks the game’s launch with rotating daily activities. Players can visit the in-game Office to meet thatgamecompany staff avatars and take part in the Sky Creator Awards. Sharing photos of an Office visit on social media can earn a limited item.",
         startDay: "2026-07-03",
@@ -159,6 +162,7 @@ export const skyCalendarEntries: SkyCalendarEntry[] = [
     {
         id: "days-of-sunlight-2026",
         kind: "event",
+        category: "festival",
         title: "Days of Sunlight",
         description: "Days of Sunlight is Sky’s annual summer event. Spirits from the Season of Assembly gather at a sunny lakeside area for water-themed activities, including surfing, fishing for light and helping baby jellyfish. It brings summer-themed cosmetics and shop items.",
         startDay: "2026-07-31",
@@ -173,6 +177,7 @@ export const skyCalendarEntries: SkyCalendarEntry[] = [
     {
         id: "radiance-event-2026-08",
         kind: "event",
+        category: "bonus",
         title: "Radiance Event",
         description: "The Radiance Event is a short bonus event where white and magenta coloured light appear more often. It makes it quicker to collect dye for recolouring outfits, but does not add cosmetics of its own.",
         startDay: "2026-08-14",
@@ -200,6 +205,7 @@ export const skyCalendarEntries: SkyCalendarEntry[] = [
     {
         id: "summer-camping-2026",
         kind: "event",
+        category: "festival",
         title: "Summer Camping Event",
         description: "The Summer Camping Event lets players create and share campsites, relax around a bonfire and enjoy the scenery. It is a limited event that takes place after Days of Sunlight, with its own activities and atmosphere.",
         startDay: "2026-08-28",
@@ -253,6 +259,7 @@ export const skyCalendarEntries: SkyCalendarEntry[] = [
     {
         id: "double-seasonal-candles-treasure-candles-2026-09",
         kind: "event",
+        category: "bonus",
         title: "2x Seasonal Candles & Treasure Candles",
         description: "This limited bonus doubles the Seasonal Candle Bunches and Treasure Candles available each day. Players can collect eight of each instead of four, making it easier to earn seasonal currency and regular candle wax.",
         startDay: "2026-09-11",
@@ -267,6 +274,7 @@ export const skyCalendarEntries: SkyCalendarEntry[] = [
     {
         id: "days-of-moonlight-2026",
         kind: "event",
+        category: "festival",
         title: "Days of Moonlight",
         description: "Days of Moonlight is a limited celebration at Crescent Oasis in the Kingdom of the Nine-Colored Deer. Players can help spirits to unlock event stickers, create murals and enjoy mooncakes with friends. It also brings a small set of event activities and cosmetics for the duration.",
         startDay: "2026-09-19",
@@ -307,6 +315,7 @@ export const skyCalendarEntries: SkyCalendarEntry[] = [
     {
         id: "radiance-event-2026-10",
         kind: "event",
+        category: "bonus",
         title: "Radiance Event",
         description: "The Radiance Event is a short bonus event where black and red coloured light appears more often. The Dye Exchange Shop also has more stock, so players can gather and spend dye more easily.",
         startDay: "2026-10-02",
@@ -335,6 +344,7 @@ export const skyCalendarEntries: SkyCalendarEntry[] = [
     {
         id: "days-of-mischief-2026",
         kind: "event",
+        category: "festival",
         title: "Days of Mischief",
         description: "Days of Mischief brings seasonal Halloween activities, games and cosmetics to the Cackling Crab. Players can meet the visiting characters, race brooms and join the event’s returning activities for a limited time.",
         startDay: "2026-10-23",
@@ -401,6 +411,7 @@ export const skyCalendarEntries: SkyCalendarEntry[] = [
     {
         id: "double-hearts-2026-11",
         kind: "event",
+        category: "bonus",
         title: "Double Hearts",
         description: "Hearts gifted through the Friendship Menu or Constellation Menu are doubled during this event. Heart fragments received from lighting friends in the Constellation are doubled too. It is a chance to build up hearts for cosmetics and expressions.",
         startDay: "2026-11-13",
@@ -428,6 +439,7 @@ export const skyCalendarEntries: SkyCalendarEntry[] = [
     {
         id: "days-of-style-2026",
         kind: "event",
+        category: "festival",
         title: "Days of Style",
         description: "Days of Style is a limited event where players show off outfits on a runway. Use expressions to add personality to a show, or record a Shared Memory Duet to share your styling with others.",
         startDay: "2026-11-27",
@@ -442,6 +454,7 @@ export const skyCalendarEntries: SkyCalendarEntry[] = [
     {
         id: "days-of-giving-2026",
         kind: "event",
+        category: "bonus",
         title: "Days of Giving",
         description: "Hearts sent through the Friendship Menu or Constellation Menu and heart fragments from lighting friends are doubled. Players can also collect twice the usual Seasonal Candle clusters and Treasure Candles during this event.",
         startDay: "2026-12-04",
@@ -456,6 +469,7 @@ export const skyCalendarEntries: SkyCalendarEntry[] = [
     {
         id: "radiance-event-2026-12",
         kind: "event",
+        category: "bonus",
         title: "Radiance Event",
         description: "White and green coloured light appear more often during this event. Players can collect more dye for recolouring outfits.",
         startDay: "2026-12-04",
@@ -470,6 +484,7 @@ export const skyCalendarEntries: SkyCalendarEntry[] = [
     {
         id: "days-of-feast-2026",
         kind: "event",
+        category: "festival",
         title: "Days of Feast",
         description: "A winter market near the Village of Dreams brings snowy games, stalls and a Present Wall with extra prizes. Players can enjoy hot cocoa, gingerbread, snowball fights and snowboarding. New Year fireworks run hourly at Home and Aviary Village from 2am PST on 31 December to 4am PST on 1 January.",
         startDay: "2026-12-18",
