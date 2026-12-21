@@ -1,5 +1,13 @@
 # Automation notes
 
+## 2026-12-21 (09:10 first run)
+
+- Game build 26935361 matches public Steam; all 228 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete; no locked installation was needed. Verified 249 unique quest IDs, 228 unique game links, exact JSON mirrors and all local image references. Image pruning found nothing to remove.
+- SkyHelper still supplies 20 December quests and both candle guides. No quest data, media or alias changes were needed; yesterday's source quests and candle guides remain excluded from today's display. The dated alternative guide names only Catch the wandering lights atop Hermit Valley, which already matches locally; its other three slots are blank. No uploads were needed and no UploadThing issue occurred. Request a 30-minute re-check for today's SkyHelper quests and candle guides.
+- calendar verified current. Refreshed all 317 upstream event, season, spirit, model and schedule sources at bc238bdefe07fb56f3509621c302ed2bb3c1a73f and checked the absent 2027 event index. Feast still runs 18 December–7 January and Pearl ends 31 December, with exclusive source ends confirmed. Re-fetched all eight official source posts, the news index and the latest Dear Van Gogh retrospective. No extensions, upcoming returning groups or identity for the 31 December–3 January travelling-spirit window are announced. Calendar unchanged.
+- Seasonal artwork: ran seasonalSkies once after the calendar check; it reported “No seasonal artwork due.” No artists were launched and no artwork was changed or published.
+- Typecheck, lint, duplication and dead-code checks passed; all 164 tests passed with at most four workers. The existing navigation lint warning remains. Local browser verified Hermit Valley search, its YouTube video dialog and loaded full-size visual guide. Production deployment of 6bfe245 is successful; live quest and candle display correctly excludes the stale API response and shows three user-ticked quests. The December calendar, Pearl emblem, 10-day countdown and both homepage themes render without browser runtime errors. Review screenshots are kept outside the repository. The temporary development server and task-owned browsers are stopped before finishing; pre-existing local files are excluded from the commit.
+
 ## 2026-12-20
 
 - Game build 26935361 matches public Steam; all 228 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed.
