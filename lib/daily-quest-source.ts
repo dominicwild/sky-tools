@@ -241,7 +241,7 @@ export function createSkyHelperQuestMatchResponse(
     const quests: SkyHelperQuestMatch[] = [];
     const matchedByLocalQuestId = new Map<number, MatchedSkyHelperQuest>();
 
-    for (const quest of mergeSkyHelperQuestMedia(skyHelperResponse.quests)) {
+    for (const quest of mergeSkyHelperQuestMedia(skyHelperResponse.quests, skyHelperResponse.sourceDate)) {
         const localQuestId = getLocalQuestId(quest.title);
 
         if (localQuestId === null) {
@@ -413,13 +413,14 @@ function getSkyHelperDisplayQuests(response: SkyHelperQuestMatchResponse, localQ
     });
 }
 
-function mergeSkyHelperQuestMedia(apiQuests: SkyHelperQuest[]) {
+function mergeSkyHelperQuestMedia(apiQuests: SkyHelperQuest[], sourceDate: string) {
     const mergedQuests = new Map<string, MergedSkyHelperQuest>();
 
     for (const quest of apiQuests) {
         const title = removeVideoGuideSuffix(quest.title);
         if (
-            isGenericDailyQuestGuideTitle(title)
+            !isCurrentGuideGroup(quest, sourceDate)
+            || isGenericDailyQuestGuideTitle(title)
             || isSkyHelperTitleError(title)
             || isSkyHelperCandleGuideTitle(title)
         ) {

@@ -145,6 +145,33 @@ describe("getSkyHelperQuestDisplayData", () => {
         expect(fetchMock.mock.calls.some(([url]) => String(url).includes("thatskyapplication"))).toBe(true);
     });
 
+    it("fills today's slots from thatskyapplication when SkyHelper still lists yesterday's quests", async () => {
+        const todayIso = getTodayIso();
+        const yesterdayIso = new Date(new Date(todayIso).getTime() - 24 * 60 * 60 * 1000).toISOString();
+        const mixedDatePayload = {
+            quests: [
+                {title: "Meet up with Hide'n'Seek Pioneer in Boneyard - Seek out Apologetic Lumberjack", date: yesterdayIso, images: []},
+                {title: "Call to 5 different players", date: yesterdayIso, images: []},
+                {title: "Hold the hand of a friend", date: yesterdayIso, images: []},
+                {title: "Light 20 candles", date: todayIso, images: []},
+            ],
+        };
+        globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => (
+            String(input).includes("api.skyhelper.xyz")
+                ? new Response(JSON.stringify(mixedDatePayload), {status: 200})
+                : new Response(createThatSkyMarkdown(), {status: 200})
+        )) as typeof fetch;
+
+        const result = await getSkyHelperQuestDisplayData();
+
+        expect(result.quests.map((quest) => quest.questName)).toEqual([
+            "Light 20 candles",
+            "Forge a candle",
+            "Bow at a player",
+            "Wave to a friend",
+        ]);
+    });
+
     it("falls back to thatskyapplication when SkyHelper returns a malformed 200 body", async () => {
         const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
             if (String(input).includes("api.skyhelper.xyz")) {
