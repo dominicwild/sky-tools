@@ -20,10 +20,26 @@ import {
 } from "@/lib/daily-quest-source";
 import {createLocalQuestTitleIndex, getMatchingLocalQuestId} from "@/server/quest-title-matching";
 
-const client = new Redis(`rediss://default:${process.env.REDIS_TOKEN}@${process.env.REDIS_URL}:6379`);
+let redisClient: Redis | null = null;
+
+function getRedisClient(): Redis {
+    if (!redisClient) {
+        redisClient = new Redis(`rediss://default:${process.env.REDIS_TOKEN}@${process.env.REDIS_URL}:6379`, {
+            connectTimeout: 2000,
+            maxRetriesPerRequest: 1,
+        });
+        if (typeof redisClient.on === "function") {
+            redisClient.on("error", (error) => {
+                console.error("Redis client error:", error.message);
+            });
+        }
+    }
+    return redisClient;
+}
 
 const SKY_HELPER_QUESTS_URL = "https://api.skyhelper.xyz/update/quests";
 const THAT_SKY_DAILY_GUIDES_URL = "https://r.jina.ai/http://https://thatskyapplication.com/daily-guides";
+const UPSTREAM_FETCH_TIMEOUT_MS = 5000;
 const SKY_HELPER_CACHE_TTL_SECONDS = 60 * 5;
 const SKY_HELPER_MATCH_CACHE_VERSION = "v92";
 const MAX_QUEST_FIELDS_PER_DAY = 50;
@@ -61,7 +77,10 @@ async function getSkyHelperQuestMatchResponse() {
     }
 
     try {
-        const response = await fetch(SKY_HELPER_QUESTS_URL, {cache: "no-store"});
+        const response = await fetch(SKY_HELPER_QUESTS_URL, {
+            cache: "no-store",
+            signal: AbortSignal.timeout(UPSTREAM_FETCH_TIMEOUT_MS),
+        });
 
         if (response.ok) {
             const responseText = await response.text();
@@ -88,7 +107,7 @@ async function getSkyHelperQuestMatchResponse() {
 
 async function readCachedQuestMatchResponse(key: string): Promise<string | null> {
     try {
-        return await client.get(key);
+        return await getRedisClient().get(key);
     } catch (error) {
         console.error(`Failed to read cached quests for ${key}:`, error);
         return null;
@@ -97,7 +116,7 @@ async function readCachedQuestMatchResponse(key: string): Promise<string | null>
 
 async function readUserQuestCounts(skyDateKey: string): Promise<Record<string, string>> {
     try {
-        return await client.hgetall(skyDateKey);
+        return await getRedisClient().hgetall(skyDateKey);
     } catch (error) {
         console.error(`Failed to read user quest counts for ${skyDateKey}:`, error);
         return {};
@@ -106,7 +125,7 @@ async function readUserQuestCounts(skyDateKey: string): Promise<Record<string, s
 
 async function writeCachedQuestMatchResponse(key: string, response: SkyHelperQuestMatchResponse): Promise<void> {
     try {
-        await client.set(key, JSON.stringify(response), "EX", SKY_HELPER_CACHE_TTL_SECONDS);
+        await getRedisClient().set(key, JSON.stringify(response), "EX", SKY_HELPER_CACHE_TTL_SECONDS);
     } catch (error) {
         console.error(`Failed to cache quests for ${key}:`, error);
     }
@@ -143,7 +162,10 @@ function parseSkyHelperQuestMatchResponse(responseText: string): SkyHelperQuestM
 
 async function getThatSkyDailyGuidesQuestMatchResponse(currentSkyDate: string) {
     try {
-        const response = await fetch(THAT_SKY_DAILY_GUIDES_URL, {cache: "no-store"});
+        const response = await fetch(THAT_SKY_DAILY_GUIDES_URL, {
+            cache: "no-store",
+            signal: AbortSignal.timeout(UPSTREAM_FETCH_TIMEOUT_MS),
+        });
 
         if (!response.ok) {
             return null;
@@ -171,6 +193,8 @@ export async function incrementQuest(id: number) {
     if (!validQuestIds.has(id)) {
         return;
     }
+
+    const client = getRedisClient();
 
     const key = getSkyDate();
     const field = String(id);
