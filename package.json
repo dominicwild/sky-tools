@@ -5,7 +5,7 @@
   "scripts": {
     "decision-id": "node scripts/work-id.mts --decision 4",
     "dev": "next dev --turbopack",
-    "build": "next build --webpack",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint . && npm run friction:check",
     "test": "vitest",
