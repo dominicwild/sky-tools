@@ -1,12 +1,14 @@
 "use client";
 
 import {useState} from "react";
+import dynamic from "next/dynamic";
 import CalendarMonthGrid from "@/components/CalendarMonthGrid";
 import CalendarTracks from "@/components/CalendarTracks";
-import CalendarEventDialog from "@/components/CalendarEventDialog";
 import type {SkyCalendarTrack, SkyCalendarWeek, SkyCalendarWeekSegment} from "@/lib/sky-calendar";
 import type {SkyDay} from "@/lib/sky-day";
 import type {SkyCalendarEntry} from "@/data/skyEvents";
+
+const CalendarEventDialog = dynamic(() => import("@/components/CalendarEventDialog"), {ssr: false});
 
 interface CalendarViewProps {
     today: SkyDay;
@@ -42,12 +44,14 @@ export default function CalendarView({today, weeks, weekSegments, tracks, hasEnt
                 </aside>
             </div>
 
-            <CalendarEventDialog
-                entry={selectedEntry}
-                today={today}
-                openingElement={openingElement}
-                onClose={() => setSelectedEntry(null)}
-            />
+            {selectedEntry !== null && (
+                <CalendarEventDialog
+                    entry={selectedEntry}
+                    today={today}
+                    openingElement={openingElement}
+                    onClose={() => setSelectedEntry(null)}
+                />
+            )}
         </>
     );
 }

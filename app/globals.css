@@ -12,6 +12,27 @@
     }
 }
 
+@keyframes loading-dot-bounce {
+    0%, 100% {
+        transform: translateY(-4px) scale(0.8);
+        opacity: 0.5;
+    }
+    50% {
+        transform: translateY(4px) scale(1.2);
+        opacity: 1;
+    }
+}
+
+.loading-dot {
+    animation: loading-dot-bounce 1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loading-dot {
+        animation: today-sparkle 1s ease-in-out infinite;
+    }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -158,6 +179,9 @@
   content: "";
   position: absolute;
   inset: -5%;
+}
+
+.dark .sky-gradient-night::before {
   background: url("/skies/stardust.webp") center / cover no-repeat;
 }
 

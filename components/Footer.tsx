@@ -30,9 +30,13 @@ const Footer = () => {
                             Links
                             </span>
                             <img
-                                className={"inline h-[1em] ml-1"}
+                                className={"inline h-[1em] w-auto ml-1"}
                                 src={"/light.webp"}
                                 alt={"light"}
+                                width={20}
+                                height={20}
+                                loading="lazy"
+                                decoding="async"
                             />
                         </div>
                         <div className={"h-[0.1rem] bg-blue-200/40 rounded-full mb-1"}/>
@@ -60,9 +64,13 @@ const Footer = () => {
                             Other Tools
                         </span>
                         <img
-                            className={"inline h-[1em] ml-2"}
+                            className={"inline h-[1em] w-auto ml-2"}
                             src={"/oreo-fist-bump-min.webp"}
                             alt={"happy crab"}
+                            width={20}
+                            height={20}
+                            loading="lazy"
+                            decoding="async"
                         />
                     </div>
                     <div className={"h-[0.1rem] bg-blue-200/40 rounded-full mb-1"}/>
@@ -88,9 +96,13 @@ const Footer = () => {
                             Credits
                         </span>
                         <img
-                            className={"inline h-[1em] ml-2"}
+                            className={"inline h-[1em] w-auto ml-2"}
                             src={"/crab-hap.webp"}
                             alt={"happy crab"}
+                            width={20}
+                            height={20}
+                            loading="lazy"
+                            decoding="async"
                         />
                     </div>
                     <div className={"h-[0.1rem] bg-blue-200/40 rounded-full mb-1"}/>

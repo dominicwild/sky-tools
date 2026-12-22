@@ -211,7 +211,7 @@ export function getWeekSegments(
     return weeks.flatMap((week, weekIndex) => entries.flatMap((entry) => getWeekSegment(entry, week, weekIndex)));
 }
 
-export function getEntryProgress(entry: SkyCalendarEntry, today: SkyDay): SkyCalendarEntryProgress {
+export function getEntryProgress(entry: {startDay: SkyDay; endDay: SkyDay}, today: SkyDay): SkyCalendarEntryProgress {
     return {
         dayNumber: differenceInSkyDays(entry.startDay, today) + 1,
         totalDays: getEntryDuration(entry),
@@ -219,7 +219,7 @@ export function getEntryProgress(entry: SkyCalendarEntry, today: SkyDay): SkyCal
     };
 }
 
-export function getEntryTiming(entry: SkyCalendarEntry, today: SkyDay): SkyCalendarEntryTiming {
+export function getEntryTiming(entry: {startDay: SkyDay; endDay: SkyDay}, today: SkyDay): SkyCalendarEntryTiming {
     if (compareSkyDays(entry.startDay, today) > 0) {
         return {state: "upcoming", daysUntil: differenceInSkyDays(today, entry.startDay)};
     }

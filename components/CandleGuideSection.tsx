@@ -109,6 +109,8 @@ function CandleGuideCard({
                         <img
                             src={getImageUrl(guide.visualGuideUrl)}
                             alt={`${getAccessibleGuideName(guide)} guide`}
+                            loading="lazy"
+                            decoding="async"
                             className="h-full w-full rounded-md object-contain"
                             onError={(e) => {
                                 ;(e.target as HTMLImageElement).src = "/oh-no.png"
