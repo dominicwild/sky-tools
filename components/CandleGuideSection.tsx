@@ -1,5 +1,6 @@
 "use client"
 
+import {useEffect, useRef, useState} from "react";
 import {Flame, Maximize, Sparkles, Video} from "lucide-react";
 import {Badge} from "@/components/ui/badge";
 import {Button} from "@/components/ui/button";
@@ -69,6 +70,7 @@ function CandleGuideCard({
 }>) {
     const guideMedia = toGuideMedia(guide);
     const label = candleGuideLabels[guide.kind];
+    const [guideRef, isNearViewport] = useIsNearViewport<HTMLButtonElement>();
 
     return (
         <Card className="h-full overflow-hidden rounded-lg border border-white/15 bg-sky-950/60 text-white shadow-lg backdrop-blur-md">
@@ -101,19 +103,22 @@ function CandleGuideCard({
 
                 {guide.visualGuideUrl ? (
                     <button
+                        ref={guideRef}
                         type="button"
                         className="group relative flex h-56 w-full flex-1 cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-sky-900/80 p-2"
                         onClick={() => onOpenVisualGuide(guideMedia)}
                         aria-label={`Open ${getAccessibleGuideName(guide)} guide`}
                     >
-                        <img
-                            src={getImageUrl(guide.visualGuideUrl)}
-                            alt={`${getAccessibleGuideName(guide)} guide`}
-                            className="h-full w-full rounded-md object-contain"
-                            onError={(e) => {
-                                ;(e.target as HTMLImageElement).src = "/oh-no.png"
-                            }}
-                        />
+                        {isNearViewport && (
+                            <img
+                                src={getImageUrl(guide.visualGuideUrl)}
+                                alt={`${getAccessibleGuideName(guide)} guide`}
+                                className="h-full w-full rounded-md object-contain"
+                                onError={(e) => {
+                                    ;(e.target as HTMLImageElement).src = "/oh-no.png"
+                                }}
+                            />
+                        )}
                         <span className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/0 transition-all group-hover:bg-black/40">
                             <Maximize className="h-7 w-7 text-white opacity-0 transition-opacity group-hover:opacity-100"/>
                         </span>
@@ -126,6 +131,34 @@ function CandleGuideCard({
             </CardContent>
         </Card>
     );
+}
+
+/**
+ * Candle guides are full-size photos of about half a megabyte each, below every quest card.
+ * Native lazy loading starts over 1,000 pixels early, which here means always.
+ */
+function useIsNearViewport<T extends Element>() {
+    const ref = useRef<T>(null);
+    const [isNear, setIsNear] = useState(false);
+
+    useEffect(() => {
+        const element = ref.current;
+        if (!element) {
+            return;
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+                setIsNear(true);
+                observer.disconnect();
+            }
+        }, {rootMargin: "400px 0px"});
+        observer.observe(element);
+
+        return () => observer.disconnect();
+    }, []);
+
+    return [ref, isNear] as const;
 }
 
 function getAccessibleGuideName(guide: CandleGuide) {
