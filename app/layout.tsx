@@ -1,5 +1,7 @@
 import type {Metadata} from "next";
+import {preconnect} from "react-dom";
 import "./globals.css";
+import {CloudEffect} from "@/components/CloudEffect";
 import Footer from "@/components/Footer";
 import {ThemeToggle} from "@/components/ThemeToggle";
 import {VisitTracker} from "@/components/visit-tracker";
@@ -51,6 +53,7 @@ export default function RootLayout({
                                    }: Readonly<{
     children: React.ReactNode;
 }>) {
+    preconnect("https://cdn.jsdelivr.net");
     const jsonLd = {
         "@context": "https://schema.org",
         "@type": "WebApplication",
@@ -84,6 +87,10 @@ export default function RootLayout({
             }}
         />
         <Analytics/>
+
+        <div className="fixed inset-0 pointer-events-none">
+            <CloudEffect/>
+        </div>
 
         <ThemeToggle/>
 

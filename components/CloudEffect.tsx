@@ -1,12 +1,8 @@
 "use client"
 
 import {useEffect, useRef, useState} from "react"
-import {type Constellation, constellationFamilies} from "@/data/constellations"
-import {seasonalSkies} from "@/data/seasonal-skies"
-import {skyCalendarEntries} from "@/data/skyEvents"
-import {type DayFlight, type DayVisitor, dayVisitors, drawDayFlight, FLIGHT_SECONDS} from "@/lib/day-flight"
+import type {Constellation, DayFlight, DayVisitor} from "@/lib/sky-visits"
 import {createSkyMotion, starTravel} from "@/lib/sky-motion"
-import {createSkyPickers} from "@/lib/sky-rotation"
 import {getCurrentSkyDay} from "@/lib/sky-day"
 import {useIsDark} from "@/lib/theme"
 
@@ -44,11 +40,16 @@ interface ActiveConstellation {
     scale: number
 }
 
+type SkyVisitsModule = typeof import("@/lib/sky-visits")
+type SkyVisitRuntime = ReturnType<SkyVisitsModule["createSkyVisitRuntime"]>
+
 const THEME_FADE_MS = 1100
 
 const CONSTELLATION_SECONDS = 31
 const CONSTELLATION_PEAK_ALPHA = 0.5
 const CONSTELLATION_LINE_ALPHA = 0.7
+const CLOUD_SPRITE_SCALE = 0.5
+const VISIT_PRELOAD_LEAD_SECONDS = 4
 
 function randRange(min: number, max: number): number {
     return min + Math.random() * (max - min)
@@ -70,20 +71,23 @@ function get2dContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 function createCloudSprite(radius: number, blur: number, opacity: number, rgb: string) {
     const padding = Math.ceil(3 * blur) + 2
     const half = Math.ceil(radius) + padding
-    const size = 2 * half
+    const scaledRadius = radius * CLOUD_SPRITE_SCALE
+    const scaledBlur = blur * CLOUD_SPRITE_SCALE
+    const scaledHalf = Math.ceil(half * CLOUD_SPRITE_SCALE)
+    const scaledSize = 2 * scaledHalf
     const canvas = document.createElement("canvas")
 
-    canvas.width = size
-    canvas.height = size
+    canvas.width = scaledSize
+    canvas.height = scaledSize
 
     const ctx = get2dContext(canvas)
 
     // Draw only the blurred shadow. WebKit ignores canvas filters, and shadowBlur uses twice the blur radius.
     ctx.shadowColor = `rgba(${rgb}, ${opacity})`
-    ctx.shadowBlur = 2 * blur
-    ctx.shadowOffsetX = size
+    ctx.shadowBlur = 2 * scaledBlur
+    ctx.shadowOffsetX = scaledSize
     ctx.beginPath()
-    ctx.arc(-half, half, radius, 0, Math.PI * 2)
+    ctx.arc(-scaledHalf, scaledHalf, scaledRadius, 0, Math.PI * 2)
     ctx.fill()
 
     return {canvas, half, radius, opacity}
@@ -161,21 +165,12 @@ function createSparkleStarSprite(radius: number): Sprite {
     return {canvas, half}
 }
 
-function readSkyPreview(nextConstellation: () => Constellation): {constellation?: Constellation; flight?: DayVisitor} {
+function hasSkyPreviewParams(): boolean {
     if (process.env.NODE_ENV !== "development") {
-        return {}
+        return false
     }
-
     const params = new URLSearchParams(window.location.search)
-    const requested = params.get("constellation")
-    const families = [...constellationFamilies, ...seasonalSkies.flatMap(sky => sky.night)]
-    const shapes = new Map(families.flatMap(family => Object.entries(family)))
-    const visitors = [...dayVisitors, ...seasonalSkies.flatMap(sky => sky.day)]
-    const day = params.get("day")
-    return {
-        constellation: requested === null ? undefined : shapes.get(requested) ?? nextConstellation(),
-        flight: visitors.find(visitor => visitor.name === day),
-    }
+    return params.has("constellation") || params.has("day")
 }
 
 function breezeScale(width: number) {
@@ -212,9 +207,9 @@ function forEachCloudPosition(
     }
 }
 
-function planFlight(visitor: DayVisitor, clouds: Cloud[], seconds: number, width: number, height: number): DayFlight {
+function planFlight(visitor: DayVisitor, clouds: Cloud[], seconds: number, width: number, height: number, flightSeconds: number): DayFlight {
     const scale = Math.min(1, Math.max(0.65, width / 760))
-    const midpoint = seconds + FLIGHT_SECONDS / 2
+    const midpoint = seconds + flightSeconds / 2
     const edgeInset = 110
     const minInset = Math.min(edgeInset, width * 0.16)
     let bestScore = -Infinity
@@ -347,30 +342,70 @@ export function CloudEffect() {
             return
         }
 
-        const starSprites = bakeStarSprites()
+        let starSprites: StarSprites | null = null
+        let pointSprite: Sprite | null = null
+        let jointSprite: Sprite | null = null
+        let guideLoaded = false
         const guide = new Image()
         const clouds: Cloud[] = []
         const depthClouds: Cloud[] = []
         const stars: Star[] = []
-        const pointSprite = createRoundStarSprite(1.5)
-        const jointSprite = createRoundStarSprite(2.3)
         const startTime = performance.now()
         const motion = createSkyMotion(startTime, reducedMotion)
 
-        const pickers = createSkyPickers(skyCalendarEntries)
         let skyDay = getCurrentSkyDay()
         let checkedMinute = -1
-        const preview = readSkyPreview(() => pickers.constellation(skyDay))
         let nightSky = readDark()
         let visit: ActiveConstellation | DayFlight | undefined
         let visitAt: number | undefined
+        let visitModule: SkyVisitsModule | null = null
+        let visitRuntime: SkyVisitRuntime | null = null
+        let visitLoadStarted = false
+        let disposed = false
+        const previewRequested = hasSkyPreviewParams()
+
+        const ensureVisitRuntime = () => {
+            if (visitLoadStarted || reducedMotion) return
+            visitLoadStarted = true
+            void import("@/lib/sky-visits").then((mod) => {
+                if (disposed) return
+                visitModule = mod
+                visitRuntime = mod.createSkyVisitRuntime(skyDay)
+            })
+        }
+
+        if (previewRequested) {
+            ensureVisitRuntime()
+        }
 
         const resetVisits = () => {
             visit = undefined
             visitAt = undefined
         }
 
+        const ensureDaySprites = (width: number) => {
+            const scale = breezeScale(width)
+            resizeLayer(clouds, Math.floor(width / (20 * scale ** 2)), () => createBreezeCloud(width, scale))
+        }
+
+        const ensureNightSprites = (width: number) => {
+            if (starSprites === null) {
+                starSprites = bakeStarSprites()
+                pointSprite = createRoundStarSprite(1.5)
+                jointSprite = createRoundStarSprite(2.3)
+            }
+            if (!guideLoaded) {
+                guideLoaded = true
+                guide.src = "/skies/guide.svg"
+            }
+            const sprites = starSprites
+            resizeLayer(depthClouds, Math.min(Math.floor(width / 320), 5), createDepthCloud)
+            resizeLayer(stars, Math.min(Math.floor(width / 12), 180), () => createStar(sprites))
+        }
+
         let needsResize = true
+        let dayLayerWidth = -1
+        let nightLayerWidth = -1
         const resizeSky = () => {
             const width = window.innerWidth
             if (canvas.width !== width) {
@@ -378,11 +413,6 @@ export function CloudEffect() {
                 canvas.width = width
             }
             if (canvas.height !== window.innerHeight) canvas.height = window.innerHeight
-
-            const scale = breezeScale(width)
-            resizeLayer(clouds, Math.floor(width / (20 * scale ** 2)), () => createBreezeCloud(width, scale))
-            resizeLayer(depthClouds, Math.min(Math.floor(width / 320), 5), createDepthCloud)
-            resizeLayer(stars, Math.min(Math.floor(width / 12), 180), () => createStar(starSprites))
             needsResize = false
         }
 
@@ -396,8 +426,8 @@ export function CloudEffect() {
             }
         }
 
-        const spawnConstellation = (): ActiveConstellation => {
-            const shape = preview.constellation ?? pickers.constellation(skyDay)
+        const spawnConstellation = (runtime: SkyVisitRuntime): ActiveConstellation => {
+            const shape = runtime.preview.constellation ?? runtime.pickers.constellation(skyDay)
             const {width, height} = canvas
             const span = Math.min(width, height)
             const narrow = width < 820
@@ -440,6 +470,7 @@ export function CloudEffect() {
         }
 
         const drawConstellation = (active: ActiveConstellation, elapsed: number, visibility: number) => {
+            if (!pointSprite || !jointSprite) return
             const fade = visibility * CONSTELLATION_PEAK_ALPHA
             const {shape, originY, scale} = active
             const originX = active.originX + starTravel(elapsed)
@@ -473,12 +504,14 @@ export function CloudEffect() {
 
         const drawVisit = (seconds: number, sceneAlpha: number) => {
             if (reducedMotion || (!visit && sceneAlpha < 1)) return
-            const demo = nightSky ? preview.constellation : preview.flight
-            visitAt ??= seconds + (demo ? 0.8 : 30)
+            visitAt ??= seconds + (previewRequested ? 0.8 : 30)
             const elapsed = seconds - visitAt
-            if (elapsed < 0) return
+            if (elapsed < -VISIT_PRELOAD_LEAD_SECONDS) return
+            ensureVisitRuntime()
+            if (elapsed < 0 || !visitModule || !visitRuntime) return
 
-            const duration = nightSky ? CONSTELLATION_SECONDS : FLIGHT_SECONDS
+            const demo = nightSky ? visitRuntime.preview.constellation : visitRuntime.preview.flight
+            const duration = nightSky ? CONSTELLATION_SECONDS : visitModule.FLIGHT_SECONDS
             if (elapsed >= duration) {
                 visit = undefined
                 visitAt = seconds + (demo ? 4 : randRange(120, 240))
@@ -499,9 +532,16 @@ export function CloudEffect() {
 
             if (!visit) {
                 if (nightSky) {
-                    visit = spawnConstellation()
+                    visit = spawnConstellation(visitRuntime)
                 } else {
-                    visit = planFlight(preview.flight ?? pickers.visitor(skyDay), clouds, visitAt, canvas.width, canvas.height)
+                    visit = planFlight(
+                        visitRuntime.preview.flight ?? visitRuntime.pickers.visitor(skyDay),
+                        clouds,
+                        visitAt,
+                        canvas.width,
+                        canvas.height,
+                        visitModule.FLIGHT_SECONDS,
+                    )
                 }
             }
 
@@ -509,7 +549,7 @@ export function CloudEffect() {
             if ("shape" in visit) {
                 drawConstellation(visit, elapsed, visibility)
             } else {
-                drawDayFlight(ctx, visit, elapsed, visibility)
+                visitModule.drawDayFlight(ctx, visit, elapsed, visibility)
             }
         }
 
@@ -538,11 +578,19 @@ export function CloudEffect() {
             ctx.clearRect(0, 0, canvas.width, canvas.height)
 
             if (day > 0) {
+                if (dayLayerWidth !== canvas.width) {
+                    ensureDaySprites(canvas.width)
+                    dayLayerWidth = canvas.width
+                }
                 drawClouds(clouds, day, daySeconds, canvas.height)
                 if (!nightSky) drawVisit(daySeconds, day)
             }
 
             if (night > 0) {
+                if (nightLayerWidth !== canvas.width) {
+                    ensureNightSprites(canvas.width)
+                    nightLayerWidth = canvas.width
+                }
                 drawClouds(depthClouds, night, nightSeconds, canvas.height * 0.7)
                 drawStars(night, nightSeconds)
                 if (nightSky) drawVisit(nightSeconds, night)
@@ -551,17 +599,45 @@ export function CloudEffect() {
 
         let frame: number | undefined
 
-        const handleVisibilityChange = () => {
-            if (!document.hidden) motion.resume(performance.now())
-        }
-
         const loop = (now: number) => {
-            if (!document.hidden) render(now)
+            frame = undefined
+            if (document.hidden) return
+            render(now)
             frame = requestAnimationFrame(loop)
         }
 
-        const requestFrame = () => {
+        const startLoop = () => {
+            if (reducedMotion || frame !== undefined || document.hidden) return
+            frame = requestAnimationFrame(loop)
+        }
+
+        const stopLoop = () => {
             if (frame !== undefined) {
+                cancelAnimationFrame(frame)
+                frame = undefined
+            }
+        }
+
+        const handleVisibilityChange = () => {
+            if (document.hidden) {
+                stopLoop()
+            } else {
+                motion.resume(performance.now())
+                if (reducedMotion) {
+                    if (needsResize) requestFrame()
+                } else {
+                    startLoop()
+                }
+            }
+        }
+
+        const requestFrame = () => {
+            if (document.hidden || frame !== undefined) {
+                return
+            }
+
+            if (!reducedMotion) {
+                startLoop()
                 return
             }
 
@@ -573,11 +649,12 @@ export function CloudEffect() {
 
         const handleResize = () => {
             needsResize = true
+            dayLayerWidth = -1
+            nightLayerWidth = -1
             requestFrame()
         }
 
         guide.onload = requestFrame
-        guide.src = "/skies/guide.svg"
         document.addEventListener("visibilitychange", handleVisibilityChange)
         window.addEventListener("resize", handleResize)
 
@@ -586,19 +663,14 @@ export function CloudEffect() {
         fadeRef.current = null
 
         render(startTime)
-        if (!reducedMotion) {
-            frame = requestAnimationFrame(loop)
-        }
+        startLoop()
 
         return () => {
+            disposed = true
             guide.onload = null
             document.removeEventListener("visibilitychange", handleVisibilityChange)
             window.removeEventListener("resize", handleResize)
-
-            if (frame !== undefined) {
-                cancelAnimationFrame(frame)
-            }
-
+            stopLoop()
             requestFrameRef.current = null
         }
     }, [reducedMotion])
