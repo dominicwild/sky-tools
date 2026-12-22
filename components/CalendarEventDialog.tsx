@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect, useState} from "react";
+import {useState} from "react";
 import Link from "next/link";
 import {ArrowUpRight} from "lucide-react";
 import {Badge} from "@/components/ui/badge";
@@ -38,7 +38,7 @@ function CalendarEventDialogBody({
     const isExpected = entry.confidence === "expected";
     const isLive = timing.state === "live";
     const isEnded = timing.state === "past";
-    const showCloseScrim = useCloseButtonScrim(entry.image ? entry.image.url : null);
+    const [showCloseScrim, setShowCloseScrim] = useState(entry.image !== undefined);
 
     return (
         <DialogContent
@@ -50,7 +50,14 @@ function CalendarEventDialogBody({
         >
             {entry.image && (
                 <div className="relative -mx-px -mt-px h-44 bg-sky-900">
-                    <img src={entry.image.url} alt={entry.image.alt} className="block h-full w-full object-cover object-top" />
+                    <img
+                        src={entry.image.url}
+                        alt={entry.image.alt}
+                        crossOrigin="anonymous"
+                        decoding="async"
+                        onLoad={(event) => setShowCloseScrim(closeCornerNeedsScrim(event.currentTarget))}
+                        className="block h-full w-full object-cover object-top"
+                    />
                     <div className="pointer-events-none absolute inset-x-0 top-0 -bottom-px bg-[linear-gradient(to_top,var(--color-sky-950)_0%,var(--color-sky-950)_25%,color-mix(in_oklab,var(--color-sky-950)_40%,transparent)_65%,color-mix(in_oklab,var(--color-sky-950)_30%,transparent)_100%)]" />
                 </div>
             )}
@@ -101,49 +108,28 @@ function CalendarEventDialogBody({
 }
 
 const closeScrimLuminanceThreshold = 0.6;
-
-function useCloseButtonScrim(imageUrl: string | null): boolean {
-    const [showScrim, setShowScrim] = useState(imageUrl !== null);
-
-    useEffect(() => {
-        if (imageUrl === null) {
-            return;
-        }
-
-        let cancelled = false;
-        const image = new Image();
-        image.crossOrigin = "anonymous";
-        image.onload = () => {
-            if (!cancelled) {
-                setShowScrim(closeCornerNeedsScrim(image));
-            }
-        };
-        image.src = imageUrl;
-
-        return () => {
-            cancelled = true;
-        };
-    }, [imageUrl]);
-
-    return showScrim;
-}
+const SCRIM_SAMPLE_SIZE = 16;
 
 function closeCornerNeedsScrim(image: HTMLImageElement): boolean {
+    if (image.naturalWidth === 0 || image.naturalHeight === 0) {
+        return true;
+    }
+
     const canvas = document.createElement("canvas");
-    canvas.width = image.naturalWidth;
-    canvas.height = image.naturalHeight;
+    canvas.width = SCRIM_SAMPLE_SIZE;
+    canvas.height = SCRIM_SAMPLE_SIZE;
     const context = canvas.getContext("2d");
     if (context === null) {
         return true;
     }
 
-    context.drawImage(image, 0, 0);
     const regionWidth = Math.max(1, Math.round(image.naturalWidth * 0.3));
     const regionHeight = Math.max(1, Math.round(image.naturalHeight * 0.3));
     const regionX = image.naturalWidth - regionWidth;
 
     try {
-        const {data} = context.getImageData(regionX, 0, regionWidth, regionHeight);
+        context.drawImage(image, regionX, 0, regionWidth, regionHeight, 0, 0, SCRIM_SAMPLE_SIZE, SCRIM_SAMPLE_SIZE);
+        const {data} = context.getImageData(0, 0, SCRIM_SAMPLE_SIZE, SCRIM_SAMPLE_SIZE);
         return meanRelativeLuminance(data) >= closeScrimLuminanceThreshold;
     } catch {
         return true;
