@@ -1,5 +1,12 @@
 # Automation notes
 
+## 2026-12-22
+
+- Game build 26935361 matches public Steam; all 228 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed. Verified 249 unique quest IDs, 228 unique game links, exact JSON mirrors and all local image references.
+- SkyHelper supplies all four current quests and both candle groups. Refreshed waving, Snoozing Carpenter and new-acquaintance images and thumbnails in both JSON mirrors, pruning six replaced files. Rainbow conversion reused the existing identical image. Added the Snoozing Carpenter source-title alias and advanced the match cache version; wording, IDs and videos are unchanged. No video attachments, uploads or UploadThing issues; no re-check required.
+- calendar verified current. Refreshed upstream sources at f9c147a880f38dfe42ccd553430bcf531cc6e5a5, read the current event index and all referenced files, checked the absent 2027 index, and scanned season, spirit, model and schedule sources. Feast's changed source only adjusts cosmetics; its inclusive window remains 18 December–7 January. Pearl still ends 31 December, with exclusive source ends confirmed. Re-fetched all eight official source posts, whose text is unchanged, plus the news index and latest Dear Van Gogh retrospective. No extensions, upcoming returning groups or identity for the 31 December–3 January travelling-spirit window are announced. Calendar unchanged.
+- Typecheck, lint, duplication and dead-code checks passed; all 164 tests passed with at most four workers. The existing navigation lint warning remains. Local browser confirms all four source quests in order, Snoozing Carpenter search and its YouTube dialog, the loaded current Golden Wasteland seasonal candle image and December calendar. Pearl shows its emblem and 9 days left; no browser runtime errors. Blocked unpublished guide-image requests before the push to avoid caching missing files. Seasonal artwork and final production verification follow publication.
+
 ## 2026-12-21 (09:44 re-check)
 
 - Game build 26935361 matches public Steam; all 228 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete; no locked installation was needed. Verified 249 unique quest IDs, 228 unique game links, exact JSON mirrors and all local image references.

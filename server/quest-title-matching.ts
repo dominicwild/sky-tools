@@ -5,6 +5,10 @@ import type {Quest} from "@/lib/quest-types";
 
 export const QUEST_TITLE_ALIASES = new Map([
     [
+        "relive spirit quest season of enchantment snoozing carpenter",
+        "relive snoozing carpenter s memory from golden wasteland",
+    ],
+    [
         "meet up with hide n seek pioneer in hidden forest seek out dismayed hunter video guide",
         "seek out dismayed hunter",
     ],
