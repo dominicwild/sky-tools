@@ -276,6 +276,41 @@ describe("daily quest source", () => {
         ]);
     });
 
+    it.each([
+        ["a quest", "Light 20 candles", [160]],
+        ["a title error", "[Quest Title Error]: Unknown", []],
+        ["a candle guide", "Double Treasure Candle Locations - Golden Wasteland", []],
+    ])("leaves out yesterday's quests when only %s is dated today", (_caseName, todayTitle, expectedQuestIds) => {
+        const yesterday = "2026-12-20T08:00:00.000Z";
+        const parsedResponse = validateSkyHelperQuestResponse({
+            quests: [
+                {title: "Forge a Candle", date: yesterday, images: []},
+                {title: "Use expressions with players", date: yesterday, images: []},
+                {title: "Call to 5 different players", date: yesterday, images: []},
+                {title: "Recharge from a light bloom", date: yesterday, images: []},
+                {title: todayTitle, date: "2026-12-21T08:00:00.000Z", images: []},
+            ],
+        });
+
+        const questMatches = requireQuestMatches(createQuestMatchResponse(parsedResponse));
+
+        expect(questMatches.quests.map((quest) => quest.localQuestId)).toEqual(expectedQuestIds);
+    });
+
+    it("keeps quests from any time in the current Sky day, which starts at midnight Pacific time", () => {
+        const parsedResponse = validateSkyHelperQuestResponse({
+            quests: [
+                {title: "Forge a Candle", date: "2026-12-21T07:59:59.000Z", images: []},
+                {title: "Light 20 candles", date: "2026-12-21T08:00:00.000Z", images: []},
+                {title: "Call to 5 different players", date: "2026-12-22T07:59:59.000Z", images: []},
+            ],
+        });
+
+        const questMatches = requireQuestMatches(createQuestMatchResponse(parsedResponse));
+
+        expect(questMatches.quests.map((quest) => quest.localQuestId)).toEqual([160, 231]);
+    });
+
     it("ignores stale optional candle guide groups", () => {
         const displayData = resolveCandleDisplayData({
             last_updated: "2026-07-04T00:00:00.000-07:00",
