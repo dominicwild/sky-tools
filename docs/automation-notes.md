@@ -1,5 +1,13 @@
 # Automation notes
 
+## 2026-12-23 (10:45 re-check)
+
+- SkyHelper still supplies three current quests and both candle groups. Both downloaded images converted to identical stored files; the video attachment is unchanged from this morning's successful upload. All source titles resolve locally. The dated alternative guide names expressions, Collect 30 pieces of light and Repository wandering lights, with its first slot blank; every available title already resolves. No quest, media or alias changes, new uploads or UploadThing issues. Request a 30-minute re-check for SkyHelper's missing fourth quest.
+- Game build 26935361 still matches public Steam; all 228 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed. Verified 249 unique quest IDs, 228 unique game links and exact JSON mirrors. Image pruning found nothing to remove.
+- calendar verified current. Re-fetched all 316 upstream event, season, spirit, model and schedule sources at unchanged commit 20b69b7fb463946817d297edf7b2202f5c70ff7a and checked the absent 2027 index. Feast remains 18 December–7 January and Pearl ends 31 December, with exclusive source ends confirmed. Re-fetched all eight official source posts, the news index and latest Dear Van Gogh retrospective; their text is unchanged. No extension, upcoming returning group or identity for the 31 December–3 January travelling-spirit window is announced. Calendar unchanged.
+- Seasonal artwork: ran seasonalSkies once after the calendar check; it reported “No seasonal artwork due.” No workers were launched and no artwork was changed or published.
+- Typecheck, lint, duplication and dead-code checks passed; all 169 tests passed with at most four workers. The existing navigation lint warning remains. Local browser confirms Repository search, the loaded 12.26-second hosted expressions video and seasonal candle image dialog. Production deployment of cbc606e is successful; the live site shows all three SkyHelper quests first, followed by Collect 30 pieces of light, with both candle images matching the API and loading correctly. Pearl shows its emblem and 8 days left; both homepage themes and December calendar render correctly. Review screenshots remain outside the repository. Task-owned browsers and the temporary development server are stopped before finishing; pre-existing local files are excluded from the log commit.
+
 ## 2026-12-23
 
 - Game build 26935361 matches public Steam; all 228 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed. Verified 249 unique quest IDs, 228 unique game links, exact JSON mirrors and all local image references.
