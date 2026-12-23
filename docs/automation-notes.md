@@ -1,5 +1,13 @@
 # Automation notes
 
+## 2026-12-23
+
+- Game build 26935361 matches public Steam; all 228 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed. Verified 249 unique quest IDs, 228 unique game links, exact JSON mirrors and all local image references.
+- SkyHelper supplies three current quests and both candle groups. Refreshed gift and Vault Repository wandering-lights images and thumbnails in both JSON mirrors, pruning four replaced files. Existing aliases resolve all titles; wording and IDs are unchanged. The alternative guide names all four quests, including Collect 30 pieces of light, and every title already resolves locally. Request a 30-minute re-check for SkyHelper's missing fourth quest.
+- Compressed and uploaded the expressions video successfully (979,838 bytes) using the checkout .env. Attribution: @sky; source https://discord.com/channels/575762611111592007/575827924343848960/1445691997389197343; original media attachment 1585209241327767583. No UploadThing credential or upload issue.
+- calendar verified current. Refreshed upstream event, season, spirit, model and schedule sources at 20b69b7fb463946817d297edf7b2202f5c70ff7a; all 316 relevant files are unchanged from yesterday. Checked the absent 2027 index and confirmed exclusive season ends. Re-fetched all eight official source posts, the news index and latest Dear Van Gogh retrospective; their text is unchanged. Feast remains 18 December–7 January and Pearl ends 31 December. No extension, upcoming returning group or identity for the 31 December–3 January travelling-spirit window is announced. Calendar unchanged.
+- Typecheck, lint, duplication and dead-code checks passed; all 169 tests passed with at most four workers. The existing navigation lint warning remains. Local browser confirms the three SkyHelper quests first, followed by Collect 30 pieces of light, Repository search, the loaded 12.26-second hosted video, the loaded current Vault seasonal candle image and December calendar. New guide images were blocked before publication to avoid caching missing files. Seasonal artwork and final production verification follow publication; their results are recorded in the private job summary.
+
 ## 2026-12-22
 
 - Game build 26935361 matches public Steam; all 228 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed. Verified 249 unique quest IDs, 228 unique game links, exact JSON mirrors and all local image references.
