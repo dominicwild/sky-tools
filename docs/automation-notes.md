@@ -1,5 +1,12 @@
 # Automation notes
 
+## 2026-12-24
+
+- Game build 26935361 matches public Steam; all 228 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed. Verified 249 unique quest IDs, 228 unique game links, exact JSON mirrors and all local image references.
+- SkyHelper supplies all four current quests and both candle groups. Refreshed calling to five players, Prairie rainbow candles, generic spirit-memory and forging-a-candle images and thumbnails in both JSON mirrors, pruning eight replaced files. Existing aliases resolve every title; wording, IDs and videos are unchanged. No video attachments, uploads or UploadThing issues; no re-check required.
+- calendar verified current. Refreshed upstream event, season, spirit, model and schedule sources at 7b7b7f004d801dae28cde15249d0edf9c7df3b0a; the 316 previously checked files are unchanged. Checked the absent 2027 event index and confirmed exclusive season ends in the season model. Re-fetched all eight official source posts, the news index and latest Dear Van Gogh retrospective; their text is unchanged. Feast remains 18 December–7 January and Pearl ends 31 December. No extension, upcoming returning group or identity for the 31 December–3 January travelling-spirit window is announced. Calendar unchanged.
+- Typecheck, lint, duplication and dead-code checks passed; all 169 tests passed with at most four workers. The existing navigation lint warning remains. Local browser confirms all four source quests in order, Forge search, its YouTube video dialog and the loaded current Prairie seasonal candle image. Unpublished guide-image requests were blocked before publication to avoid caching missing files. Seasonal artwork and final production verification follow publication; their results are recorded in the private job summary. Pre-existing local files and generated AGENTS.md changes are excluded from the commit.
+
 ## 2026-12-23 (12:25 re-check)
 
 - SkyHelper still supplies three current quests and both candle groups. Its payload and video attachment are unchanged; both downloaded images converted to identical stored files. All source titles and the dated alternative guide's three available titles resolve locally; its first slot remains blank. No quest, media or alias changes, uploads or UploadThing issues. It is past noon UK time, so no further re-check is requested for the missing fourth SkyHelper quest.
