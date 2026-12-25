@@ -1,6 +1,6 @@
 import QuestTracker from "@/components/QuestTracker";
 import {CloudEffect} from "@/components/CloudEffect";
-import {getSkyHelperQuestDisplayData} from "@/server/redis";
+import {getSkyHelperQuestDisplayData, incrementQuest} from "@/server/redis";
 import {createPageMetadata, siteDescription} from "@/lib/seo";
 
 export const metadata = createPageMetadata(
@@ -11,6 +11,12 @@ export const metadata = createPageMetadata(
 
 export default async function Home() {
     const skyHelperQuestData = getSkyHelperQuestDisplayData();
+    const pageId = crypto.randomUUID();
+
+    async function selectQuestAction(id: number) {
+        "use server";
+        await incrementQuest(id, pageId);
+    }
 
     return (
         <main className="relative">
@@ -19,7 +25,7 @@ export default async function Home() {
             </div>
 
             <div className={"min-h-screen"}>
-                <QuestTracker skyHelperQuestData={skyHelperQuestData}/>
+                <QuestTracker skyHelperQuestData={skyHelperQuestData} selectQuestAction={selectQuestAction}/>
             </div>
         </main>
     )
