@@ -1,5 +1,13 @@
 # Automation notes
 
+## 2026-12-25 (09:45 re-check)
+
+- Game build 26935361 matches public Steam; all 228 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed. Verified 249 unique quest IDs, 228 unique game links, exact JSON mirrors and all local image references. Image pruning found nothing to remove.
+- SkyHelper still supplies 24 December quests and both candle guides. Today's dated alternative guide names Rescue a manta from darkness, which already resolves locally, and leaves three slots blank. No quest, media or alias changes, uploads or UploadThing issues. Yesterday's source quests and candles remain excluded. Request a 30-minute re-check for today's SkyHelper quests and candle guides.
+- calendar verified current. Re-fetched all 317 upstream event, season, spirit, model and schedule files at unchanged commit e0867ad02c2c819365a4ac8e6865df6a6c184fe3. Checked the current event index and referenced ranges, the absent 2027 index and exclusive season ends. Re-fetched all eight official source posts, the news index and latest Dear Van Gogh retrospective; no new calendar announcement or extension. Feast remains 18 December–7 January and Pearl ends 31 December. No upcoming returning group or identity for the 31 December–3 January travelling-spirit window is announced. Calendar unchanged.
+- Seasonal artwork: ran seasonalSkies once after the calendar check; it reported “No seasonal artwork due.” No workers were launched and no artwork was changed or published.
+- Typecheck, lint, duplication and dead-code checks passed; all 169 tests passed with at most four workers. The existing navigation lint warning remains. Local browser confirms manta search, its YouTube video dialog and loaded full-size image guide. Production deployment of a66ec04 is successful; the live site shows the alternative-source manta quest first, followed by three user-ticked quests, with no stale SkyHelper quests or candle guides. Pearl's emblem loads with 6 days left and the correct countdown text; both homepage themes and December calendar render without browser runtime errors. Review screenshots remain outside the repository. The temporary development server and task-owned browsers are stopped before finishing; pre-existing local files and generated AGENTS.md changes are excluded from this log-only commit.
+
 ## 2026-12-25 (first run)
 
 - Game build 26935361 matches public Steam; all 228 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed. Verified 249 unique quest IDs, 228 unique game links, exact JSON mirrors and all local image references. Image pruning found nothing to remove.
