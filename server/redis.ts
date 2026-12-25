@@ -88,7 +88,11 @@ async function getSkyHelperQuestMatchResponse() {
         console.error("Failed to fetch SkyHelper daily quests:", error);
     }
 
-    return getThatSkyDailyGuidesQuestMatchResponse(currentSkyDate);
+    const backup = await getThatSkyDailyGuidesQuestMatchResponse(currentSkyDate);
+    if (backup) {
+        await writeCachedQuestMatchResponse(key, backup);
+    }
+    return backup;
 }
 
 async function readCachedQuestMatchResponse(key: string): Promise<string | null> {
