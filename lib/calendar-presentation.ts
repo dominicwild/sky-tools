@@ -132,7 +132,7 @@ export function formatSkyMonth(month: SkyMonth): string {
     return `${monthNames[Number(monthNumber) - 1]} ${year}`;
 }
 
-function formatSkyDayShort(day: SkyDay): string {
+export function formatSkyDayShort(day: SkyDay): string {
     const [, month, date] = day.split("-");
 
     return `${Number(date)} ${shortMonthNames[Number(month) - 1]}`;
