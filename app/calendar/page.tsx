@@ -3,6 +3,7 @@ import {ArrowLeft, ChevronLeft, ChevronRight} from "lucide-react";
 import {CloudEffect} from "@/components/CloudEffect";
 import {Button} from "@/components/ui/button";
 import CalendarView from "@/components/CalendarView";
+import SkyDayRefresh from "@/components/SkyDayRefresh";
 import {createPageMetadata} from "@/lib/seo";
 import {addSkyDays, getCurrentSkyDay, getMonthWeeks, getSkyMonth, type SkyMonth} from "@/lib/sky-day";
 import {getMonthEntries, getTracks, getWeekSegments} from "@/lib/sky-calendar";
@@ -88,7 +89,9 @@ export default async function CalendarPage({
                     </MonthNavButton>
                 </header>
 
+                <SkyDayRefresh today={today}/>
                 <CalendarView
+                    key={today}
                     today={today}
                     weeks={weeks}
                     weekSegments={weekSegments}
