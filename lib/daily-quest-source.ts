@@ -213,7 +213,21 @@ export function isSkyHelperQuestMatchResponseCurrent(
             .filter((id): id is number => typeof id === "number"),
     );
 
-    return response.quests.every((quest) => quest.localQuestId === null || localQuestIds.has(quest.localQuestId));
+    return response.quests.every(quest => quest.localQuestId === null || localQuestIds.has(quest.localQuestId))
+        && [...response.quests, ...response.candleGuides].every(guide =>
+            !isExpiredAttachment(guide.visualGuideUrl) && !isExpiredAttachment(guide.videoGuideUrl)
+        );
+}
+
+function isExpiredAttachment(value: string | null) {
+    if (!value || !URL.canParse(value)) return false;
+
+    const url = new URL(value);
+    if (url.hostname !== "cdn.discordapp.com" && url.hostname !== "media.discordapp.net") return false;
+
+    // Discord signs attachment URLs with a hexadecimal Unix expiry time in seconds.
+    const expiry = url.searchParams.get("ex");
+    return expiry !== null && /^[0-9a-f]{8}$/i.test(expiry) && Number.parseInt(expiry, 16) * 1000 <= Date.now();
 }
 
 export function classifyAttachmentUrl(url: string): "image" | "video" | "unknown" {
@@ -784,6 +798,8 @@ function parseMediaItems(items: unknown[]) {
         ) {
             return null;
         }
+
+        if (isExpiredAttachment(item.url)) continue;
 
         mediaItems.push({
             url: item.url,
