@@ -14,7 +14,7 @@ export default function VideoGuideDialog({isOpen, quest, onClose}: VideoGuideDia
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
             <DialogContent
-                className="max-w-[90vw] sm:max-w-[85vw] md:max-w-[80vw] bg-black/90 backdrop-blur-lg border-none text-white"
+                className="w-[calc((100dvh-6rem)*16/9+3rem)] max-w-[90vw] sm:max-w-[85vw] md:max-w-[80vw] bg-black/90 backdrop-blur-lg border-none text-white"
                 onOpenAutoFocus={(event) => event.preventDefault()}>
                 <DialogTitle className="sr-only">Video Guide</DialogTitle>
                 <DialogDescription className="sr-only">
