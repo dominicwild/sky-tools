@@ -155,7 +155,7 @@ export default function QuestSearch({
                                                         "flex items-center justify-between p-3 rounded-xl transition-colors",
                                                         isSelectable && "hover:bg-sky-500/80 cursor-pointer",
                                                     )}
-                                                    onPointerDown={isSelectable ? () => addQuest(quest) : undefined}
+                                                    onClick={isSelectable ? () => addQuest(quest) : undefined}
                                                 >
                                                     <div className="flex items-center gap-3 flex-1">
                                                         {quest.iconUrl && (
@@ -178,13 +178,6 @@ export default function QuestSearch({
                                                             variant="ghost"
                                                             size="sm"
                                                             className="text-white/80 hover:text-white hover:bg-white/20 ml-2 cursor-pointer"
-                                                            onPointerDown={(event) => {
-                                                                event.preventDefault()
-                                                                event.stopPropagation()
-                                                                if (isSelectable) {
-                                                                    addQuest(quest)
-                                                                }
-                                                            }}
                                                             disabled={!isSelectable}
                                                         >
                                                             {isAlreadySelected ? "Added" : "Add"}
