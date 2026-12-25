@@ -6,7 +6,7 @@ import CalendarView from "@/components/CalendarView";
 import {createPageMetadata} from "@/lib/seo";
 import {addSkyDays, getCurrentSkyDay, getMonthWeeks, getSkyMonth, type SkyMonth} from "@/lib/sky-day";
 import {getMonthEntries, getTracks, getWeekSegments} from "@/lib/sky-calendar";
-import {formatSkyMonth} from "@/lib/calendar-presentation";
+import {formatSkyDayShort, formatSkyMonth} from "@/lib/calendar-presentation";
 import {calendarCoverage, skyCalendarEntries} from "@/data/skyEvents";
 
 export const metadata = createPageMetadata(
@@ -52,6 +52,7 @@ export default async function CalendarPage({
     const nextMonth = getNextMonth(month);
     const previousDisabled = month <= currentMonth;
     const nextDisabled = nextMonth > coverageMonth;
+    const lastDay = addSkyDays(`${nextMonth}-01`, -1);
 
     return (
         <main className="relative">
@@ -81,6 +82,11 @@ export default async function CalendarPage({
 
                     <div className="text-center">
                         <h1 className="text-2xl font-semibold drop-shadow-sm sm:text-3xl">{formatSkyMonth(month)}</h1>
+                        {calendarCoverage.coverageThrough < lastDay && (
+                            <p className="mt-1 rounded-full bg-sky-950/70 px-3 py-1 text-sm">
+                                Dates after {formatSkyDayShort(calendarCoverage.coverageThrough)} are unconfirmed.
+                            </p>
+                        )}
                     </div>
 
                     <MonthNavButton href={nextDisabled ? null : `/calendar?month=${nextMonth}`} label="Next month">
