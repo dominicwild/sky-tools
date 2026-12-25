@@ -86,8 +86,28 @@ describe("getSkyHelperQuestDisplayData", () => {
     });
 
     afterEach(() => {
+        vi.useRealTimers();
         globalThis.fetch = originalFetch;
         vi.restoreAllMocks();
+    });
+
+    it.each([
+        ["2026-03-09T06:59:59Z", "2026-03-09T07:00:00Z", "2026-3-9"],
+        ["2026-11-02T07:59:59Z", "2026-11-02T08:00:00Z", "2026-11-2"],
+    ])("uses the new day's quests and ticks when a request crosses reset at %s", async (before, after, key) => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date(before));
+        globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+            vi.setSystemTime(new Date(after));
+            return String(input).includes("api.skyhelper.xyz")
+                ? Response.json(createValidSkyHelperPayload())
+                : new Response(null, {status: 404});
+        });
+
+        const result = await getSkyHelperQuestDisplayData();
+
+        expect(result.quests).toHaveLength(4);
+        expect(redisMocks.hgetall).toHaveBeenLastCalledWith(key);
     });
 
     it("falls back to live SkyHelper data when Redis reads fail", async () => {

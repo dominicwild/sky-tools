@@ -44,8 +44,14 @@ export async function getSkyHelperQuestDisplayData(): Promise<DailyQuestDisplayD
     noStore();
 
     const skyDateKey = getSkyDate();
+    const data = await loadDailyQuests(skyDateKey);
+    const today = getSkyDate();
+    return today === skyDateKey ? data : loadDailyQuests(today);
+}
+
+async function loadDailyQuests(skyDateKey: string) {
     const [skyHelperResponse, rawCounts] = await Promise.all([
-        getSkyHelperQuestMatchResponse(),
+        getSkyHelperQuestMatchResponse(skyDateKey),
         readUserQuestCounts(skyDateKey),
     ]);
     const {counts, rejectedFields} = parseUserQuestCounts(rawCounts, validQuestIds);
@@ -55,8 +61,7 @@ export async function getSkyHelperQuestDisplayData(): Promise<DailyQuestDisplayD
     return resolveDailyQuestDisplayData(skyHelperResponse, questsData, counts);
 }
 
-async function getSkyHelperQuestMatchResponse() {
-    const currentSkyDate = getSkyDate();
+async function getSkyHelperQuestMatchResponse(currentSkyDate: string) {
     const key = `sky-daily-api-matches:${SKY_HELPER_MATCH_CACHE_VERSION}:${currentSkyDate}`;
     const cachedResponse = await readCachedQuestMatchResponse(key);
 
