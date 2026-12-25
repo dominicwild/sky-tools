@@ -107,7 +107,7 @@ export const questsData = [
         "questName": "Find the candles at the end of the rainbow in Daylight Prairie",
         "gameQuestId": "visit_rainbow_prairie",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "skyhelper-1576544826500055231.webp",
+        "visualGuideUrl": "skyhelper-2026-12-24-2.webp",
         "videoGuideUrl": "https://youtu.be/fCtpCZFJLmE",
         "id": 10
     },
@@ -1573,7 +1573,7 @@ export const questsData = [
         "questName": "Send a gift to a friend",
         "gameQuestId": "send_a_gift",
         "iconUrl": "c916462a-d4a8-4242-84bb-c004735d5b6f.webp",
-        "visualGuideUrl": "d62d6803-f116-4e0e-93ca-e692326bacc6.webp",
+        "visualGuideUrl": "skyhelper-1585209061064835104.webp",
         "videoGuideUrl": "https://youtu.be/DDmy1AUZ1II",
         "id": 158
     },
@@ -1583,7 +1583,7 @@ export const questsData = [
         "questName": "Forge a candle",
         "gameQuestId": "forge_a_candle",
         "iconUrl": "650aead0-29a2-49ce-89ce-f402ee3b9b87.webp",
-        "visualGuideUrl": "skyhelper-2026-12-18-3.webp",
+        "visualGuideUrl": "skyhelper-2026-12-24-4.webp",
         "videoGuideUrl": "https://youtu.be/mLhjvx19zzA",
         "id": 159
     },
@@ -1671,7 +1671,7 @@ export const questsData = [
         "realm": "General",
         "questName": "Relive a Spirit's memories in (a given Realm)",
         "iconUrl": "22d3b05c-31ac-46a8-8eb9-26cc94cbb489.webp",
-        "visualGuideUrl": "skyhelper-2026-12-18-0.webp",
+        "visualGuideUrl": "skyhelper-2026-12-24-3.webp",
         "videoGuideUrl": null,
         "id": 168
     },
@@ -2110,7 +2110,7 @@ export const questsData = [
         "questName": "Catch the wandering lights in the Vault's Repository",
         "gameQuestId": "lightseeker3_night_shelter",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "skyhelper-1576183430507405352.webp",
+        "visualGuideUrl": "skyhelper-1585209487273230416.webp",
         "videoGuideUrl": "https://youtu.be/KBKvWX2Towo",
         "id": 229
     },
@@ -2121,7 +2121,7 @@ export const questsData = [
         "gameQuestId": "emote_with_players",
         "iconUrl": "c916462a-d4a8-4242-84bb-c004735d5b6f.webp",
         "visualGuideUrl": null,
-        "videoGuideUrl": "https://pvdgn2f770.ufs.sh/f/1tBsGxWZALfx1RpC28ZALfx7z83qgCXvDshFecuyMHEmdZ0o",
+        "videoGuideUrl": "https://pvdgn2f770.ufs.sh/f/1tBsGxWZALfxBKQZlhTAjyVNG4C9Pw0zTOWtbmprRDAUHo2X",
         "id": 230
     },
     {
@@ -2130,7 +2130,7 @@ export const questsData = [
         "questName": "Call to 5 different players",
         "gameQuestId": "honk_at_players",
         "iconUrl": "c916462a-d4a8-4242-84bb-c004735d5b6f.webp",
-        "visualGuideUrl": "skyhelper-2026-12-17-0.webp",
+        "visualGuideUrl": "skyhelper-2026-12-24-1.webp",
         "videoGuideUrl": "https://youtu.be/exk2Y2Cshys",
         "id": 231
     },
