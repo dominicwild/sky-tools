@@ -145,6 +145,28 @@ describe("getSkyHelperQuestDisplayData", () => {
         expect(fetchMock.mock.calls.some(([url]) => String(url).includes("thatskyapplication"))).toBe(true);
     });
 
+    it("reuses today's backup feed between visits but reads fresh user ticks", async () => {
+        const backup = createThatSkyMarkdown().replace("4. Wave to a friend", "");
+        const fetchMock = vi.fn(async (input: RequestInfo | URL) =>
+            String(input).includes("api.skyhelper.xyz")
+                ? new Response(null, {status: 503})
+                : new Response(backup)
+        );
+        globalThis.fetch = fetchMock;
+        redisMocks.set.mockImplementation(async (_key: string, value: string) => {
+            redisMocks.get.mockResolvedValue(value);
+            return "OK";
+        });
+
+        const first = await getSkyHelperQuestDisplayData();
+        redisMocks.hgetall.mockResolvedValueOnce({"1": "1"});
+        const second = await getSkyHelperQuestDisplayData();
+
+        expect(first.quests).toHaveLength(3);
+        expect(second.quests[3]?.id).toBe(1);
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
     it("fills today's slots from thatskyapplication when SkyHelper still lists yesterday's quests", async () => {
         const todayIso = getTodayIso();
         const yesterdayIso = new Date(new Date(todayIso).getTime() - 24 * 60 * 60 * 1000).toISOString();
