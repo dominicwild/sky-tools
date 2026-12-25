@@ -23,7 +23,10 @@ import {createLocalQuestTitleIndex, getMatchingLocalQuestId} from "@/server/ques
 let redisClient: Redis | undefined;
 
 function getRedisClient(): Redis {
-    redisClient ??= new Redis(`rediss://default:${process.env.REDIS_TOKEN}@${process.env.REDIS_URL}:6379`);
+    redisClient ??= new Redis(`rediss://default:${process.env.REDIS_TOKEN}@${process.env.REDIS_URL}:6379`, {
+        maxRetriesPerRequest: 1,
+        commandTimeout: 1_500,
+    });
     return redisClient;
 }
 
