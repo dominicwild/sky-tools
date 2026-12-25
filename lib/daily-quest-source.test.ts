@@ -311,6 +311,20 @@ describe("daily quest source", () => {
         expect(questMatches.quests.map((quest) => quest.localQuestId)).toEqual([160, 231]);
     });
 
+    it("shows today's candles when yesterday's quests are still in the feed", () => {
+        const today = "2026-12-25T08:00:00Z";
+        const response = validateSkyHelperQuestResponse({
+            quests: [{title: "Forge a Candle", date: "2026-12-24T08:00:00Z", images: []}],
+            rotating_candles: createCandleGroup("Treasure Candle Locations - Hidden Forest", today),
+        });
+        if (!response) throw new Error("Expected a valid feed");
+
+        const matches = createSkyHelperQuestMatchResponse(response, () => 159);
+        expect(response.sourceDate).toBe(today);
+        expect(matches.quests).toEqual([]);
+        expect(matches.candleGuides.map(guide => guide.kind)).toEqual(["candle-cakes"]);
+    });
+
     it("ignores stale optional candle guide groups", () => {
         const displayData = resolveCandleDisplayData({
             last_updated: "2026-07-04T00:00:00.000-07:00",
