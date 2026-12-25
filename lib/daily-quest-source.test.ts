@@ -311,6 +311,25 @@ describe("daily quest source", () => {
         expect(questMatches.quests.map((quest) => quest.localQuestId)).toEqual([160, 231]);
     });
 
+    it("discards cached Discord links after expiry and picks the next usable photo", () => {
+        const expired = "https://cdn.discordapp.com/attachments/1/2/old.png?ex=65000000";
+        const fresh = "https://cdn.discordapp.com/attachments/1/2/new.png?ex=ffffffff";
+        const date = "2026-12-25T08:00:00Z";
+        const images = [{url: expired}, {url: fresh}];
+        const response = validateSkyHelperQuestResponse({
+            quests: [{title: "Forge a Candle", date, images}],
+            seasonal_candles: {title: "Seasonal Candle Locations", date, images},
+        });
+        if (!response) throw new Error("Expected a valid feed");
+
+        const matches = createSkyHelperQuestMatchResponse(response, () => 159);
+        expect(matches.quests[0].visualGuideUrl).toBe(fresh);
+        expect(matches.candleGuides[0].visualGuideUrl).toBe(fresh);
+        expect(isSkyHelperQuestMatchResponseCurrent(matches, localQuests)).toBe(true);
+        matches.candleGuides[0].visualGuideUrl = expired;
+        expect(isSkyHelperQuestMatchResponseCurrent(matches, localQuests)).toBe(false);
+    });
+
     it("ignores stale optional candle guide groups", () => {
         const displayData = resolveCandleDisplayData({
             last_updated: "2026-07-04T00:00:00.000-07:00",
