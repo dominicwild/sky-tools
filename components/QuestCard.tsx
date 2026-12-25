@@ -75,8 +75,9 @@ export default function QuestCard({ quest, onRemove, onOpenVisualGuide, onOpenVi
 
                     {quest.visualGuideUrl ? (
                         <div className="mt-2 relative group">
-                            <div
-                                className="flex justify-center bg-sky-800/90 backdrop-blur-sm rounded-xl p-2 cursor-pointer overflow-hidden"
+                            <button
+                                type="button"
+                                className="flex w-full justify-center bg-sky-800/90 backdrop-blur-sm rounded-xl p-2 cursor-pointer overflow-hidden"
                                 onClick={() => onOpenVisualGuide(quest)}
                             >
                                 <img
@@ -88,10 +89,10 @@ export default function QuestCard({ quest, onRemove, onOpenVisualGuide, onOpenVi
                                         ;(e.target as HTMLImageElement).src = "/oh-no.png"
                                     }}
                                 />
-                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 flex items-center justify-center transition-all rounded-xl">
+                                <span className="absolute inset-0 bg-black/0 group-hover:bg-black/40 flex items-center justify-center transition-all rounded-xl">
                                     <Maximize className="text-white opacity-0 group-hover:opacity-100 h-8 w-8 transition-opacity" />
-                                </div>
-                            </div>
+                                </span>
+                            </button>
                         </div>
                     ) : (
                         <div className="mt-2 flex justify-center bg-sky-800/90 backdrop-blur-sm rounded-xl p-4">
