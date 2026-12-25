@@ -20,7 +20,12 @@ import {
 } from "@/lib/daily-quest-source";
 import {createLocalQuestTitleIndex, getMatchingLocalQuestId} from "@/server/quest-title-matching";
 
-const client = new Redis(`rediss://default:${process.env.REDIS_TOKEN}@${process.env.REDIS_URL}:6379`);
+let redisClient: Redis | undefined;
+
+function getRedisClient(): Redis {
+    redisClient ??= new Redis(`rediss://default:${process.env.REDIS_TOKEN}@${process.env.REDIS_URL}:6379`);
+    return redisClient;
+}
 
 const SKY_HELPER_QUESTS_URL = "https://api.skyhelper.xyz/update/quests";
 const THAT_SKY_DAILY_GUIDES_URL = "https://r.jina.ai/http://https://thatskyapplication.com/daily-guides";
@@ -88,7 +93,7 @@ async function getSkyHelperQuestMatchResponse() {
 
 async function readCachedQuestMatchResponse(key: string): Promise<string | null> {
     try {
-        return await client.get(key);
+        return await getRedisClient().get(key);
     } catch (error) {
         console.error(`Failed to read cached quests for ${key}:`, error);
         return null;
@@ -97,7 +102,7 @@ async function readCachedQuestMatchResponse(key: string): Promise<string | null>
 
 async function readUserQuestCounts(skyDateKey: string): Promise<Record<string, string>> {
     try {
-        return await client.hgetall(skyDateKey);
+        return await getRedisClient().hgetall(skyDateKey);
     } catch (error) {
         console.error(`Failed to read user quest counts for ${skyDateKey}:`, error);
         return {};
@@ -106,7 +111,7 @@ async function readUserQuestCounts(skyDateKey: string): Promise<Record<string, s
 
 async function writeCachedQuestMatchResponse(key: string, response: SkyHelperQuestMatchResponse): Promise<void> {
     try {
-        await client.set(key, JSON.stringify(response), "EX", SKY_HELPER_CACHE_TTL_SECONDS);
+        await getRedisClient().set(key, JSON.stringify(response), "EX", SKY_HELPER_CACHE_TTL_SECONDS);
     } catch (error) {
         console.error(`Failed to cache quests for ${key}:`, error);
     }
@@ -172,6 +177,7 @@ export async function incrementQuest(id: number) {
         return;
     }
 
+    const client = getRedisClient();
     const key = getSkyDate();
     const field = String(id);
     const isNewField = (await client.hexists(key, field)) === 0;
