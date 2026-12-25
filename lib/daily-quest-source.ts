@@ -109,15 +109,16 @@ export function validateSkyHelperQuestResponse(value: unknown): SkyHelperQuestRe
         return null;
     }
 
-    const sourceDate = getSkyHelperSourceDate(value, quests);
-    if (!sourceDate) {
-        return null;
-    }
-
     const seasonalCandles = parseOptionalGuideGroup(value.seasonal_candles);
     const rotatingCandles = parseOptionalGuideGroup(value.rotating_candles);
 
     if (seasonalCandles === undefined || rotatingCandles === undefined) {
+        return null;
+    }
+
+    const groups = [...quests, seasonalCandles, rotatingCandles].filter(group => group !== null);
+    const sourceDate = getLatestGuideDate(groups) ?? (typeof value.last_updated === "string" ? value.last_updated : null);
+    if (!sourceDate) {
         return null;
     }
 
@@ -738,19 +739,15 @@ function parseGuideGroups(records: Record<string, unknown>[]) {
     return groups;
 }
 
-function getSkyHelperSourceDate(value: Record<string, unknown>, quests: SkyHelperQuest[]) {
-    return getLatestQuestDate(quests) ?? (typeof value.last_updated === "string" ? value.last_updated : null);
-}
-
-function getLatestQuestDate(quests: SkyHelperQuest[]) {
-    const questDates = quests
-        .map((quest) => ({
-            date: quest.date,
-            time: new Date(quest.date).getTime(),
+function getLatestGuideDate(groups: SkyHelperGuideGroup[]) {
+    const dates = groups
+        .map((group) => ({
+            date: group.date,
+            time: new Date(group.date).getTime(),
         }))
-        .filter((quest): quest is { date: string; time: number } => Number.isFinite(quest.time));
+        .filter(group => Number.isFinite(group.time));
 
-    return questDates.sort((left, right) => right.time - left.time)[0]?.date ?? null;
+    return dates.sort((left, right) => right.time - left.time)[0]?.date ?? null;
 }
 
 function parseGuideGroup(record: Record<string, unknown>) {
