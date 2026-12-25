@@ -14,7 +14,6 @@ import EmptyQuestSlot from "@/components/EmptyQuestSlot";
 import QuestLoadingSlot from "@/components/QuestLoadingSlot";
 import CandleGuideSection from "@/components/CandleGuideSection";
 import {questsData} from "@/data/questData";
-import {incrementQuest} from "@/server/redis";
 import {getSkyDate} from "@/lib/utils";
 import type {DailyQuestDisplayData} from "@/lib/daily-quest-source";
 import type {DailyQuest, GuideMedia, Quest} from "@/lib/quest-types";
@@ -23,6 +22,7 @@ import {searchQuests} from "@/lib/quest-search";
 
 interface QuestTrackerProps {
     skyHelperQuestData: Promise<DailyQuestDisplayData>
+    selectQuestAction: (id: number) => Promise<void>
 }
 
 function parseStoredQuestIds(rawValue: string | null): number[] {
@@ -58,7 +58,7 @@ function writeStoredQuestIds(dateKey: string, questIds: number[]): void {
     }
 }
 
-export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTrackerProps>) {
+export default function QuestTracker({skyHelperQuestData, selectQuestAction}: Readonly<QuestTrackerProps>) {
     const [questData, setQuestData] = useState<DailyQuestDisplayData>({quests: [], candleGuides: []})
     const [isQuestDataLoading, setIsQuestDataLoading] = useState(true)
     const [selectedQuests, setSelectedQuests] = useState<DailyQuest[]>([])
@@ -112,7 +112,7 @@ export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTracker
 
         trackedToday.add(quest.id);
         writeStoredQuestIds(todaysDate, [...storedQuestIds, quest.id]);
-        incrementQuest(quest.id);
+        selectQuestAction(quest.id);
     }
 
     const getTodaysCopy = (quest: Quest): DailyQuest => (

@@ -1,4 +1,4 @@
-"use server"
+import "server-only";
 
 import Redis from "ioredis"
 import {getSkyDate, getSkyDateKeyFromIsoDate} from "@/lib/utils";
@@ -168,7 +168,22 @@ async function getThatSkyDailyGuidesQuestMatchResponse(currentSkyDate: string) {
     }
 }
 
-export async function incrementQuest(id: number) {
+// Check the limits and record the selection together, including when two requests arrive at once.
+const recordSelection = `
+    local count = redis.call("HGET", KEYS[1], ARGV[1])
+    if count then
+        if tonumber(count) >= tonumber(ARGV[3]) then return 0 end
+    elseif redis.call("HLEN", KEYS[1]) >= tonumber(ARGV[4]) then
+        return 0
+    end
+    if redis.call("SADD", KEYS[2], ARGV[2]) == 0 then return 0 end
+    redis.call("HINCRBY", KEYS[1], ARGV[1], 1)
+    redis.call("EXPIRE", KEYS[1], ARGV[5], "NX")
+    redis.call("EXPIRE", KEYS[2], ARGV[5], "NX")
+    return 1
+`;
+
+export async function incrementQuest(id: number, pageId: string) {
     if (process.env.NODE_ENV !== 'production') {
         return;
     }
@@ -177,19 +192,9 @@ export async function incrementQuest(id: number) {
         return;
     }
 
-    const client = getRedisClient();
     const key = getSkyDate();
-    const field = String(id);
-    const isNewField = (await client.hexists(key, field)) === 0;
-
-    if (isNewField && (await client.hlen(key)) >= MAX_QUEST_FIELDS_PER_DAY) {
-        return;
-    }
-
-    const nextCount = await client.hincrby(key, field, 1);
-    if (nextCount > MAX_QUEST_COUNT) {
-        await client.hset(key, field, MAX_QUEST_COUNT);
-    }
-
-    await client.expire(key, QUEST_COUNT_TTL_SECONDS, "NX");
+    await getRedisClient().eval(
+        recordSelection, 2, key, `quest-selections:{${key}}`,
+        id, `${pageId}:${id}`, MAX_QUEST_COUNT, MAX_QUEST_FIELDS_PER_DAY, QUEST_COUNT_TTL_SECONDS,
+    );
 }
