@@ -16,14 +16,14 @@ export default async function Home() {
     const skyHelperQuestData = getSkyHelperQuestDisplayData();
 
     return (
-        <main key={today} className="relative">
+        <main className="relative">
             <SkyDayRefresh today={today}/>
             <div className="fixed inset-0 pointer-events-none">
                 <CloudEffect/>
             </div>
 
             <div className={"min-h-screen"}>
-                <QuestTracker skyHelperQuestData={skyHelperQuestData}/>
+                <QuestTracker key={today} skyHelperQuestData={skyHelperQuestData}/>
             </div>
         </main>
     )
