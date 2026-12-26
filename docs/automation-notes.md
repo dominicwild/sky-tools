@@ -1,5 +1,12 @@
 # Automation notes
 
+## 2026-12-26
+
+- Game build 26935361 matches public Steam; all 228 linked quests use game wording. Wiki parsed 222 quests with no additions. Restored the root's locked dependencies after the Next.js update; both dependency trees are complete and no lockfile changed. Verified 249 unique quest IDs, 228 unique game links, exact JSON mirrors and all local image references.
+- SkyHelper supplies three current quests and both candle groups. Refreshed Twirling Champion, Citadel wandering-lights and Valley rainbow images and thumbnails in both JSON mirrors, pruning six replaced files. Chrome's dated alternative guide names all four quests, including Light 20 candles. Added its Twirling Champion title alias and advanced the match cache version; every available title now resolves locally. No video attachments, uploads or UploadThing issues. Request a 30-minute re-check for SkyHelper's missing fourth quest.
+- calendar verified current. Refreshed upstream event, season, spirit, model and schedule sources at 780ce55be81370644661ecc7e59febff31c9c031; all 321 compared files are unchanged. The 2027 event index remains absent; season ends remain exclusive. Re-fetched all eight official source posts and the news index, with only loading-image markup differences. Chrome confirms the latest Dear Van Gogh retrospective announces no calendar change. Feast remains 18 December–7 January and Pearl ends 31 December. No extension, upcoming returning group or identity for the 31 December–3 January travelling-spirit window is announced. Calendar unchanged.
+- Typecheck, lint, duplication and dead-code checks passed; all 174 tests passed with at most four workers. The existing navigation lint warning remains. Local browser confirms Citadel search, its YouTube video dialog and a loaded full-size seasonal candle guide. Seasonal artwork and production verification follow publication; their results are recorded in the private job summary. Pre-existing local files and generated AGENTS.md changes are excluded from this commit.
+
 ## 2026-12-25 (noon re-check)
 
 - Game build 26935361 matches public Steam; all 228 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed. Verified 249 unique quest IDs, 228 unique game links, exact JSON mirrors and all local image references. Image pruning found nothing to remove.

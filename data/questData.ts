@@ -697,7 +697,7 @@ export const questsData = [
         "questName": "Find the candles at the end of the rainbow in the Valley of Triumph",
         "gameQuestId": "visit_rainbow_sunset",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "skyhelper-1206-69.webp",
+        "visualGuideUrl": "skyhelper-1586302225427337247-2.webp",
         "videoGuideUrl": "https://youtu.be/nAQKhaiwhjc",
         "id": 69
     },
@@ -937,7 +937,7 @@ export const questsData = [
         "questName": "Relive Twirling Champion's memory from Valley of Triumph",
         "gameQuestId": "world_quest_sunset_tripleaxel",
         "iconUrl": "b59a6a50-1dab-4509-b613-a87f5f1407e6.webp",
-        "visualGuideUrl": "a81050b8-d3d3-45fe-90d7-dcac0f1dab89.webp",
+        "visualGuideUrl": "skyhelper-1586301639944310814-0.webp",
         "videoGuideUrl": "https://www.youtube.com/watch?v=crKnfLTGvvM",
         "id": 94
     },
@@ -2060,7 +2060,7 @@ export const questsData = [
         "questName": "Catch the wandering lights in The Citadel",
         "gameQuestId": "lightseeker3_sunset_citadel",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "skyhelper-1206-224.webp",
+        "visualGuideUrl": "skyhelper-1586301874892705865-1.webp",
         "videoGuideUrl": "https://youtu.be/2Z_YAF8SXsI",
         "id": 224
     },

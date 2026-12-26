@@ -11,6 +11,7 @@ const localQuestsByTitle = createLocalQuestTitleIndex(questsData);
 
 describe("quest title matching", () => {
     it.each([
+        ["Relive the Twirling Champion", 94],
         ["Relive the Greeting Shaman", 142],
         ["Relive Spirit Quest Season of Dreams  - Dancing Performer", 100],
         ["Relive Spirit Quest Season of Gratitude  - Provoking Performer", 52],
