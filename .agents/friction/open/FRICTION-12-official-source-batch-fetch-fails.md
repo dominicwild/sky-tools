@@ -1,0 +1,11 @@
+---
+summary: Batch fetching official calendar sources timed out and returned HTTP 403
+work-item: none
+branch: 8fa4747
+environment: linux
+agent: OpenCode, GPT-6.1 Sol
+---
+## Problem
+The calendar re-check fetched the official news posts through the reader service with Python's HTTP client. One request exceeded 90 seconds, causing the batch to fail before saving its results. Fetching the posts directly then returned HTTP 403. This interrupted source verification and cost several minutes.
+## Workaround
+The dedicated web-fetch tool read the official posts successfully. Use Chrome for any remaining source checks that require a browser, and preserve successful responses individually rather than waiting for the entire batch.
