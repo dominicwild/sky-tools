@@ -120,12 +120,11 @@ cursor inconsistencies, a couple of copy errors on the about page, and some foot
 
 ## Ten improvements to prioritise, in order
 
-- [ ] 1. Fix the mobile footer so columns stack or reduce, headings do not wrap unevenly and no word
-      breaks mid-way (finding 19).
+- [x] 1. Fixed the mobile footer with responsive padding and aligned headings across all three columns (finding 19).
 - [ ] 2. Give the calendar a real mobile view with the month grid and navigation (finding 8).
 - [ ] 3. Rework quest cards so the image fills the card and the dead space goes (finding 1).
-- [ ] 4. Stop the search field auto-focusing and covering the tracked quests on load (finding 3).
-- [ ] 5. Add pointer cursors to "Clear All", the quest remove buttons and the previous month arrow
+- [x] 4. Stop the search field auto-focusing and covering the tracked quests on load (finding 3).
+- [x] 5. Add pointer cursors to "Clear All", the quest remove buttons and the previous month arrow
       (findings 4 and 11).
 - [ ] 6. Fix the two about page copy errors, "those who make" and "ideas or suggestions" (findings 16
       and 17).
