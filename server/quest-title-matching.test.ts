@@ -11,6 +11,10 @@ const localQuestsByTitle = createLocalQuestTitleIndex(questsData);
 
 describe("quest title matching", () => {
     it.each([
+        ["Meditate in the Crab Fields", 104],
+        ["Bow at a player", 148],
+        ["Relive the Saluting Captain", 117],
+        ["Pick up a crab", 232],
         ["Relive the Twirling Champion", 94],
         ["Relive the Greeting Shaman", 142],
         ["Relive Spirit Quest Season of Dreams  - Dancing Performer", 100],
