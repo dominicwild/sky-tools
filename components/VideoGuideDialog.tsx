@@ -1,4 +1,5 @@
 import {Dialog, DialogContent, DialogDescription, DialogTitle} from "@/components/ui/dialog";
+import {cn} from "@/lib/utils";
 import {isDirectVideoUrl} from "@/lib/video-guide-url";
 import type {GuideMedia} from "@/lib/quest-types";
 
@@ -14,13 +15,20 @@ export default function VideoGuideDialog({isOpen, quest, onClose}: VideoGuideDia
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
             <DialogContent
-                className="max-w-[90vw] sm:max-w-[85vw] md:max-w-[80vw] bg-black/90 backdrop-blur-lg border-none text-white"
+                className={cn(
+                    // The video takes all the room the screen has. The close button sits outside it: above when the screen is tall, beside when it is wide.
+                    "block border-none bg-black p-0 text-white",
+                    "w-[min(100vw-1rem,(100dvh-7rem)*16/9)] max-w-none sm:max-w-none",
+                    "landscape:w-[min(100vw-7rem,(100dvh-1rem)*16/9)]",
+                    "[&>button]:-top-12 [&>button]:right-0 [&>button]:m-0 [&>button]:rounded-full [&>button]:bg-black/70 [&>button]:opacity-100",
+                    "landscape:[&>button]:top-0 landscape:[&>button]:-right-12",
+                )}
                 onOpenAutoFocus={(event) => event.preventDefault()}>
                 <DialogTitle className="sr-only">Video Guide</DialogTitle>
                 <DialogDescription className="sr-only">
                     Video guide for {quest?.questName ?? "the selected quest"}.
                 </DialogDescription>
-                <div className="mt-4">
+                <div>
                     {videoGuideUrl ? (
                         <div className="aspect-video w-full rounded-lg overflow-hidden">
                             {isDirectVideoUrl(videoGuideUrl) ? (
