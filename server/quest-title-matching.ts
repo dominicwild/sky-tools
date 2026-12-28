@@ -5,6 +5,10 @@ import type {Quest} from "@/lib/quest-types";
 
 export const QUEST_TITLE_ALIASES = new Map([
     [
+        "recharge from a jellyfish",
+        "recharge your light from a jellyfish",
+    ],
+    [
         "relive the saluting captain",
         "relive saluting captain s memory from golden wasteland",
     ],

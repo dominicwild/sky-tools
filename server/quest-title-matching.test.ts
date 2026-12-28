@@ -11,6 +11,9 @@ const localQuestsByTitle = createLocalQuestTitleIndex(questsData);
 
 describe("quest title matching", () => {
     it.each([
+        ["Wave to a player", 151],
+        ["Catch the light in the Vault of Knowledge", 132],
+        ["Recharge from a jellyfish", 165],
         ["Meditate in the Crab Fields", 104],
         ["Bow at a player", 148],
         ["Relive the Saluting Captain", 117],
