@@ -1,5 +1,13 @@
 # Automation notes
 
+## 2026-12-28 (re-check)
+
+- SkyHelper now supplies all four current quests and both candle groups. Added the Duets Guide task using the game's name, “Join them for their session under the stars”, linked to spirit_duets1 in Vault of Knowledge. Added the full source-title alias and advanced the match cache version. Refreshed waving, Vault light and jellyfish guide images and thumbnails in both JSON mirrors, pruning six replaced files. No re-check is needed.
+- Compressed and uploaded the Duets video successfully (7,834,407 bytes), preserving audio and loading credentials from the checkout. Attribution: @sky; source https://discord.com/channels/575762611111592007/575827924343848960/1454757143864414331; original attachment 1587057723546275992. No UploadThing credential or upload issue.
+- Game build 26935361 matches public Steam; all 229 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed. Verified 250 unique quest IDs, 229 unique game links, exact JSON mirrors and local image references.
+- calendar verified current. Re-fetched 227 upstream event, season, spirit, model and schedule files at unchanged commit 8b92606d5677a9dc5eb391edf7cc7c2f02fc6d6f; all contents are unchanged. The 2027 event index remains absent and season ends remain exclusive. Checked eight official source posts, the news index and the latest Dear Van Gogh retrospective. Feast remains 18 December–7 January and Pearl ends 31 December. No extension, upcoming returning group or identity for the 31 December–3 January travelling-spirit window is announced. Calendar unchanged.
+- Typecheck, lint, duplication and dead-code checks passed; all 182 tests passed with at most four workers. The existing navigation lint warning remains. The new Duets matching regression failed before the data and alias update. An initial typecheck overlapped development-server type generation; rerunning after startup passed. Local browser confirms Citadel search, a loaded seasonal candle image, the loaded 67.14-second hosted Duets video and no runtime errors. Post-publication seasonal artwork and final deployment checks are recorded in the private job summary. Pre-existing local files and generated AGENTS.md changes are excluded from the commit.
+
 ## 2026-12-28
 
 - Game build 26935361 matches public Steam; all 228 linked quests use game wording. Wiki parsed 222 quests with no additions. Both dependency trees are complete and neither lockfile changed. Verified 249 unique quest IDs, 228 unique game links, exact JSON mirrors and all local image references. Image pruning found nothing to remove.

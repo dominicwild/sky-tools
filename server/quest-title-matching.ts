@@ -5,6 +5,10 @@ import type {Quest} from "@/lib/quest-types";
 
 export const QUEST_TITLE_ALIASES = new Map([
     [
+        "meet up with duets guide in starlight desert join them for their session under the stars",
+        "join them for their session under the stars",
+    ],
+    [
         "recharge from a jellyfish",
         "recharge your light from a jellyfish",
     ],

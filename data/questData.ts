@@ -1316,7 +1316,7 @@ export const questsData = [
         "questName": "Catch the light in the Vault of Knowledge",
         "gameQuestId": "lightseeker_vault",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "skyhelper-1579772493575495840.webp",
+        "visualGuideUrl": "skyhelper-2026-12-28-2.webp",
         "videoGuideUrl": "https://youtu.be/GIbVemllsZ0",
         "id": 132
     },
@@ -1505,7 +1505,7 @@ export const questsData = [
         "questName": "Wave to a friend",
         "gameQuestId": "wave_at_a_friend",
         "iconUrl": "c916462a-d4a8-4242-84bb-c004735d5b6f.webp",
-        "visualGuideUrl": "skyhelper-2026-12-22-1.webp",
+        "visualGuideUrl": "skyhelper-2026-12-28-1.webp",
         "videoGuideUrl": "https://youtu.be/g-Ts_WZY4VM",
         "id": 151
     },
@@ -1643,7 +1643,7 @@ export const questsData = [
         "questName": "Recharge your light from a jellyfish",
         "gameQuestId": "recharge_by_jellyfish",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "skyhelper-1547504685726961684.webp",
+        "visualGuideUrl": "skyhelper-2026-12-28-3.webp",
         "videoGuideUrl": "https://youtu.be/yHLgmEjdnzA",
         "id": 165
     },
@@ -2469,5 +2469,15 @@ export const questsData = [
         "visualGuideUrl": null,
         "videoGuideUrl": "https://pvdgn2f770.ufs.sh/f/1tBsGxWZALfxmEGg5JPPIqCk3FhpjnE2YJ7UXiQNywVMtlmA",
         "id": 269
+    },
+    {
+        "type": "SkyHelper Quest",
+        "realm": "Vault of Knowledge",
+        "questName": "Join them for their session under the stars",
+        "gameQuestId": "spirit_duets1",
+        "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
+        "visualGuideUrl": null,
+        "videoGuideUrl": "https://pvdgn2f770.ufs.sh/f/1tBsGxWZALfxuItYLkqfPQgDXI7TRMbCYOxvf48JWyoHiGl0",
+        "id": 270
     }
 ] satisfies Quest[]

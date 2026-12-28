@@ -14,6 +14,7 @@ describe("quest title matching", () => {
         ["Wave to a player", 151],
         ["Catch the light in the Vault of Knowledge", 132],
         ["Recharge from a jellyfish", 165],
+        ["Meet up with Duets Guide in Starlight Desert - Join them for their session under the stars", 270],
         ["Meditate in the Crab Fields", 104],
         ["Bow at a player", 148],
         ["Relive the Saluting Captain", 117],
