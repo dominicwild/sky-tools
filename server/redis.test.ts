@@ -5,6 +5,7 @@ const redisMocks = vi.hoisted(() => ({
     get: vi.fn(),
     set: vi.fn(),
     hgetall: vi.fn(),
+    eval: vi.fn(),
 }));
 
 // @ts-expect-error Vitest supports virtual module mocks at runtime.
@@ -15,6 +16,7 @@ vi.mock("ioredis", () => ({
         get = redisMocks.get;
         set = redisMocks.set;
         hgetall = redisMocks.hgetall;
+        eval = redisMocks.eval;
     },
 }));
 // @ts-expect-error Vitest supports virtual module mocks at runtime.
@@ -26,14 +28,14 @@ vi.mock("@/lib/daily-quest-source", async () => import("../lib/daily-quest-sourc
 // @ts-expect-error Vitest supports virtual module mocks at runtime.
 vi.mock("@/server/quest-title-matching", async () => import("./quest-title-matching"), {virtual: true});
 
-import {getSkyHelperQuestDisplayData} from "./redis";
+import {getSkyHelperQuestDisplayData, incrementQuest} from "./redis";
 
 function getTodayIso(): string {
     const [year, month, day] = getSkyDate().split("-").map(Number);
     return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}T12:00:00.000-07:00`;
 }
 
-function createThatSkyMarkdown(): string {
+function createThatSkyMarkdown(quests = ["Forge a candle", "Light 20 candles", "Bow at a player", "Wave to a friend"]): string {
     const [year, month, day] = getSkyDate().split("-").map(Number);
     const utcDate = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
     const weekday = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][utcDate.getUTCDay()];
@@ -47,10 +49,7 @@ function createThatSkyMarkdown(): string {
 
 ## Quests
 
-1. Forge a candle
-2. Light 20 candles
-3. Bow at a player
-4. Wave to a friend
+${quests.map((quest, index) => `${index + 1}. ${quest}`).join("\n")}
 
 ## Treasure candles
 `;
@@ -73,6 +72,20 @@ function createValidSkyHelperPayload() {
         },
     };
 }
+
+describe("incrementQuest", () => {
+    afterEach(() => vi.unstubAllEnvs());
+
+    it("acknowledges a tick only when the daily count accepts it", async () => {
+        vi.stubEnv("NODE_ENV", "production");
+        const day = getSkyDate();
+        const submission = crypto.randomUUID();
+        redisMocks.eval.mockResolvedValueOnce(0).mockResolvedValueOnce(1);
+
+        await expect(incrementQuest(40, day, submission)).resolves.toBe(false);
+        await expect(incrementQuest(40, day, submission)).resolves.toBe(true);
+    });
+});
 
 describe("getSkyHelperQuestDisplayData", () => {
     const originalFetch = globalThis.fetch;
@@ -108,6 +121,46 @@ describe("getSkyHelperQuestDisplayData", () => {
 
         expect(result.quests).toHaveLength(4);
         expect(redisMocks.hgetall).toHaveBeenLastCalledWith(key);
+    });
+
+    it("keeps both hiding quests, merges paired guides and fills only the missing slots", async () => {
+        const date = getTodayIso();
+        const hunter = "Meet up with Hide'n'Seek Pioneer in Hidden Forest - Seek out Dismayed Hunter";
+        const miner = "Meet up with Hide'n'Seek Pioneer in Elevated Clearing - Seek out Tearful Light Miner";
+        const skyHelper = {quests: [
+            {title: hunter, date, images: [{url: "https://example.com/hunter.jpg"}]},
+            {title: hunter + " (Video Guide)", date, images: [{url: "https://example.com/hunter.mp4"}]},
+            {title: miner + " - Video Guide", date, images: []},
+        ]};
+        const backup = createThatSkyMarkdown(["Seek out Dismayed Hunter", "Light 20 candles"]);
+        globalThis.fetch = async url => String(url).includes("skyhelper")
+            ? Response.json(skyHelper) : new Response(backup);
+        redisMocks.hgetall.mockResolvedValue({268: "2", 159: "1"});
+
+        const result = await getSkyHelperQuestDisplayData();
+
+        expect(result.quests.map(quest => quest.id)).toEqual([269, 268, 160, 159]);
+        expect(result.quests[0]?.meetUpLine).toBe("Meet up with Hide'n'Seek Pioneer in Hidden Forest");
+    });
+
+    it("returns user ticks if SkyHelper stalls and the backup stalls while sending its body", async () => {
+        const timeout = AbortSignal.timeout;
+        vi.spyOn(AbortSignal, "timeout").mockImplementation(ms => timeout(Math.min(ms, 10)));
+        redisMocks.hgetall.mockResolvedValue({159: "1"});
+        globalThis.fetch = async (url, options) => {
+            const stalled = new Promise<never>((_, reject) => {
+                options?.signal?.addEventListener("abort", () => reject(options.signal?.reason));
+            });
+            if (String(url).includes("skyhelper")) return stalled;
+            const response = new Response();
+            response.text = () => stalled;
+            return response;
+        };
+
+        const result = await getSkyHelperQuestDisplayData();
+
+        expect(result.quests.map(quest => quest.id)).toEqual([159]);
+        expect(console.error).toHaveBeenCalledTimes(2);
     });
 
     it("falls back to live SkyHelper data when Redis reads fail", async () => {

@@ -29,7 +29,7 @@ export const QUEST_TITLE_ALIASES = new Map([
         "relive snoozing carpenter s memory from golden wasteland",
     ],
     [
-        "meet up with hide n seek pioneer in hidden forest seek out dismayed hunter video guide",
+        "meet up with hide n seek pioneer in hidden forest seek out dismayed hunter",
         "seek out dismayed hunter",
     ],
     [
@@ -37,7 +37,7 @@ export const QUEST_TITLE_ALIASES = new Map([
         "relive peeking postman s memory from valley of triumph",
     ],
     [
-        "meet up with hide n seek pioneer in elevated clearing seek out tearful light miner video guide",
+        "meet up with hide n seek pioneer in elevated clearing seek out tearful light miner",
         "seek out tearful light miner",
     ],
     [
@@ -131,10 +131,6 @@ export const QUEST_TITLE_ALIASES = new Map([
     [
         "relive spirit quest hidden forest blushing prospector",
         "relive blushing prospector s memory from hidden forest",
-    ],
-    [
-        "meet up with nightbird whisperer in prairie village deep call the butterflies in the cave with jolly geologist video guide",
-        "deep call the butterflies in the cave with jolly geologist",
     ],
     [
         "daily quest guide sit on a bench with a stranger",

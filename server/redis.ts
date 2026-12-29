@@ -33,7 +33,8 @@ function getRedisClient(): Redis {
 const SKY_HELPER_QUESTS_URL = "https://api.skyhelper.xyz/update/quests";
 const THAT_SKY_DAILY_GUIDES_URL = "https://r.jina.ai/http://https://thatskyapplication.com/daily-guides";
 const SKY_HELPER_CACHE_TTL_SECONDS = 60 * 5;
-const SKY_HELPER_MATCH_CACHE_VERSION = "v99";
+const SKY_HELPER_MATCH_CACHE_VERSION = "v100";
+const GUIDE_TIMEOUT_MS = 4_000;
 const MAX_QUEST_FIELDS_PER_DAY = 50;
 const MAX_QUEST_COUNT = 500;
 const QUEST_COUNT_TTL_SECONDS = 60 * 60 * 24 * 2;
@@ -61,6 +62,10 @@ async function loadDailyQuests(skyDateKey: string) {
     return resolveDailyQuestDisplayData(skyHelperResponse, questsData, counts);
 }
 
+function fetchGuide(url: string) {
+    return fetch(url, {cache: "no-store", signal: AbortSignal.timeout(GUIDE_TIMEOUT_MS)});
+}
+
 async function getSkyHelperQuestMatchResponse(currentSkyDate: string) {
     const key = `sky-daily-api-matches:${SKY_HELPER_MATCH_CACHE_VERSION}:${currentSkyDate}`;
     const cachedResponse = await readCachedQuestMatchResponse(key);
@@ -74,7 +79,7 @@ async function getSkyHelperQuestMatchResponse(currentSkyDate: string) {
     }
 
     try {
-        const response = await fetch(SKY_HELPER_QUESTS_URL, {cache: "no-store"});
+        const response = await fetchGuide(SKY_HELPER_QUESTS_URL);
 
         if (response.ok) {
             const responseText = await response.text();
@@ -156,7 +161,7 @@ function parseSkyHelperQuestMatchResponse(responseText: string): SkyHelperQuestM
 
 async function getThatSkyDailyGuidesQuestMatchResponse(currentSkyDate: string) {
     try {
-        const response = await fetch(THAT_SKY_DAILY_GUIDES_URL, {cache: "no-store"});
+        const response = await fetchGuide(THAT_SKY_DAILY_GUIDES_URL);
 
         if (!response.ok) {
             return null;
@@ -171,33 +176,36 @@ async function getThatSkyDailyGuidesQuestMatchResponse(currentSkyDate: string) {
             parsedResponse,
             (title) => getMatchingLocalQuestId(title, localQuestsByTitle),
         );
-    } catch {
+    } catch (error) {
+        console.error("Failed to fetch thatskyapplication daily quests:", error);
         return null;
     }
 }
 
-export async function incrementQuest(id: number) {
-    if (process.env.NODE_ENV !== 'production') {
-        return;
+// A reply can be lost after Redis counts a tick. Check the receipt and update the count together.
+const countQuestOnce = `
+    local day, receipts = KEYS[1], KEYS[2]
+    local quest, receipt = ARGV[1], ARGV[2]
+    local count = redis.call("HGET", day, quest)
+    if not count and redis.call("HLEN", day) >= tonumber(ARGV[3]) then return 0 end
+    if count and tonumber(count) >= tonumber(ARGV[4]) then return 1 end
+    if redis.call("SADD", receipts, receipt) == 1 then
+        redis.call("HINCRBY", day, quest, 1)
+        redis.call("EXPIRE", day, ARGV[5], "NX")
+        redis.call("EXPIRE", receipts, ARGV[5], "NX")
+    end
+    return 1
+`;
+
+export async function incrementQuest(id: number, day: string, submissionId: string) {
+    if (process.env.NODE_ENV !== "production" || !validQuestIds.has(id) || day !== getSkyDate()
+        || typeof submissionId !== "string" || !/^[a-f0-9-]{36}$/.test(submissionId)) {
+        return false;
     }
 
-    if (!validQuestIds.has(id)) {
-        return;
-    }
-
-    const client = getRedisClient();
-    const key = getSkyDate();
-    const field = String(id);
-    const isNewField = (await client.hexists(key, field)) === 0;
-
-    if (isNewField && (await client.hlen(key)) >= MAX_QUEST_FIELDS_PER_DAY) {
-        return;
-    }
-
-    const nextCount = await client.hincrby(key, field, 1);
-    if (nextCount > MAX_QUEST_COUNT) {
-        await client.hset(key, field, MAX_QUEST_COUNT);
-    }
-
-    await client.expire(key, QUEST_COUNT_TTL_SECONDS, "NX");
+    const accepted = await getRedisClient().eval(
+        countQuestOnce, 2, day, `{${day}}:submissions`, id, `${id}:${submissionId}`,
+        MAX_QUEST_FIELDS_PER_DAY, MAX_QUEST_COUNT, QUEST_COUNT_TTL_SECONDS,
+    );
+    return accepted === 1;
 }

@@ -1,6 +1,6 @@
 import type {Quest} from "./quest-types";
 
-const MAX_SELECTED_QUESTS = 4;
+export const MAX_SELECTED_QUESTS = 4;
 
 export function isQuestSelected(quest: Quest, selectedQuests: Quest[]) {
     return selectedQuests.some((selectedQuest) => {

@@ -25,9 +25,9 @@ const Page = () => {
                     alt={"Sky kid sharing a feast"}
                 />
                 <div
-                    className={"relative z-10 w-[50%] bg-black/40 backdrop-blur-md rounded-2xl p-8 pt-4 items-center shadow-xl border border-white/30 text-white"}
+                    className={"relative z-10 w-[calc(100%-2rem)] max-w-lg lg:max-w-[50%] bg-black/40 backdrop-blur-md rounded-2xl p-5 sm:p-8 sm:pt-4 [overflow-wrap:anywhere] items-center shadow-xl border border-white/30 text-white"}
                 >
-                    <Button asChild variant={"ghost"} className={"mb-2"}>
+                    <Button asChild variant={"ghost"} className={"mb-2 h-auto whitespace-normal"}>
                         <Link href={"/"}>
                             <ArrowLeft/>
                             Back to tracking quests

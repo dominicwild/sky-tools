@@ -565,7 +565,7 @@ function getMeetUpLine(title: string) {
 }
 
 function removeVideoGuideSuffix(title: string) {
-    return title.replace(/\s*-\s*video guide\s*$/i, "");
+    return title.replace(/\s*(?:-\s*video guide|\(video guide\))\s*$/i, "");
 }
 
 function isGenericDailyQuestGuideTitle(title: string) {
