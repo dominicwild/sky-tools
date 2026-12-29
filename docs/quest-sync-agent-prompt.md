@@ -65,19 +65,19 @@ SkyHelper sync:
 1. Fetch https://api.skyhelper.xyz/update/quests.
 2. Inspect the returned quest titles, dates, media URLs, authors, and source fields. If the response is missing the
    expected `quests` array or media fields, stop and report the unexpected shape instead of guessing.
-3. Merge SkyHelper rows by normalized title after removing any trailing "- video guide" suffix. Use the first image
-   attachment as visualGuideUrl and the first video attachment as videoGuideUrl.
+3. Remove a trailing "- Video Guide" or "(Video Guide)" before merging SkyHelper rows by normalised title.
+   Use the first image attachment as visualGuideUrl and the first video attachment as videoGuideUrl.
 4. Match SkyHelper quests to local quests in this order:
     - normalized exact title match
     - existing QUEST_TITLE_ALIASES match
     - clear semantic duplicate, supported by matching quest intent, realm, and visual guide similarity
 5. If SkyHelper words a local quest differently, keep the local questName in data/questData.ts and add or update
-   QUEST_TITLE_ALIASES so the SkyHelper title resolves to it.
+   QUEST_TITLE_ALIASES using the title without the guide suffix.
 6. If SkyHelper has a materially new quest absent from wiki data, add it to data/questData.ts with:
     - type: "SkyHelper Quest"
     - realm: inferred from matched daily quests when there is exactly one clear realm, otherwise "Unknown (?)"
     - questName and gameQuestId: the game's English name and id when the quest is in
-      `~/git/sky-game-data/daily-quests.json`; otherwise the SkyHelper title with the "- video guide" suffix removed
+      `~/git/sky-game-data/daily-quests.json`; otherwise the SkyHelper title without the guide suffix
       and no gameQuestId
     - iconUrl: the existing default diamond quest icon, currently 9857649b-3859-413b-941c-dee139045b1d.webp
     - visualGuideUrl: the `.webp` filename in skyImages when an image exists, otherwise null
@@ -94,8 +94,9 @@ SkyHelper sync:
     - Otherwise it saves `<file base name>.webp` and prints `Converted: ... Use <file base name>.webp`.
 
    Store the filename after `Use` as the quest's visualGuideUrl. If the quest already has that filename, leave the
-   quest's image alone. jsDelivr serves these files to the site, and `data/questData.test.ts` fails if questData.ts
-   names an image that is not in skyImages.
+   quest's image alone. Before reusing a location guide from a different realm, check the picture shows the right place.
+   jsDelivr serves these files to the site, and `data/questData.test.ts` fails if questData.ts names an image that
+   is not in skyImages.
 8. Mirror data/questData.ts changes into data/skyDataLocal.json and scripts/skyDataLocal.json. Do not add
    SkyHelper-only rows to scripts/skyData.json because that file is the raw wiki source. Then run
    `npm --prefix scripts run pruneImages`. It deletes every file in skyImages that data/questData.ts does not name as

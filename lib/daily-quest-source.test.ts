@@ -647,6 +647,21 @@ describe("daily quest source", () => {
         expect(quests.map((quest) => quest.questName)).toEqual(["Light 20 candles"]);
     });
 
+    it("combines paired guides even for a quest that has no local title yet", () => {
+        const date = "2026-12-15T08:00:00.000Z";
+        const result = createSkyHelperQuestMatchResponse({
+            sourceDate: date, seasonalCandles: null, rotatingCandles: null,
+            quests: [
+                {title: "New task", date, images: [{url: imageUrl}]},
+                {title: "New task (Video Guide)", date, images: [{url: videoUrl}]},
+            ],
+        }, () => null);
+
+        expect(result.quests).toEqual([
+            {title: "New task", localQuestId: null, visualGuideUrl: imageUrl, videoGuideUrl: videoUrl},
+        ]);
+    });
+
     it("merges media and deduplicates SkyHelper rows that resolve to the same local quest", () => {
         const skyHelperResponse = validateSkyHelperQuestResponse({
             last_updated: "2026-12-15T08:00:00.000Z",
@@ -681,7 +696,7 @@ describe("daily quest source", () => {
             const normalized = normalizeQuestTitle(title);
             if (
                 normalized === "map of the treasure reef surface"
-                || normalized === "meet up with anxious angler in golden wasteland catch a fish video guide"
+                || normalized === "meet up with anxious angler in golden wasteland catch a fish"
             ) {
                 return 230;
             }

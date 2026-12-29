@@ -3,13 +3,13 @@
 import { Search, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { motion, AnimatePresence, type Variants } from "motion/react"
-import {ChangeEvent, useEffect, useState} from "react"
+import {useRef, useState} from "react"
 import { questsData } from "@/data/questData"
 import {Input} from "@/components/ui/input";
 import {Card, CardContent} from "@/components/ui/card";
 import {getImageUrl} from "@/util/helper";
 import type {Quest} from "@/lib/quest-types";
-import {canSelectQuest, isQuestSelected} from "@/lib/quest-selection";
+import {canSelectQuest, isQuestSelected, MAX_SELECTED_QUESTS} from "@/lib/quest-selection";
 import {getHighlightParts} from "@/lib/quest-search";
 import {cn} from "@/lib/utils";
 
@@ -28,9 +28,9 @@ export default function QuestSearch({
                                         addQuest,
                                         selectedQuests,
                                     }: Readonly<QuestSearchProps>) {
-    const [isFocused, setIsFocused] = useState(false)
+    const [isOpen, setIsOpen] = useState(false)
 
-    const displayQuests = searchQuery.trim() === "" && isFocused ? questsData.slice(0, 8) : filteredQuests
+    const displayQuests = searchQuery.trim() === "" && isOpen ? questsData.slice(0, 8) : filteredQuests
     const hasNoResults = displayQuests.length === 0
 
     const searchResultsVariants: Variants = {
@@ -74,35 +74,47 @@ export default function QuestSearch({
         </>
     )
 
-    // Handle click outside to close dropdown
-    useEffect(() => {
-        const handleClickOutside = (e: MouseEvent) => {
-            const target = e.target as HTMLElement
-            const searchContainer = document.getElementById("search-container")
-            if (isFocused && searchContainer && !searchContainer.contains(target)) {
-                setIsFocused(false)
-            }
-        }
+    const input = useRef<HTMLInputElement>(null)
 
-        document.addEventListener("mousedown", handleClickOutside)
-        return () => document.removeEventListener("mousedown", handleClickOutside)
-    }, [isFocused])
+    function selectQuest(quest: Quest) {
+        addQuest(quest)
+        setSearchQuery("")
+        input.current?.focus()
+        setIsOpen(selectedQuests.length + 1 < MAX_SELECTED_QUESTS)
+    }
 
     return (
-        <div id="search-container" className={cn(
-            "relative w-full max-w-2xl mb-12 transition-all duration-300 z-30",
-            isFocused && hasNoResults && "mb-[116px]",
-        )}>
+        <div
+            id="search-container"
+            onBlur={event => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false)
+            }}
+            onKeyDown={event => {
+                if (event.key === "Escape" && isOpen) {
+                    input.current?.focus()
+                    setIsOpen(false)
+                }
+            }}
+            className={cn(
+                "relative w-full max-w-2xl mb-12 transition-all duration-300 z-30",
+                isOpen && hasNoResults && "mb-[116px]",
+            )}
+        >
             <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="relative">
                 <Search className="pointer-events-none absolute left-4 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-white/70" />
                 <Input
+                    ref={input}
                     id="quest-search"
                     type="text"
                     placeholder="Search for quests..."
                     className="theme-surface bg-blue-700/80 dark:bg-white/14 backdrop-blur-md !text-xl pl-12 pr-14 py-8 focus-visible:ring-[#003C78] dark:focus-visible:ring-sky-200 border-none shadow-lg dark:shadow-none rounded-full text-white placeholder:text-white/90"
                     value={searchQuery}
-                    onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
-                    onFocus={() => setIsFocused(true)}
+                    onChange={event => {
+                        setSearchQuery(event.target.value)
+                        setIsOpen(true)
+                    }}
+                    onClick={() => setIsOpen(true)}
+                    onFocus={() => setIsOpen(true)}
                     autoComplete="off"
                 />
                 {searchQuery && (
@@ -110,16 +122,20 @@ export default function QuestSearch({
                         type="button"
                         aria-label="Clear search"
                         className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-white/70 hover:text-white cursor-pointer"
-                        onClick={() => setSearchQuery("")}
+                        onClick={() => {
+                            setSearchQuery("")
+                            input.current?.focus()
+                        }}
                     >
                         <X className="h-5 w-5" />
                     </button>
                 )}
 
                 <AnimatePresence>
-                    {isFocused && (
+                    {isOpen && (
                         <motion.div
                             className="absolute z-30 mt-3 w-full"
+                            onMouseDown={event => event.preventDefault()}
                             initial="hidden"
                             animate="visible"
                             exit="exit"
@@ -155,7 +171,7 @@ export default function QuestSearch({
                                                         "flex items-center justify-between p-3 rounded-xl transition-colors",
                                                         isSelectable && "hover:bg-sky-500/80 cursor-pointer",
                                                     )}
-                                                    onClick={isSelectable ? () => addQuest(quest) : undefined}
+                                                    onClick={isSelectable ? () => selectQuest(quest) : undefined}
                                                 >
                                                     <div className="flex items-center gap-3 flex-1">
                                                         {quest.iconUrl && (

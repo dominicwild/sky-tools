@@ -11,6 +11,11 @@ describe("questsData", () => {
         expect(new Set(questIds).size).toBe(questIds.length);
     });
 
+    it("shows a different sapling location for each realm", () => {
+        const saplings = questsData.filter(quest => quest.gameQuestId?.startsWith("cherry_sappling_"));
+        expect(new Set(saplings.map(quest => quest.visualGuideUrl)).size).toBe(saplings.length);
+    });
+
     it("has a file in skyImages/ for every image it names", () => {
         const missingImages = questImageFileNames(questsData).filter((fileName) => !existsSync(join(process.cwd(), "skyImages", fileName)));
 

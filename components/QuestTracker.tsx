@@ -18,7 +18,7 @@ import {incrementQuest} from "@/server/redis";
 import {getSkyDate} from "@/lib/utils";
 import type {DailyQuestDisplayData} from "@/lib/daily-quest-source";
 import type {DailyQuest, GuideMedia, Quest} from "@/lib/quest-types";
-import {canSelectQuest, isQuestSelected} from "@/lib/quest-selection";
+import {canSelectQuest, isQuestSelected, MAX_SELECTED_QUESTS} from "@/lib/quest-selection";
 import {searchQuests} from "@/lib/quest-search";
 
 interface QuestTrackerProps {
@@ -58,13 +58,26 @@ function writeStoredQuestIds(dateKey: string, questIds: number[]): void {
     }
 }
 
+function dailySubmissionId(day: string) {
+    const key = `quest-submission:${day}`
+    const id = crypto.randomUUID()
+    try {
+        const existing = localStorage.getItem(key)
+        if (existing) return existing
+        localStorage.setItem(key, id)
+    } catch {
+        // Keep retries in this tab safe even when storage is blocked.
+    }
+    return id
+}
+
 export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTrackerProps>) {
     const [questData, setQuestData] = useState<DailyQuestDisplayData>({quests: [], candleGuides: []})
     const [isQuestDataLoading, setIsQuestDataLoading] = useState(true)
     const [selectedQuests, setSelectedQuests] = useState<DailyQuest[]>([])
     const [searchQuery, setSearchQuery] = useState("")
     const hasEditedSelectedQuests = useRef(false)
-    const trackedQuestsByDate = useRef<Map<string, Set<number>>>(new Map())
+    const submissions = useRef(new Map<string, {id: string, quests: Set<number>}>())
     const [visualGuideDialog, setVisualGuideDialog] = useState<{
         isOpen: boolean
         quest: GuideMedia | null
@@ -88,31 +101,32 @@ export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTracker
         })
     }, [])
 
-    function trackQuestSelection(quest: Quest) {
-        if (quest.id === undefined) {
-            return;
-        }
+    async function trackQuestSelection({id}: Quest) {
+        if (id === undefined) return
 
-        const todaysDate = getSkyDate();
-        let trackedToday = trackedQuestsByDate.current.get(todaysDate);
-        if (!trackedToday) {
-            trackedToday = new Set<number>();
-            trackedQuestsByDate.current.set(todaysDate, trackedToday);
-        }
+        const day = getSkyDate()
+        if (readStoredQuestIds(day).includes(id)) return
 
-        if (trackedToday.has(quest.id)) {
-            return;
+        let today = submissions.current.get(day)
+        if (!today) {
+            today = {id: dailySubmissionId(day), quests: new Set()}
+            submissions.current.set(day, today)
         }
+        if (today.quests.has(id)) return
 
-        const storedQuestIds = readStoredQuestIds(todaysDate);
-        if (storedQuestIds.includes(quest.id)) {
-            trackedToday.add(quest.id);
-            return;
+        today.quests.add(id)
+        try {
+            const accepted = await incrementQuest(id, day, today.id)
+            if (!accepted) {
+                today.quests.delete(id)
+                return
+            }
+            const saved = readStoredQuestIds(day)
+            if (!saved.includes(id)) writeStoredQuestIds(day, [...saved, id])
+        } catch (error) {
+            today.quests.delete(id)
+            console.error("Failed to share quest selection:", error)
         }
-
-        trackedToday.add(quest.id);
-        writeStoredQuestIds(todaysDate, [...storedQuestIds, quest.id]);
-        incrementQuest(quest.id);
     }
 
     const getTodaysCopy = (quest: Quest): DailyQuest => (
@@ -133,13 +147,7 @@ export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTracker
             return [...currentSelectedQuests, getTodaysCopy(quest)]
         })
 
-        setSearchQuery("")
-        const searchInput = document.getElementById("quest-search")
-        if (searchInput) {
-            searchInput.focus()
-        }
-
-        trackQuestSelection(quest);
+        void trackQuestSelection(quest);
     }
 
     const removeQuest = (quest: DailyQuest) => {
@@ -231,7 +239,7 @@ export default function QuestTracker({skyHelperQuestData}: Readonly<QuestTracker
                                 className="mb-4 flex justify-between items-center"
                             >
                                 <h3 className="sky-heading text-xl font-semibold">
-                                    Daily Quests ({selectedQuests.length}/4)
+                                    Daily Quests ({selectedQuests.length}/{MAX_SELECTED_QUESTS})
                                 </h3>
                                 <Button
                                     variant="outline"
