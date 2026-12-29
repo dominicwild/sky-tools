@@ -11,6 +11,7 @@ const localQuestsByTitle = createLocalQuestTitleIndex(questsData);
 
 describe("quest title matching", () => {
     it.each([
+        ["Visit the Polluted Geyser", 8],
         ["Wave to a player", 151],
         ["Catch the light in the Vault of Knowledge", 132],
         ["Recharge from a jellyfish", 165],

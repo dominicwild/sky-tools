@@ -1671,7 +1671,7 @@ export const questsData = [
         "realm": "General",
         "questName": "Relive a Spirit's memories in (a given Realm)",
         "iconUrl": "22d3b05c-31ac-46a8-8eb9-26cc94cbb489.webp",
-        "visualGuideUrl": "skyhelper-2026-12-24-3.webp",
+        "visualGuideUrl": "skyhelper-1587397832615141517.webp",
         "videoGuideUrl": null,
         "id": 168
     },
