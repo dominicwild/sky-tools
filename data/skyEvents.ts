@@ -29,8 +29,8 @@ export type SkyCalendarEntry =
     | (SkyCalendarEntryCommon & {kind: "travelling-spirit" | "returning-spirits"});
 
 export const calendarCoverage = {
-    checkedOn: "2026-12-05",
-    coverageThrough: "2027-01-07",
+    checkedOn: "2026-12-30",
+    coverageThrough: "2027-01-17",
 } as const;
 
 export const skyCalendarEntries: SkyCalendarEntry[] = [
@@ -512,14 +512,27 @@ export const skyCalendarEntries: SkyCalendarEntry[] = [
     {
         id: "travelling-spirit-2026-12-31",
         kind: "travelling-spirit",
-        title: "Travelling Spirit",
-        description: "A spirit from a past season returns for four days, offering cosmetics, expressions and a wing buff for non-seasonal currency. The visit runs from 31 December to 3 January; the official monthly announcement does not name the spirit.",
+        title: "Festival Spin Dancer",
+        description: "Festival Spin Dancer returns from the Season of Rhythm for four days. Players can buy the Spin Dance expression, cosmetics and a wing buff with non-seasonal currency at Home or Aviary Village.",
         startDay: "2026-12-31",
         endDay: "2027-01-03",
-        confidence: "expected",
+        confidence: "confirmed",
         link: {url: "https://www.thatskygame.com/news/this-month-in-sky-december-2026-edition/", label: "This Month in Sky: December 2026"},
         image: null,
-        sourceUrl: "https://www.thatskygame.com/news/this-month-in-sky-december-2026-edition/",
-        verifiedOn: "2026-12-05",
+        sourceUrl: "https://x.com/thatskygame/status/2137987044622192974",
+        verifiedOn: "2026-12-30",
+    },
+    {
+        id: "travelling-spirit-2027-01-14",
+        kind: "travelling-spirit",
+        title: "Travelling Spirit",
+        description: "A spirit from a past season returns for four days to sell cosmetics, expressions and a wing buff for non-seasonal currency. This visit is expected from the two-week schedule. Its dates and spirit identity have not been announced yet.",
+        startDay: "2027-01-14",
+        endDay: "2027-01-17",
+        confidence: "expected",
+        link: {url: "https://thatgamecompany.helpshift.com/hc/en/17-sky-children-of-the-light/faq/609-what-is-a-traveling-spirit/", label: "What is a travelling spirit?"},
+        image: null,
+        sourceUrl: "https://raw.githubusercontent.com/thatskyapplication/thatskyapplication/main/packages/utility/source/schedule.ts",
+        verifiedOn: "2026-12-30",
     },
 ];
