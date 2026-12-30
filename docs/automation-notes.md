@@ -1,5 +1,12 @@
 # Automation notes
 
+## 2026-12-30 (09:50 re-check)
+
+- Game build 26935361 still matches public Steam; all 229 linked quests use game wording. Wiki parsed 222 quests without additions. Both dependency trees are complete and neither lockfile changed.
+- SkyHelper began publishing today's guides during this run. Refreshed the hug, Hidden Forest rainbow and sapling images and thumbnails in both JSON mirrors, pruning their replaced files. Existing aliases match all three. The seasonal candle guide is current for Valley of Triumph; the treasure-candle guide remains dated yesterday. Today's alternative source names all four quests, while its reader feed exposes only Melt 10 darkness. No video attachments, uploads or UploadThing issues.
+- calendar verified current. Re-fetched 227 upstream event, season, spirit, model and schedule files at unchanged commit 2ede12bf765fd4a2144e5700c9ea8d0474239de4; all contents are unchanged. The 2027 event index remains absent and season ends remain exclusive. Rechecked eight official source posts, the news index, latest retrospective and Festival Spin Dancer announcement. Feast remains through 7 January, Pearl through 31 December and Festival Spin Dancer visits 31 December–3 January. No extension, upcoming returning group or official identity for 14–17 January was found. Targeted X search requires sign-in; recent official posts remain readable.
+- Typecheck, lint, duplication and dead-code checks passed; all 192 tests passed with at most four workers. The existing navigation lint warning remains. Local browser confirms Citadel search, its loaded full-size image and YouTube video dialog and December calendar, without runtime errors. Advanced the matching cache version for the new source guides. Post-publication artwork, deployment and final live/API checks are recorded in the private job summary. Pre-existing local files and generated AGENTS.md changes are excluded.
+
 ## 2026-12-30
 
 - Game build 26935361 matches public Steam; all 229 linked quests use game wording. Wiki parsed 222 quests without additions. Both dependency trees are complete and neither lockfile changed. Verified 250 unique quest IDs, 229 unique game links, exact JSON mirrors and local image references. Image pruning found nothing to remove.

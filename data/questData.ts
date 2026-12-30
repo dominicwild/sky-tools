@@ -407,7 +407,7 @@ export const questsData = [
         "questName": "Admire the sapling in the Hidden Forest for a short while",
         "gameQuestId": "cherry_sappling_rain_01",
         "iconUrl": "c916462a-d4a8-4242-84bb-c004735d5b6f.webp",
-        "visualGuideUrl": "skyhelper-1580500627815931945.webp",
+        "visualGuideUrl": "skyhelper-1587770132329922580.webp",
         "videoGuideUrl": "https://youtu.be/c7g4_wYYEmg?t=152",
         "id": 40
     },
@@ -417,7 +417,7 @@ export const questsData = [
         "questName": "Find the candles at the end of the rainbow in the Hidden Forest",
         "gameQuestId": "visit_rainbow_rain",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "skyhelper-1580500142623170641.webp",
+        "visualGuideUrl": "skyhelper-1587769824732516443.webp",
         "videoGuideUrl": "https://youtu.be/otI3wuLQKis",
         "id": 41
     },
@@ -1515,7 +1515,7 @@ export const questsData = [
         "questName": "Hug a friend",
         "gameQuestId": "hug_someone",
         "iconUrl": "c916462a-d4a8-4242-84bb-c004735d5b6f.webp",
-        "visualGuideUrl": "skyhelper-2026-12-21-2.webp",
+        "visualGuideUrl": "skyhelper-1587769512785092648.webp",
         "videoGuideUrl": null,
         "id": 152
     },
