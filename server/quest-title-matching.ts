@@ -5,6 +5,10 @@ import type {Quest} from "@/lib/quest-types";
 
 export const QUEST_TITLE_ALIASES = new Map([
     [
+        "admire the sapling in the hidden forest",
+        "admire the sapling in the hidden forest for a short while",
+    ],
+    [
         "visit the polluted geyser",
         "visit the polluted geyser in sanctuary islands",
     ],

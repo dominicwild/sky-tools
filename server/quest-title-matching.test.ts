@@ -11,6 +11,10 @@ const localQuestsByTitle = createLocalQuestTitleIndex(questsData);
 
 describe("quest title matching", () => {
     it.each([
+        ["Hug a friend", 152],
+        ["Find the candles at the end of the rainbow in the Hidden Forest", 41],
+        ["Admire the sapling in the Hidden Forest", 40],
+        ["Melt 10 darkness", 161],
         ["Visit the Polluted Geyser", 8],
         ["Wave to a player", 151],
         ["Catch the light in the Vault of Knowledge", 132],
