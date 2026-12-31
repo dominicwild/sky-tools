@@ -1,5 +1,13 @@
 # Automation notes
 
+## 2026-12-31
+
+- Game build 26935361 matches public Steam; all 229 linked quests use game wording. Wiki parsed 222 quests without additions. Both dependency trees are complete and neither lockfile changed. Verified 250 unique quest IDs, 229 unique game links, both JSON mirrors in source order and local image references. Image pruning found nothing to remove.
+- SkyHelper still supplies 30 December quests and both candle guides. Today's alternative guide and its reader feed have no quest section yet. No quest, alias or media changes are needed; yesterday's source data remains excluded and user-ticked quests can fill free slots. No video attachments, uploads or UploadThing issues. Request a 30-minute re-check for today's guides.
+- calendar verified current. Re-fetched 227 upstream event, season, spirit, model and schedule files at bcef3cfcbccc81ce475dd0bfac53b92a638ee656; all contents are unchanged. The 2027 event index remains absent and season ends remain exclusive. Rechecked eight official source posts, the news index, latest retrospective, Festival Spin Dancer announcement and recent official posts. Feast remains through 7 January, Pearl ends today and Festival Spin Dancer visits 31 December–3 January. No extension, upcoming returning group or official identity for the expected 14–17 January visit was found. The December announcement says January's monthly post is due in the week of 4 January.
+- Typecheck, lint, duplication and dead-code checks passed; all 192 tests passed with at most four workers. The existing navigation lint warning remains. Local browser checks confirm Citadel search, its loaded full-size image and YouTube video dialog and December calendar without runtime errors. Production initially shows no current source quests or candle guides, correctly excluding yesterday's guides; Pearl's emblem and last-day badge render. Final live verification and deployment evidence are kept in the private run summary.
+- Seasonal artwork command completed once after the calendar check: No seasonal artwork due. No drawings changed or workers launched. Quest and calendar data are unchanged, so only this verification log is committed. Pre-existing local files and generated AGENTS.md changes are excluded.
+
 ## 2026-12-30 (09:50 re-check)
 
 - Game build 26935361 still matches public Steam; all 229 linked quests use game wording. Wiki parsed 222 quests without additions. Both dependency trees are complete and neither lockfile changed.
