@@ -1,5 +1,13 @@
 # Automation notes
 
+## 2026-12-31 (09:50 re-check)
+
+- Both dependency trees are complete; lockfiles are unchanged. Game build 26935361 matches public Steam and all 229 linked quests use game wording. Wiki parsed 222 quests with no additions; image pruning found nothing to remove.
+- SkyHelper still supplies yesterday's quests and both candle guides. Chrome and the alternative reader feed show no quests for today. No quest, alias or media changes are needed. Yesterday's guides remain excluded, with user-ticked quests filling available slots. No video attachments, uploads or UploadThing issues. Request another 30-minute re-check.
+- calendar verified current. Re-fetched 227 upstream files at unchanged commit bcef3cfcbccc81ce475dd0bfac53b92a638ee656; contents are unchanged and the 2027 event index remains absent. Rechecked official monthly posts, the latest news, recent official posts and Festival Spin Dancer's announcement. Feast remains through 7 January, Pearl ends today, and Festival Spin Dancer visits through 3 January. No extension or new returning group was found; the 14–17 January visit remains expected.
+- Required typecheck, lint, duplication and dead-code checks passed; all 192 tests passed with at most four workers. The existing navigation lint warning remains. Local browser checks confirm Citadel search, its loaded full-size image and YouTube video dialog, and the calendar. Deployment and final live-site checks are recorded in the private run summary.
+- Seasonal artwork command completed once after the calendar check: No seasonal artwork due. No drawings changed or workers launched. Only verification notes are published; pre-existing local files and generated AGENTS.md changes are excluded.
+
 ## 2026-12-31
 
 - Game build 26935361 matches public Steam; all 229 linked quests use game wording. Wiki parsed 222 quests without additions. Both dependency trees are complete and neither lockfile changed. Verified 250 unique quest IDs, 229 unique game links, both JSON mirrors in source order and local image references. Image pruning found nothing to remove.
