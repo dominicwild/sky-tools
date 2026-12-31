@@ -1,5 +1,12 @@
 # Automation notes
 
+## 2026-12-31 (11:37 re-check)
+
+- SkyHelper now supplies all four quests and both candle groups for 31 December. Refreshed Forge a candle and Lower Valley Track lights images and thumbnails in both JSON mirrors, pruning their replaced files. High-Five and Bowing Medalist downloads are byte-identical to their existing images. Existing aliases resolve all four titles; game wording, IDs and videos are retained. Advanced the matching cache version for the current guides. No video attachments, uploads or UploadThing issues.
+- Both dependency trees are complete and lockfiles are unchanged. Game build 26935361 matches public Steam; all 229 linked quests use game wording. Wiki parsed 222 quests without additions. Verified 250 unique IDs, unique game links, both JSON mirrors and image references.
+- calendar verified current. Re-fetched 227 unchanged upstream files at bcef3cfcbccc81ce475dd0bfac53b92a638ee656; the 2027 event index remains absent. Rechecked nine official source posts, the news index, recent official posts and Festival Spin Dancer’s dated announcement in connected Chrome. Feast remains through 7 January, Pearl ends today and Festival Spin Dancer visits through 3 January. No extension, upcoming returning group or identity for the expected 14–17 January visit was found.
+- Typecheck, lint, duplication and dead-code checks passed; all 193 tests passed with at most four workers. The existing navigation lint warning remains. Local browser checks confirm Citadel search, a loaded full-size High-Five image, a YouTube video dialog and December calendar without runtime errors. Post-publication Seasonal artwork, deployment and final live/API evidence are recorded in the private job summary. Pre-existing local files and generated AGENTS.md changes are excluded.
+
 ## 2026-12-31 (11:00 re-check)
 
 - Both dependency trees are complete and lockfiles are unchanged. Game build 26935361 matches public Steam; all 229 linked quests use game wording. Wiki parsed 222 quests without additions. Verified 250 unique IDs, unique game links, both JSON mirrors and image references; image pruning found nothing to remove.
