@@ -5,6 +5,10 @@ import type {Quest} from "@/lib/quest-types";
 
 export const QUEST_TITLE_ALIASES = new Map([
     [
+        "relive the bowing medalist",
+        "relive bowing medalist s memory from valley of triumph",
+    ],
+    [
         "admire the sapling in the hidden forest",
         "admire the sapling in the hidden forest for a short while",
     ],

@@ -1,5 +1,12 @@
 # Automation notes
 
+## 2026-12-31 (10:24 re-check)
+
+- Both dependency trees are complete and lockfiles are unchanged. Game build 26935361 matches public Steam; all 229 linked quests use game wording. Wiki parsed 222 quests without additions; image pruning found nothing to remove.
+- Chrome now shows all four alternative-source quests: High-five a friend, Forge a candle, Lower Valley Track lights and Bowing Medalist. Added the missing shortened Bowing Medalist alias to the existing game-named quest and advanced the matching cache version. The reader feed used by the app still has no quest section. SkyHelper quests and both candle guides remain dated yesterday, so they stay excluded and user-ticked quests fill available slots. No video attachments, uploads or UploadThing issues. Request another 30-minute re-check for today's SkyHelper guides.
+- calendar verified current. Re-fetched 227 unchanged upstream files at bcef3cfcbccc81ce475dd0bfac53b92a638ee656; the 2027 event index is still absent. Rechecked official news, monthly posts, recent official posts and Festival Spin Dancer's announcement. Feast remains through 7 January, Pearl ends today and Festival Spin Dancer visits through 3 January. No extension or upcoming returning group was found; 14–17 January remains expected.
+- Typecheck, lint, duplication and dead-code checks passed; all 193 tests passed with at most four workers. The existing navigation lint warning remains. The new Bowing Medalist regression failed before the alias was added. Local browser checks confirm Citadel search, its loaded full-size quest image, YouTube guide dialog and December calendar without runtime errors. Post-publication seasonal artwork, deployment and final live/API evidence are recorded in the private job summary. Pre-existing local files and generated AGENTS.md changes are excluded.
+
 ## 2026-12-31 (09:50 re-check)
 
 - Both dependency trees are complete; lockfiles are unchanged. Game build 26935361 matches public Steam and all 229 linked quests use game wording. Wiki parsed 222 quests with no additions; image pruning found nothing to remove.
