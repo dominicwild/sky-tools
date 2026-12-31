@@ -14,3 +14,4 @@ The dedicated web-fetch tool read the official posts successfully. Use Chrome fo
 - none · 4338e48 · linux · OpenCode, GPT-6.1 Sol · Python requests returned HTTP 403; dedicated fetching and Chrome used.
 - none · 73870f9 · linux · Codex, GPT-6 · Direct alternative-guide fetch returned HTTP 403; connected Chrome completed verification.
 - none · 637c1d6 · linux · Codex, GPT-6 · Alternative guide blocked headless Chrome; connected Chrome verified all four quests.
+- none · 40f6215 · linux · Codex, GPT-6 · Alternative guide blocked headless Chrome; connected Chrome verified all four quests.
