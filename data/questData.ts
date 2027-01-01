@@ -1505,7 +1505,7 @@ export const questsData = [
         "questName": "Wave to a friend",
         "gameQuestId": "wave_at_a_friend",
         "iconUrl": "c916462a-d4a8-4242-84bb-c004735d5b6f.webp",
-        "visualGuideUrl": "skyhelper-2026-12-28-1.webp",
+        "visualGuideUrl": "skyhelper-2027-01-01-3.webp",
         "videoGuideUrl": "https://youtu.be/g-Ts_WZY4VM",
         "id": 151
     },
@@ -1535,7 +1535,7 @@ export const questsData = [
         "questName": "Make a new acquaintance",
         "gameQuestId": "make_a_new_acquaintance",
         "iconUrl": "9857649b-3859-413b-941c-dee139045b1d.webp",
-        "visualGuideUrl": "skyhelper-2026-12-22-4.webp",
+        "visualGuideUrl": "skyhelper-2027-01-01-4.webp",
         "videoGuideUrl": "https://youtu.be/8dxeUcmyc0o",
         "id": 154
     },
@@ -2121,7 +2121,7 @@ export const questsData = [
         "gameQuestId": "emote_with_players",
         "iconUrl": "c916462a-d4a8-4242-84bb-c004735d5b6f.webp",
         "visualGuideUrl": null,
-        "videoGuideUrl": "https://pvdgn2f770.ufs.sh/f/1tBsGxWZALfxBKQZlhTAjyVNG4C9Pw0zTOWtbmprRDAUHo2X",
+        "videoGuideUrl": "https://pvdgn2f770.ufs.sh/f/1tBsGxWZALfx4bl3utyVto3kGfcuJsK7ULdNhOTRa1CZPqxM",
         "id": 230
     },
     {
@@ -2130,7 +2130,7 @@ export const questsData = [
         "questName": "Call to 5 different players",
         "gameQuestId": "honk_at_players",
         "iconUrl": "c916462a-d4a8-4242-84bb-c004735d5b6f.webp",
-        "visualGuideUrl": "skyhelper-2026-12-24-1.webp",
+        "visualGuideUrl": "skyhelper-2027-01-01-1.webp",
         "videoGuideUrl": "https://youtu.be/exk2Y2Cshys",
         "id": 231
     },

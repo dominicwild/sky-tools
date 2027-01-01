@@ -1,5 +1,13 @@
 # Automation notes
 
+## 2027-01-01
+
+- SkyHelper supplies all four current quests. Refreshed Call to 5 different players, Wave to a friend and Make a new acquaintance images and thumbnails in both JSON mirrors; pruned their replaced assets. Compressed and uploaded the expressions video successfully (979,838 bytes), credited to @sky with its supplied Discord source. Retained game wording, IDs, aliases and other videos; advanced the matching cache version. No UploadThing issue.
+- Both dependency trees are complete. Game build 26935361 matches public Steam, all 229 linked quests use game wording, and the wiki parsed 222 quests without additions. No package or lockfile changes.
+- calendar verified current. Re-fetched 227 upstream files; only fireworks scheduling and treasure-candle layout logic changed, without changing calendar windows. Current and next year event indices are absent. Rechecked official source posts, news and recent official posts, including Festival Spin Dancer's poster dates. Feast remains through 7 January; Pearl has ended; the spirit visits through 3 January. No upcoming returning group or identity for 14–17 January is announced. The official December post says January's monthly announcement is due in the week of 4 January.
+- SkyHelper's seasonal candle guide is still dated 31 December, after the season has ended, and today's rotating candle row has a title error. The app correctly excludes both rather than showing outdated or unidentified guides.
+- Typecheck, lint, duplication and dead-code checks passed; all 193 tests passed with at most four workers. The existing navigation lint warning remains. Local checks confirm all four source quests, expressions search, the playable 12.26-second uploaded video and January calendar without runtime errors. New image verification follows publication. Seasonal artwork, deployment and live/API evidence are recorded in the private run summary. Unrelated local files and generated AGENTS.md changes are excluded.
+
 ## 2026-12-31 (11:37 re-check)
 
 - SkyHelper now supplies all four quests and both candle groups for 31 December. Refreshed Forge a candle and Lower Valley Track lights images and thumbnails in both JSON mirrors, pruning their replaced files. High-Five and Bowing Medalist downloads are byte-identical to their existing images. Existing aliases resolve all four titles; game wording, IDs and videos are retained. Advanced the matching cache version for the current guides. No video attachments, uploads or UploadThing issues.
