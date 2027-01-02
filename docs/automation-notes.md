@@ -1,5 +1,12 @@
 # Automation notes
 
+## 2027-01-02 (09:47 re-check)
+
+- Both dependency trees are complete and lockfiles are unchanged. Public Steam build 26935361 matches the refreshed game copy; all 229 linked quests use game wording. Wiki parsed 222 quests without additions, and image pruning found nothing to remove.
+- SkyHelper remains stale at 1 January, including its rotating candle title error; its seasonal guide is dated 31 December. Connected Chrome verifies today's four alternative titles: Light 20 candles, Collect purple light, Relive the Wise Grandparent and Bow at a player. All already match local quests. No quest, alias or media changes, uploads or UploadThing issues. Request another 30-minute re-check for today's SkyHelper quests and candle guides.
+- calendar verified current. The upstream tree is unchanged at 2e76be6e1a8cf1d46dc36cdd8a346ea3790301b9; re-read the 227 saved source files against that tree, including season and spirit visit dates. Current and next year event indices remain absent. Connected Chrome rechecked the official news index, June–December monthly posts, latest retrospective, recent official posts and Festival Spin Dancer's dated announcement. Feast remains through 7 January, the spirit through 3 January, and 14–17 January remains expected. No new season, returning group or spirit identity is announced. January's monthly announcement is due in the week of 4 January. The dedicated web-fetch tool remains unavailable; all required page checks completed in Chrome.
+- Typecheck, lint, duplication, dead-code and friction checks passed; all 194 tests passed with at most four workers. One existing navigation lint warning remains. Local search, the loaded full-size Wise Grandparent image, Light 20 candles video dialog and January calendar passed without browser runtime errors. Seasonal artwork ran once and reported “No seasonal artwork due”; no workers or drawing changes were needed. Final production evidence is recorded in the private run summary.
+
 ## 2027-01-02 (09:10 check)
 
 - Both dependency trees are complete and lockfiles are unchanged. Public Steam build 26935361 matches the game copy; all 229 linked quests use game wording. Wiki parsed 222 quests without additions, and image pruning found nothing to remove.
