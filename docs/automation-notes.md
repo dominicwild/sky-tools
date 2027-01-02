@@ -1,5 +1,12 @@
 # Automation notes
 
+## 2027-01-02 (11:00 re-check)
+
+- Both dependency trees are complete and lockfiles are unchanged. Refreshed game data matches public Steam build 26935361; all 229 linked quests use game wording. Wiki parsed 222 quests without additions. Verified 250 unique IDs, unique game links, both JSON mirrors and image references; image pruning removed nothing.
+- SkyHelper still supplies 1 January quests and rotating candles, with a title error on the candle row; seasonal candles remain dated 31 December. Connected Chrome confirms today's Light 20 candles, Collect purple light, Relive the Wise Grandparent and Bow at a player titles. All already resolve locally. The reader feed exposes only Light 20 candles; its three blank slots remain eligible for user-ticked fill. No quest, alias, media or calendar changes, uploads or UploadThing issues. Request another 30-minute re-check for today's SkyHelper quests and candle guides.
+- calendar verified current. The upstream tree remains 2e76be6e1a8cf1d46dc36cdd8a346ea3790301b9; re-read all 227 saved sources against that unchanged tree. Current and next year event indices remain absent. Rechecked official news, June–December monthly posts, season and anniversary announcements, the latest retrospective, recent official posts and Festival Spin Dancer's dated announcement in connected Chrome. Feast remains through 7 January, the spirit through 3 January and 14–17 January remains expected. No new season, returning group or spirit identity is announced. January's monthly announcement is due in the week of 4 January. Dedicated web-fetch is unavailable; all required calendar source checks completed.
+- Typecheck, lint, duplication, dead-code and friction checks passed; all 194 tests passed with at most four workers. One existing navigation lint warning remains. Local search, the loaded full-size Wise Grandparent image, Light 20 candles video dialog and January calendar passed without browser runtime errors. Recorded a browser-state reset caused by an unsupported command option against existing friction 13. Seasonal artwork ran once and reported “No seasonal artwork due”; no drawings or workers were needed. Production evidence is saved in the private run summary.
+
 ## 2027-01-02 (10:25 re-check)
 
 - Both dependency trees are complete and lockfiles are unchanged. Refreshed game data matches public Steam build 26935361; all 229 linked quests use game wording. Wiki parsed 222 quests without additions, and image pruning removed nothing.
