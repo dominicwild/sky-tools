@@ -5,6 +5,10 @@ import type {Quest} from "@/lib/quest-types";
 
 export const QUEST_TITLE_ALIASES = new Map([
     [
+        "relive the wise grandparent",
+        "relive wise grandparent s memory from vault of knowledge",
+    ],
+    [
         "relive the bowing medalist",
         "relive bowing medalist s memory from valley of triumph",
     ],

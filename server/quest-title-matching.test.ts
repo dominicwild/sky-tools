@@ -12,6 +12,7 @@ const localQuestsByTitle = createLocalQuestTitleIndex(questsData);
 describe("quest title matching", () => {
     it.each([
         ["Relive the Bowing Medalist", 91],
+        ["Relive the Wise Grandparent", 144],
         ["Hug a friend", 152],
         ["Find the candles at the end of the rainbow in the Hidden Forest", 41],
         ["Admire the sapling in the Hidden Forest", 40],

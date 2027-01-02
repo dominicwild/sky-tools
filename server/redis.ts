@@ -33,7 +33,7 @@ function getRedisClient(): Redis {
 const SKY_HELPER_QUESTS_URL = "https://api.skyhelper.xyz/update/quests";
 const THAT_SKY_DAILY_GUIDES_URL = "https://r.jina.ai/http://https://thatskyapplication.com/daily-guides";
 const SKY_HELPER_CACHE_TTL_SECONDS = 60 * 5;
-const SKY_HELPER_MATCH_CACHE_VERSION = "v105";
+const SKY_HELPER_MATCH_CACHE_VERSION = "v106";
 const GUIDE_TIMEOUT_MS = 4_000;
 const MAX_QUEST_FIELDS_PER_DAY = 50;
 const MAX_QUEST_COUNT = 500;

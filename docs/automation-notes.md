@@ -1,5 +1,13 @@
 # Automation notes
 
+## 2027-01-02 (09:10 check)
+
+- Both dependency trees are complete and lockfiles are unchanged. Public Steam build 26935361 matches the game copy; all 229 linked quests use game wording. Wiki parsed 222 quests without additions, and image pruning found nothing to remove.
+- SkyHelper still supplies 1 January quests and candle guides. Connected Chrome verifies all four alternative titles for 2 January: Light 20 candles, Collect purple light, Relive the Wise Grandparent and Bow at a player. Added the missing shortened Wise Grandparent alias to the existing game-named quest and advanced the matching cache version. Yesterday's guides remain excluded; user-ticked quests fill free slots. No media changes, uploads or UploadThing issues. Request a 30-minute re-check for today's SkyHelper guides.
+- calendar verified current. Re-fetched 227 upstream sources; the only change concerns an already-finished fireworks show and changes no calendar days. The 2027 and 2028 event indices are absent. Read the official news index, June–December monthly announcements, the latest retrospective and recent official posts, including Festival Spin Dancer's dated poster. Feast remains through 7 January and the spirit visits through 3 January. Pearl has ended. No upcoming returning group or identity for 14–17 January is announced; January's monthly post is due in the week of 4 January. Dedicated web-fetch is unavailable; connected Chrome completed the required page checks and saved each response separately.
+
+- Typecheck, lint, duplication and dead-code checks passed; all 194 tests passed with at most four workers. The existing navigation lint warning remains. Verified both JSON mirrors, unique IDs and game links, Wise Grandparent search, its loaded full-size image and YouTube dialog, and January's calendar without browser runtime errors. Saved external source files use text extensions to stay out of project checks; recorded the initial typecheck interruption as friction 16. The reader feed omits today's quest section, so source gaps remain available to the user-ticked fill. Seasonal artwork, deployment and final live/API evidence are recorded in the private run summary.
+
 ## 2027-01-02 (source-verification repair)
 
 - Confirmed recurring source-access friction: direct Python requests to the official December announcement and
