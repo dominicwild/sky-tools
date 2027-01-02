@@ -1,5 +1,17 @@
 # Automation notes
 
+## 2027-01-02 (source-verification repair)
+
+- Confirmed recurring source-access friction: direct Python requests to the official December announcement and
+  alternative daily guide both returned HTTP 403. Added one shared verification procedure to the sync instructions,
+  with the dedicated web-fetch and connected Chrome routes and immediate, separate saving of every result.
+- Connected Chrome read the official news index, June–December monthly posts, anniversary post and latest Dear Van
+  Gogh retrospective. The December text confirms Feast through 7 January and the travelling-spirit visit through
+  3 January; January's monthly post is due in the week of 4 January. The alternative guide displays all four quests
+  for 1 January, the current Sky date at the check time. A subsequent HTTP 403 left earlier saved results unchanged,
+  and later Chrome checks completed. Closed the verification tab. Full rerun evidence and the unavailable dedicated
+  fetch-tool limitation are summarised in resolved friction report 12; raw snapshots remain private.
+
 ## 2027-01-01
 
 - SkyHelper supplies all four current quests. Refreshed Call to 5 different players, Wave to a friend and Make a new acquaintance images and thumbnails in both JSON mirrors; pruned their replaced assets. Compressed and uploaded the expressions video successfully (979,838 bytes), credited to @sky with its supplied Discord source. Retained game wording, IDs, aliases and other videos; advanced the matching cache version. No UploadThing issue.
