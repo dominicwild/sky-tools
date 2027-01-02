@@ -19,3 +19,16 @@ Installed the matching Playwright Chromium headless shell in the preview environ
 - none · prototype/skies · linux · Codex, GPT-6.3 Astra · Night sky motion recording
 - none · prototype/skies · linux · Codex, GPT-6.3 Astra · Sky Easter egg gallery
 - none · prototype/skies · linux · Codex, GPT-6.3 Astra · Daytime visitor recordings
+
+## Resolution
+
+Fixed in [dom-ai-config 332c2c8](https://github.com/dominicwild/dom-ai-config/commit/332c2c84b0946bd2e1976bc567107f435de105c5).
+The shared setup installs and loads a path-specific AppArmor
+allowance for T3's versioned headless-shell executable, without adding a global
+exception.
+
+On the affected Ubuntu 26.04 worker, the setup check now passes and both cached
+T3 browser versions open a probe page with their sandbox enabled. Both previously
+failed with exit 133 and "No usable sandbox". The profile is also installed on
+three other workers, but their T3 browsers have not been downloaded, so runtime
+verification remains pending there.
