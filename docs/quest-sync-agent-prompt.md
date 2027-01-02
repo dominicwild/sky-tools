@@ -26,6 +26,37 @@ Before changing files:
     - util/helper.ts
     - components/VideoGuideDialog.tsx
 
+## Source verification
+
+Use this procedure for official news, calendar announcements and alternative daily guides. Keep using the existing
+API and upstream repository checks for structured data.
+
+1. Use the dedicated web-fetch tool when available. Ordinary Python/HTTP requests to `thatskygame.com` and
+   `thatskyapplication.com` can return HTTP 403, and requests through the reader service can stall. Give any ordinary
+   HTTP/reader request a 30-second timeout. On a rejection, timeout, bot-check page or incomplete content, record the
+   result and move to connected Chrome; do not repeat the same failed route or restart the whole batch. If the
+   dedicated tool is unavailable, record that and use connected Chrome directly.
+2. For connected Chrome, load the `real-chrome-browsing` skill and the installed Chrome browser plugin's skill.
+   Use the plugin directly when this agent has it. Otherwise follow the worker route in `real-chrome-browsing`.
+   Use a new tab for these read-only checks and close it afterwards. Headless `agent-browser` also gets blocked by
+   the alternative guide, so use connected Chrome for blocked sources. Keep `agent-browser` for app smoke tests.
+   If Chrome cannot connect or requires human action, save the blocker and continue independent checks; do not claim
+   that source was verified.
+3. Save each response or complete browser snapshot immediately after reading it, before starting the next source. Keep a
+   separate record per URL in a named run folder under the gitignored `docs/reference/source-checks/`, never in a
+   temporary folder. Record the URL, check time, route used, source date where present, outcome and the exact dates
+   or quest titles supporting the finding. Save failed attempts separately too. Do not wait for all requests to
+   finish before writing results; one rejected or stalled source must not discard completed checks. Resume only
+   missing or failed checks within the same run, and refresh date-sensitive sources if the Sky day has changed.
+4. Check content, not just HTTP success or a loaded page title. Official checks must include the latest news index
+   and relevant announcement text; missing new announcements do not confirm unannounced dates or identities. For
+   alternative daily guides, compare the page's displayed date with the current Sky date in `America/Los_Angeles`
+   and record every visible quest title. A reader response can omit quests that Chrome shows, even with HTTP 200;
+   verify blank or incomplete slots in Chrome. Keep the existing placeholder and user-ticked quest rules below.
+5. Summarise verified facts and unresolved URLs in `docs/automation-notes.md`. Say `calendar verified current` only
+   when all required calendar sources were checked. Keep raw responses, snapshots and private browser details out
+   of commits. A blocked source is an incomplete check, not evidence that its content is absent or unchanged.
+
 Game wording:
 
 1. Run `git -C ~/git/sky-game-data pull --ff-only`.
@@ -123,8 +154,8 @@ SkyHelper sync:
     fixed decision in `docs/decisions/0001-user-ticked-daily-quests.md`. Quests shown through this fill are expected
     behaviour, not a verification failure: do not report them as a conflict.
 12. When SkyHelper returns fewer than four real quests (for example a `[Quest Title Error]` row), the site fills the
-    gap from https://thatskyapplication.com/daily-guides. Check that day's thatskyapplication titles resolve to local
-    quests, and add a QUEST_TITLE_ALIASES entry for any that do not. The exception is a title of the form "Meet up with
+    gap from https://thatskyapplication.com/daily-guides. Follow Source verification above and check that day's titles
+    resolve to local quests, and add a QUEST_TITLE_ALIASES entry for any that do not. The exception is a title of the form "Meet up with
     <spirit> in <area>": that is the game's own placeholder (`daily_quest_help_spirit` in Localizable.strings) for any
     quest that needs a spirit to hand it over, and it hides which of that spirit's quests it is. Never alias it and do
     not stop for it; leave it unmatched (user-ticked quests can fill the gap) and name it in the summary. SkyHelper
@@ -221,7 +252,8 @@ Calendar sync:
    each numbered group to its spirit names by scanning spirit files for `visits: { returning: [<group number>] }`.
    Add groups only once announced. Do not extrapolate an empty result: months with no returning group are valid.
 6. Cross-check every `confirmed` entry against the latest "This Month in Sky" post and the entry's own post on
-   https://www.thatskygame.com/news/. Official dates win. Log any discrepancy in `docs/automation-notes.md`.
+   https://www.thatskygame.com/news/, following Source verification above. Official dates win. Log any discrepancy
+   in `docs/automation-notes.md`.
 7. Re-verify every currently running event on every run. TGC can extend an event after announcing it, so a confirmed
    end date is not immutable.
 8. Never add an event, season, travelling spirit, or returning-spirit group that no source states. Leave an
